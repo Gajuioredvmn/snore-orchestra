@@ -27,7 +27,7 @@ export function snore(k,m,{q='s',g=1,when=0,pan=0,dur}={}){const b=AU['i_'+k];if
 export const cut=(s,t=.05)=>{if(!s)return;const n=now();s.n.gain.cancelScheduledValues(n);s.n.gain.setTargetAtTime(0,n,t/3);try{s.s.stop(n+t*2)}catch(e){}};
 // ---- 音樂 ----
 export const MU={on:false,t0:0,L:[],lv:[1,0,0]};
-const SG=[1,.86,1.15,1.12,1.1,1.26,.9,1.25,.96];const mg=()=>.9*AU.vol.mus*(SG[MU.n]||1);
+const SG=[1,.9,1.15,1.12,1.1,1.26,.8,1.28,.96];const mg=()=>.9*AU.vol.mus*(SG[MU.n]||1);
 export const loadSong=async n=>{for(let i=1;i<9;i++)if(i!==n)for(const k of'ABC')drop(`s${i}_${k}.mp3`);MU.buf=null;MU.buf=await Promise.all(['A','B','C'].map(k=>get(`s${n}_${k}.mp3`)));MU.n=n;AU.mus.gain.value=mg()};
 export function play(lead=.6,from=0){stop();const w=now()+lead;MU.t0=w-from;MU.L=MU.buf.map((b,i)=>{const s=src(b,w,.1+from,b.b.duration-b.o-.1-from-.01,1,MU.lv[i],AU.mus);return s});MU.on=true;sync(true)}
 export function stop(f=.05){for(const s of MU.L){const n=now();s.n.gain.cancelScheduledValues(n);s.n.gain.setTargetAtTime(0,n,f/3);try{s.s.stop(n+f*2)}catch(e){}}MU.L=[];MU.on=false}
