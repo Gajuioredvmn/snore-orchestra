@@ -21,7 +21,7 @@ export class Game{
     // 沒排進譜面的旋律，大家自己小聲哼
     const used=new Set(this.N.filter(n=>n.mh).map(n=>Math.round(n.b*16)));this.auto=mel.mel.filter(m=>![-1,0,1].some(o=>used.has(Math.round(m[0]*16)+o))).map(m=>({t:T_(m[0]),e:T_(m[0]+m[1]),m:m[2],v:m[3],l:st.singer?st.singer(m[0],m[2],hard):0}));this.ah=0;
     const w={tap:1,hold:2,sw:.6,rub:2,foot:1,ear:4,ges:1,co:1.5,fl:1.3,mash:3};this.w=w;this.tot=this.N.reduce((s,n)=>s+w[n.ty],0);this.got=0;this.pos=0;
-    this.g=st.g0??46;this.combo=0;this.max=0;this.cP=this.cG=this.cM=this.cW=0;this.er=[];this.dead=false;this.ptr=new Map();this.fxv=0;this.dream=0;this.dv=0;this.end=T_(st.end||mel.beats);this.t1=(this.N.length?this.N[0].t:0)+(hard?5:10);this.haz=(st.haz?st.haz(hard,this.N,this.bm):[]).map(h=>({b0:h[0],b1:h[1],l:h[2],t0:T_(h[0]),t1:T_(h[1]),c:0}));this.ev=(st.ev?st.ev(this,T_):[]).map(e=>({t:T_(e[0]),f:e[1]})).sort((a,b)=>a.t-b.t);this.eh=0;this.taps=0;this.caught=0;this.woke={};this.best={};this.swap=null;this.clapL=this.clapR=0;this.earOn=0;this.tm=-9;this.t=-9;this.bt=0}
+    this.g=st.g0??46;this.combo=0;this.max=0;this.cP=this.cG=this.cM=this.cW=0;this.er=[];this.dead=false;this.ptr=new Map();this.fxv=0;this.dream=0;this.dv=0;this.end=T_(st.end||mel.beats);this.t1=(this.N.length?this.N[0].t:0)+(hard?5:10);this.haz=(st.haz?st.haz(hard,this.N,this.bm):[]).map(h=>({b0:h[0],b1:h[1],l:h[2],t0:T_(h[0]),t1:T_(h[1]),c:0}));this.ev=(st.ev?st.ev(this,T_):[]).map(e=>({t:T_(e[0]),f:e[1]})).sort((a,b)=>a.t-b.t);this.eh=0;this.taps=0;{const X=mel.x||{};this.lv=Object.keys(X).map(f=>({f,t:T_(X[f])})).sort((a,b)=>a.t-b.t);this.lh=0;this.x0=this.lv.length?this.lv[0].t:-9;this.x1=this.lv.length?this.lv[this.lv.length-1].t:-9;this.qs=[]}this.caught=0;this.woke={};this.best={};this.swap=null;this.clapL=this.clapR=0;this.earOn=0;this.tm=-9;this.t=-9;this.bt=0}
   get score(){return Math.round(1000*this.got/this.tot)}
   get herd(){return cl((this.got/this.tot)**.62*1.03)}
   laneAt(x,y){return this.st.pick(x,y,this)}
@@ -90,11 +90,16 @@ export class Game{
     for(let i=0;i<14;i++){const a=Math.random()*6.28,v=.2+Math.random()*.42;emit({k:i%3?'drop':i%2?'star':'feather',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.18,g:i%3?.8:.18,dr:1.2,s:i%3?.012+Math.random()*.008:.02,r:Math.random()*6,vr:(Math.random()-.5)*6,life:.6+Math.random()*.5})}emit({k:'ring',x:o.x,y:o.y,s:.04,s1:.24,life:.4,c:[1,.8,.45]});emit({k:'peg',x:o.x,y:o.y,vx:P.side*.35,vy:.55,g:1.3,s:.03,vr:P.side*-14,life:.8,r:0})}
   lit(t,l){for(const h of this.haz)if(t>h.t0+.05&&t<h.t1-.05&&(h.l===9||h.l===l))return h;return null}
   catch(l){const t=this.t;if(t-this.tm<1.4)return;this.tm=t;this.caught++;this.combo=0;this.dn((this.hard?15:11));this.st.onCaught&&this.st.onCaught(this,l);if(this.g<=0)this.fail()}
+  // 樂團一組一組睡著、退場；之後的音樂全部是打呼聲
+  quit(t){while(this.lh<this.lv.length&&t>=this.lv[this.lh].t){const q=this.lv[this.lh++],j=this.qs.filter(z=>Math.abs(z.t-q.t)<.05).length;this.qs.push({f:q.f,t:q.t,j});if(this.lh===this.lv.length)this.ui.alone&&setTimeout(()=>this.dead||this.ui.alone(),900)}
+    if(!this.qs.length)return;const xs=this.lanes.map(l=>plate(this.st.P[l.i].nose(Q),{}).x).sort((a,b)=>a-b),X=xs.slice(1).map((x,i)=>(x+xs[i])/2).filter(x=>!this.st.nc||Math.abs(x)>.06);if(X.length<1)X.push(.2);this.qs=this.qs.filter(z=>{const k=z.j+(z.o??=this.lh%2),u=t-z.t-z.j*.14-(z.j/X.length|0)*.9;if(u<0)return true;if(u>2.7)return false;const x=X[(k*(X.length>2&&!z.j&&this.qs.length<2?2:1))%X.length],pop=u<.22?1.15*Math.sin(u/.22*1.9)/Math.sin(1.9):1,nod=.10*Math.sin(t*9)*sm(.7,.2,u)+.42*sm(.45,1.25,u)*(z.j%2?-1:1)+.05*Math.sin(u*3),up=Math.max(0,u-1.25);
+      im({k:'ins_'+z.f,x:x+.018*Math.sin(u*2.2),y:.545+.16*up*up+.10*up,s:.066*pop,r:nod,a:sm(2.7,1.9,u)});if(u>.8&&u-(z.z||.5)>.34){z.z=u;emit({k:'z'+(1+(Math.random()*3|0)),x:x+.05,y:.60+.10*up,vx:.05,vy:.13,s:.016,s1:.034,life:.9,a:.95})}return true})}
   // ---- 每一格 ----
   update(dt){const t=this.t=songT(),bt=this.bt=this.bm.B(t),st=this.st;
     while(this.eh<this.ev.length&&this.ev[this.eh].t<=t)this.ev[this.eh++].f(this);
+    if(!this.dead)this.quit(t);
     // 自動旋律：提早排程
-    if(!this.dead)while(this.ah<this.auto.length&&this.auto[this.ah].t<t+.25+Math.max(0,AU.off)){const n=this.auto[this.ah++];if(n.t<t-.05)continue;snore(this.lanes[n.l].k,n.m+(st.tr?.[n.l]||0),{g:.36*(.6+.5*n.v),when:at(n.t),pan:this.pan(n.l),dur:Math.max(.16,Math.min(.5,(n.e-n.t)*.95))});(this.mq||(this.mq=[])).push(n)}
+    if(!this.dead)while(this.ah<this.auto.length&&this.auto[this.ah].t<t+.25+Math.max(0,AU.off)){const n=this.auto[this.ah++];if(n.t<t-.05)continue;snore(this.lanes[n.l].k,n.m+(st.tr?.[n.l]||0),{g:(n.t>this.x1?.58:.36)*(.6+.5*n.v),when:at(n.t),pan:this.pan(n.l),dur:Math.max(.16,Math.min(.5,(n.e-n.t)*.95))});(this.mq||(this.mq=[])).push(n)}
     if(this.mq)this.mq=this.mq.filter(n=>{if(n.t>t)return true;st.P[n.l].murmur(.6+.4*n.v);return false});
     for(const o of L.glow.value)o.w=0;for(const q of st.qs||[])q.clear&&q.clear();this.drawUnder&&this.drawUnder(t,dt);{const d=this.bm.T(bt+1)-this.bm.T(bt);this.hk=d>.64?2:d<.33?.5:1}
     for(const L_ of this.lanes){const P=st.P[L_.i],Lm=[];let inh=0,bl=0,ap=0;
@@ -116,7 +121,7 @@ export class Game{
       this.flock(L_,t,P)}
     this.others(t,dt);if(!this.dead)this.cues(t);
     // 夢境深度
-    const d=cl((this.g-54)/30);this.dv+=(d-this.dv)*(1-Math.exp(-dt*(d>this.dv?.9:2.2)));this.dream=this.dv;if(!this.dead){const q=1-.72*(this.hide||0);layers(.45+.55*q,(.25+.75*sm(22,50,this.g))*q,sm(56,82,this.g)*q)}
+    const d=cl((this.g-54)/30);this.dv+=(d-this.dv)*(1-Math.exp(-dt*(d>this.dv?.9:2.2)));this.dream=this.dv;if(!this.dead){const q=1-.72*(this.hide||0);const o=1-sm(this.x0-.4,this.x1+.4,t);layers(.45+.55*q,mix(.25+.75*sm(22,50,this.g),1,o)*q,mix(sm(52,78,this.g),1,o)*q)}
     AU.hs&&(AU.hs.gain.value=.06+.30*this.dream);this.kick=(this.kick||0)*Math.exp(-dt*9);if(this.swap)this.swap(t,dt);
     if(!this.dead&&t>this.end+1.2&&!this.fin){this.fin=true;this.ui.done()}}
   // 小羊撐著手帕降落傘從畫面上方飄下來，落到鼻涕泡泡上的那一刻就是正拍

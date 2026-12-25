@@ -50,7 +50,7 @@ def whistle(m,d,noise=.35,glide=.93,vib=.006,rate=5.2,a=.03,r=.12,h2=.12,fall=0,
     if fall: f*=1-fall*np.clip((t-d*.6)/(d*.4),0,1)**2
     ph=2*np.pi*np.cumsum(f)/SR; b=lp(rng.normal(size=n),38); b/=np.sqrt((b**2).mean()); s=np.sin(ph)*(1+.35*b*noise*2)+h2*np.sin(2*ph+.4)+.03*np.sin(3*ph); z=lp(rng.normal(size=n),f0*.12); c=lp(rng.normal(size=n),f0*.12); nb=(z*np.cos(ph)-c*np.sin(ph)); nb/=np.sqrt((nb**2).mean()); w=hp(rng.normal(size=n),2500); w/=np.sqrt((w**2).mean()); e=env(n,a,r,shape); return (s*.7+nb*noise*.5+w*.035)*e
 def fart(m,d,shape=None):
-    n=int(d*SR); f0=hz(m); t=np.arange(n)/SR; f=f0*(1.16-.16*np.clip(t/.05,0,1))*(1-.03*t/d); ph=np.cumsum(f)/SR; x=np.zeros(n+3000); 
+    n=int(d*SR); f0=hz(m); t=np.arange(n)/SR; f=f0*(1.16-.16*np.clip(t/.05,0,1))*(1.004-.012*t/d); ph=np.cumsum(f)/SR; x=np.zeros(n+3000); 
     for i in range(int(ph[-1])):
         k=int(np.interp(i,ph,np.arange(n))+rng.normal()*SR/f0*.035); L=int(SR/f0*rng.uniform(.42,.58)); 
         if k<0: continue

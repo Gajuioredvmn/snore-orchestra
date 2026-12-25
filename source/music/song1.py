@@ -52,6 +52,6 @@ def build():
     e=BE-4+2; [s.n('C',k,e,1.6,m,.95,.8) for k,m in(('hn',55),('hn',59),('hn',62),('tp',67),('tp',71),('tb',43),('tb',50),('tu',31))]; s.roll('C',e,1.4,43,.4,.9,.5); s.hit('C','cym',e,.8,.35); s.timp('C',e,43,1.,.7)
     s.mel=[(b,d,m,V[round(b,3)]) for b,d,m in mel]; return s
 if __name__=='__main__':
-    s=build(); s.render(); import collections; print('旋律',len(s.mel),'拍',BE); json.dump(dict(mel=[(round(a,4),round(b,4),c,round(d,2)) for a,b,c,d in s.mel],beats=BE,tempo=s.tp,bars=[(k,b) for k,b,_ in bars]),open(OUT+'s1_mel.json','w'))
+    s=build(); s.render(); import collections; print('旋律',len(s.mel),'拍',BE); json.dump(dict(mel=[(round(a,4),round(b,4),c,round(d,2)) for a,b,c,d in s.mel],beats=BE,tempo=s.tp,x=s.X,bars=[(k,b) for k,b,_ in bars]),open(OUT+'s1_mel.json','w'))
     for i in range(0,14):
         q=[x for x in s.mel if 4+i*4-1e-3<=x[0]<8+i*4-1e-3]; print(bars[i][0],' '.join(f"{'C C# D D# E F F# G G# A A# B'.split()[m%12]}{m//12-1}@{b-4-i*4:g}" for b,d,m,v in q))

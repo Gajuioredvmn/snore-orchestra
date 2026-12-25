@@ -134,4 +134,4 @@ def build():
     for b,l,m,v in mel: D[round(b,3)]=(round(b,4),l,m,v)
     s.mel=[D[k] for k in sorted(D)]; s.beats=END+1; s.len=float(s.T(END+1)); s.sec=dict(PA=PA,FA=FA,TH=TH,C0=C0,z=z); return s
 if __name__=='__main__':
-    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,sec=[]),open(OUT+'s7_mel.json','w')); print(len(s.mel),'秒',s.len,s.sec,{k:round(float(s.T(v)),1) for k,v in s.sec.items()})
+    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,x=s.X,sec=[]),open(OUT+'s7_mel.json','w')); print(len(s.mel),'秒',s.len,s.sec,{k:round(float(s.T(v)),1) for k,v in s.sec.items()})

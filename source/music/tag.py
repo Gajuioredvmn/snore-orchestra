@@ -1,6 +1,6 @@
 import os,sys,numpy as np
 def tagger():
-    import sherpa_onnx as S; D='/home/claude/dl/sherpa-onnx-ced-mini-audio-tagging-2024-04-19/'; return S.AudioTagging(S.AudioTaggingConfig(model=S.AudioTaggingModelConfig(ced=D+'model.int8.onnx',num_threads=1),labels=D+'class_labels_indices.csv',top_k=12))
+    import sherpa_onnx as S; D='/home/claude/dl/sherpa-onnx-ced-mini-audio-tagging-2024-04-19/'; return S.AudioTagging(S.AudioTaggingConfig(model=S.AudioTaggingModelConfig(ced=D+'model.int8.onnx',num_threads=1),labels=D+'class_labels_indices.csv',top_k=int(os.environ.get('TK','12'))))
 _T=None
 def tag(x,sr=44100):
     global _T

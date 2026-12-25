@@ -56,4 +56,4 @@ def build():
     boom(c0+48,bm); M.append((c0+50,1.6,35,1.)); [s.n(st,k,c0+49,2.8,m,1.,.8) for st,k,m in(('B','vc',47),('B','va',62),('B','vn',71),('C','hn',59),('C','tb',47),('C','tu',35),('A','cbP',35))]
     s.mel=sorted(M); return s
 if __name__=='__main__':
-    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,sec=SEC),open(OUT+'s3_mel.json','w')); print(len(s.mel))
+    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,x=s.X,sec=SEC),open(OUT+'s3_mel.json','w')); print(len(s.mel))

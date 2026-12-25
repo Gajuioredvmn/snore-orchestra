@@ -58,4 +58,4 @@ def build():
         M.append((e+t,l,62,1.)); [s.n(st,k,e+t,l*.8,m,1.,.8) for st,k,m in(('A','cbP',38),('A','vcP',50),('A','vaP',66),('A','vaP',69),('B','cbS',38),('B','vcS',50),('B','vaS',62),('B','vnS',78),('B','vnS',74),('C','tpS' if t<2 else 'tp',74),('C','tpS' if t<2 else 'tp',78),('C','tbS' if t<2 else 'tb',50),('C','tbS' if t<2 else 'tb',57),('C','hnS',62),('C','tuS' if t<2 else 'tu',38),('C','flS',86))]; s.timp('C',e+t,50,1.,.7); s.hit('C','cym',e+t,.8,.32,cut=.6 if t<2 else None); s.hit('C','bd',e+t,.9,.5)
     SEC.append(('fin',e,8)); s.beats=e+8; s.len=float(s.T(e+6)); s.mel=sorted(M); return s
 if __name__=='__main__':
-    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,sec=SEC),open(OUT+'s4_mel.json','w')); print(len(s.mel),SEC)
+    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,x=s.X,sec=SEC),open(OUT+'s4_mel.json','w')); print(len(s.mel),SEC)

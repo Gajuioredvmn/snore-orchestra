@@ -60,4 +60,4 @@ def build():
     for t,d in((0,1.6),(2,1.6),(4,.8),(5,.8),(6,.8),(7,.8)): full(b+t,d*.9,.95); M.append((b+t,d,62,1.))
     full(b+8,5.5); M.append((b+8,5.,62,1.)); s.roll('C',b+8,5.,50,.9,.6,.6); SEC[-1]=('coda',276,b+14-276); s.len=float(s.T(b+14)); s.beats=b+14; s.mel=sorted(M); print('end',b); return s
 if __name__=='__main__':
-    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,sec=SEC),open(OUT+'s5_mel.json','w')); print(len(s.mel))
+    s=build(); s.render(); json.dump(dict(mel=[(round(a,4),round(b,4),int(c),round(float(d),2)) for a,b,c,d in s.mel],beats=s.beats,tempo=s.tp,x=s.X,sec=SEC),open(OUT+'s5_mel.json','w')); print(len(s.mel))
