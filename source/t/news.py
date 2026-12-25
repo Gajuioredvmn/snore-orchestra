@@ -1,0 +1,5 @@
+# 報紙照片：觀眾席睡翻、指揮蓋著花被子睡著
+import sys; sys.path.insert(0,'/home/claude/snore/t'); from h import B
+for i,(n,li,js,cam) in enumerate((('c0',[.55,.36,0],'',dict(z=1.35,y=.12)),('c6',[.5,.34,0],"for(const k of['yan','fan','zhen','xia','cai']){P(k).h.mesh.visible=false;s.C['walk_'+k].mesh.visible=false}",dict(z=1.0,y=0))),1):
+    b=B(w=620,h=1000,dpr=1.5,port=8130+i); b.js('''async([n,li,cam])=>{const g=__g;document.querySelector('#load').classList.add('off');g.AU.mute=true;const S=window.__S=await __story();await S.shot(n,li,{black:0,cam});g.camSet(cam);window.__ts=1000;for(const q of['#blk','#skip','#hud'])document.querySelector(q).style.display='none'}''',[n,li,cam])
+    b.js('''js=>{const g=__g,G=g.G,s=G.st,P=k=>s.by[k];eval(js);for(let i=0;i<20;i++){window.__ts+=40;G.nd=i<19;g.step(window.__ts)}G.nd=0}''',js); b.shot('/tmp/_n.png'); b.end(); from PIL import Image; a=Image.open('/tmp/_n.png').convert('RGB'); w,h=a.size; ch=int(w*376/720); y=int(h*(.24 if i==1 else .105)); a.crop((0,y,w,y+ch)).save(f'/tmp/news{i}.png'); print(a.size)

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>打呼交響樂團</title>
+<meta name="claude:search" content="打呼交響樂團，直式手機節奏遊戲。失眠的指揮家把全台灣打呼的人指揮成交響樂團：小羊撐著降落傘飄下來，落到鼻涕泡泡上就點、曬衣夾夾鼻子、過彎一筆滑過去、磨牙來回搓、腳掌打拍子、替寶寶摀耳朵。五個樂章、兩種難度，有劇情、配音與鼾聲圖鑑，圓滾滾公仔風格的 3D 畫面。A snoring-orchestra rhythm game with story mode, five stages and two difficulties.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d1c"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/*FONTS*/
+:root{--gw:100vw;--gx:0px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--ink:#2a1a24;--cream:#fdf3dc;--red:#c8322f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:var(--cream);font-family:Huninn,"PingFang TC","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(90deg,#3d0a14 0 14px,#5d1220 22px 30px,#3d0a14 44px);opacity:.9}
+canvas#c{position:fixed;top:0;display:block;touch-action:none}
+.lay{position:fixed;top:0;bottom:0;left:var(--gx);width:var(--gw);pointer-events:none;overflow:hidden}
+.scr{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;pointer-events:none}
+.scr.on{opacity:1;visibility:visible;transition:opacity .35s;pointer-events:auto}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;touch-action:manipulation}
+/* 布標按鈕：車縫線、布邊 */
+.pat{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:50px;padding:10px 24px 12px;font-size:19px;letter-spacing:.06em;color:var(--ink);background-color:var(--c,#f3d9a4);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(60,20,0,.07) 0 1px,transparent 1px 3px);border-radius:13px 16px 12px 17px;box-shadow:0 5px 0 rgba(20,6,14,.42),0 10px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);transform:rotate(var(--r,0deg))}
+.pat:after{content:"";position:absolute;inset:5px;border:2px dashed rgba(70,30,20,.5);border-radius:9px 12px 8px 13px;pointer-events:none}
+.pat:active{transform:rotate(var(--r,0deg)) translateY(4px);box-shadow:0 1px 0 rgba(20,6,14,.42),0 3px 8px rgba(0,0,0,.35)}
+.pat.sm{min-height:44px;font-size:16px;padding:7px 18px 9px}.pat.rd{--c:#e2604a;color:#fff6e4}.pat.rd:after{border-color:rgba(255,240,220,.6)}.pat.bl{--c:#7fa6cf}.pat.pk{--c:#eeb0bd}
+/* 字幕 */
+#sub{position:absolute;left:5%;right:5%;bottom:calc(9% + var(--sb));text-align:center;font-size:clamp(18px,5.1vmin,25px);line-height:1.5;color:#fff;text-shadow:0 0 5px #0b0714,0 2px 0 #0b0714,2px 0 0 #0b0714,-2px 0 0 #0b0714,0 -2px 0 #0b0714,0 0 16px rgba(0,0,0,.8);opacity:0;transition:opacity .18s}
+#sub.on{opacity:1}#sub b{font-weight:400;display:block;font-size:.72em;letter-spacing:.2em;margin-bottom:1px}
+#sub.up{bottom:auto;top:calc(13% + var(--st))}
+.dz{position:absolute;transform:translate(-50%,-100%) rotate(var(--r,0deg));white-space:nowrap;font-family:Iansui,Huninn;font-size:clamp(17px,4.8vmin,23px);color:#fff;padding:7px 14px 8px;background:rgba(28,34,72,.78);border-radius:22px 26px 20px 28px;box-shadow:0 0 0 2px rgba(190,206,255,.55),0 6px 18px rgba(0,0,0,.35);animation:dz .35s cubic-bezier(.3,1.7,.5,1)}
+.dz:after,.dz:before{content:"";position:absolute;border-radius:50%;background:rgba(28,34,72,.78);box-shadow:0 0 0 2px rgba(190,206,255,.55)}.dz:after{width:11px;height:11px;left:46%;bottom:-13px}.dz:before{width:6px;height:6px;left:43%;bottom:-23px}
+@keyframes dz{from{opacity:0;transform:translate(-50%,-70%) scale(.5)}}
+/* 遊戲中 */
+#hud{opacity:0;transition:opacity .4s}#hud.on{opacity:1}
+#shp{position:absolute;left:12px;top:calc(10px + var(--st));display:flex;align-items:center;gap:5px;font-family:DelaGothicOne,Huninn;font-size:26px;color:#fff;text-shadow:0 2px 0 #1a1024,2px 0 0 #1a1024,-2px 0 0 #1a1024,0 -2px 0 #1a1024,0 4px 8px rgba(0,0,0,.5)}
+#shp i{display:block;width:44px;height:44px;background:url(a/flock.webp) 50% 50%/500% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}#shp.hop i{animation:hop .22s}@keyframes hop{50%{transform:translateY(-9px) scale(1.08,.94)}}
+#moon{visibility:hidden;position:absolute;left:50%;top:calc(4px + var(--st));width:74px;height:74px;margin-left:-37px}
+#cmb{position:absolute;right:62px;top:calc(12px + var(--st));min-width:52px;text-align:right;line-height:1.02;font-family:DelaGothicOne,Huninn;font-size:22px;color:#ffe49a;text-shadow:0 2px 0 #3a1608,2px 0 0 #3a1608,-2px 0 0 #3a1608,0 -2px 0 #3a1608;opacity:0;transform-origin:100% 50%}#cmb small{display:block;font-size:12px;letter-spacing:.1em}#cmb.on{opacity:1}#cmb.b{animation:cb .18s}@keyframes cb{40%{transform:scale(1.25)}}
+.btnp{position:absolute;right:10px;top:calc(10px + var(--st));width:46px;height:46px;border-radius:50%;pointer-events:auto;background:radial-gradient(circle at 38% 30%,#fff7e6,#e6cfa6 62%,#b8966a);box-shadow:0 3px 0 #6e5334,0 6px 12px rgba(0,0,0,.45),inset 0 0 0 4px rgba(150,112,66,.35)}
+.btnp:before,.btnp:after{content:"";position:absolute;top:14px;width:6px;height:18px;border-radius:3px;background:#5a3f28;box-shadow:inset 0 2px 1px rgba(0,0,0,.5)}.btnp:before{left:14px}.btnp:after{right:14px}
+#prog{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:#ffe49a;box-shadow:0 0 8px #ffb84a}
+#tip{position:absolute;left:6%;right:6%;bottom:calc(21% + var(--sb));text-align:center;font-family:DelaGothicOne,Huninn;font-size:clamp(21px,6.2vmin,30px);line-height:1.45;color:#fff;text-shadow:0 0 14px rgba(0,0,0,.7),0 3px 0 #1a1024,2px 0 0 #1a1024,-2px 0 0 #1a1024,0 -2px 0 #1a1024,0 2px 0 #1a1024;opacity:0;transition:opacity .2s;pointer-events:none}#tip.on{opacity:1}#tip em{font-style:normal;color:#ffd24a}
+#skip{position:absolute;right:12px;top:calc(12px + var(--st));opacity:0;pointer-events:none;transition:opacity .3s}#skip.on{opacity:.95;pointer-events:auto}
+#card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .5s;text-align:center;pointer-events:none}#card.on{opacity:1}
+#card .a{font-family:Huninn;font-size:19px;letter-spacing:.5em;margin-right:-.5em;color:#ffe9bd;text-shadow:0 2px 6px #000}#card .b{font-family:DelaGothicOne;font-size:clamp(42px,14vmin,66px);line-height:1.2;margin:6px 0 8px;color:#fff;text-shadow:0 4px 0 #2a0f1c,0 0 34px rgba(255,190,90,.55)}#card .c{font-family:Iansui,Huninn;font-size:19px;color:#ffe9bd;text-shadow:0 2px 6px #000}
+.vb{position:absolute;inset:0;background:#0a0d1c;opacity:0;pointer-events:none;transition:opacity .35s}.vb.on{opacity:1}#blk{display:flex;align-items:center;justify-content:center;gap:3px;font-size:34px;color:#8f9bd0}#blk i{font-style:normal;opacity:0}#blk.on i{animation:zf 1.8s 1.1s infinite}#blk.on i:nth-child(2){animation-delay:1.3s;font-size:.8em}#blk.on i:nth-child(3){animation-delay:1.5s;font-size:.6em}#blk u,#load u{text-decoration:none}#blk u{position:absolute;top:calc(50% + 32px);left:0;right:0;text-align:center;font-size:15px;opacity:0}#blk.on u{animation:fi .5s 1.4s forwards}@keyframes fi{to{opacity:.8}}@keyframes zf{0%,100%{opacity:0;transform:translateY(6px)}50%{opacity:1;transform:translateY(-8px)}}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0a0d1c;transition:opacity .5s;z-index:9}#load.off{opacity:0;pointer-events:none}#load p{font-family:Iansui,Huninn;font-size:18px;color:#aeb8dc;margin:14px 0 0}#load .z{font-size:46px;color:#dfe6ff;font-family:Huninn}#load .z span{display:inline-block;animation:zz 1.8s infinite}#load .z span:nth-child(2){animation-delay:.25s;font-size:.8em}#load .z span:nth-child(3){animation-delay:.5s;font-size:.62em}@keyframes zz{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+/*MORE*/
+</style></head><body><canvas id="c"></canvas>
+<div class="lay" id="lay">
+ <div class="scr" id="hud" style="visibility:visible;pointer-events:none"><div id="shp"><i></i><span>0</span></div><canvas id="moon" width="148" height="148"></canvas><div id="cmb"></div><div id="duo"><div class="pl" id="pl0"><img src="a/f_mo.webp" alt="莫眠"><b>0</b><small></small></div><div class="pl" id="pl1"><img src="a/f_ao.webp" alt="敖葉"><b>0</b><small></small></div></div><button class="btnp" id="bp" aria-label="暫停"></button><div id="prog"></div></div>
+ <div id="hf"><div class="hf" id="hf0"><img src="a/f_mo.webp" alt=""><b>莫眠</b><span>管左邊</span></div><div class="hf" id="hf1"><img src="a/f_ao.webp" alt=""><b>敖葉</b><span>管右邊</span></div></div>
+ <div id="tip"></div><div id="dzs"></div><div id="sub"></div><div id="card"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+ <button id="skip" class="pat sm">跳過</button>
+ <!--SCREENS-->
+ <div class="vb" id="blk"><i>Z</i><i>z</i><i>z</i><u></u></div>
+ <div id="load"><div class="z"><span>Z</span><span>z</span><span>z</span></div><p>正在鋪床　<u></u></p></div>
+</div>
+<script src="g.js"></script></body></html>
