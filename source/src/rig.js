@@ -32,7 +32,7 @@ export class Person{
     u.gA.value.set(cl(inh*.42+q*(.45+.75*this.hp)+tre*.12,0,1.25),cl(q*1.02,0,1.05),cl(oA*(1-q)*.95,0,1.1),cl(this.kx*.030,-.05,.07)+w1*.010+w2*.014-inh*.012);
     // 頭：彈簧
     this.kv+=(-this.kx*190-this.kv*15)*dt;this.kx+=this.kv*dt;this.yv+=(((this.o.yaw||0)+(this.yT||0)+this.yM-this.yaw)*70-this.yv*11)*dt;this.yaw+=this.yv*dt;if(ms<=0)this.yM=0;this.rr+=((this.rT||0)-this.rr)*k(9);
-    const pl=Math.max(0,Math.sin(bt*Math.PI))**4*.012;if(this.wo)h.wo.copy(this.wo);h.set(cl(-this.kx*.05,-.03,.09)+inh*.035+pl+aw*this.up*1,this.yaw+tre*.012,this.rr+Math.sin(bt*Math.PI/4+this.seed)*.014+w2*.03,this.off[0],this.off[1],this.off[2]);
+    const pl=Math.max(0,Math.sin(bt*Math.PI))**4*.012;if(this.wo)h.wo.copy(this.wo);h.set(cl(-this.kx*.05,-.03,.09)+inh*.035+pl+aw*this.up*1+(this.nd||0),this.yaw+tre*.012,this.rr+Math.sin(bt*Math.PI/4+this.seed)*.014+w2*.03,this.off[0],this.off[1],this.off[2]);
     u.red.value=cl(this.red*1.05+this.cry*.45,0,1);for(const c of this.cl){c.u.br.value=(.5+.5*br)*(1-aw*.6)+inh*.7+hp*1.0-e1*.4;if(c.u.jump)c.u.jump.value=e1*.55+b1*1.1}
     // 泡泡
     const b=this.bub;if(b){const r=this.bl*this.rm;b.mesh.visible=r>.004*h.s;if(b.mesh.visible){this.nose(b.u.A.value);A.copy(this.dir);b.u.d.value.copy(A.applyMatrix3(u.Nm.value).normalize());b.u.r.value=r;b.u.gap.value=.008*h.s}}

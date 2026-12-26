@@ -21,13 +21,28 @@ vec3 lit(vec3 alb,vec3 b0,vec3 b1,vec3 b2,vec3 b3,vec3 n,vec3 n0,vec3 p,float gl
  #define SP(d,a) s=pow(max(0.,dot(n,normalize(v+d))),mix(9.,64.,gl));S+=s*(a/al)*mix(.02,.2,gl);
  SP(dN,a0) SP(dL,a1) SP(dD,a2) SP(dM,a3)
  c+=min(S,vec3(1.2));float f=pow(1.-max(0.,dot(n,v)),3.);vec3 t=(a0+a1+a2+a3)/al;c+=t*f*sh*(.4+.6*alb);c+=alb*dyn(p,n);return c;}`;
+// 會轉身的人：光不是烘在頂點上，而是看「面現在朝哪裡」算出來（每種光 9 個係數＋最暗值）
+export const SHV=`
+#ifdef SHL
+uniform vec3 shc[40];
+vec3 she(int k,vec3 n,vec3 al){int i=k*10;vec3 e=shc[i]+shc[i+1]*n.x+shc[i+2]*n.y+shc[i+3]*n.z+shc[i+4]*n.x*n.y+shc[i+5]*n.y*n.z+shc[i+6]*n.x*n.z+shc[i+7]*(n.x*n.x-n.y*n.y)+shc[i+8]*(3.*n.z*n.z-1.);return sqrt(clamp(max(e,shc[i+9])*al,0.,1.));}
+#endif
+`,SHM=`
+#ifdef SHL
+{vec3 w0=normalize(N0),al=c.rgb*c.rgb;B0=she(0,w0,al);B1=she(1,w0,al);B2=she(2,w0,al);B3=she(3,w0,al);}
+#endif
+`,shU=a=>({shc:{value:[...Array(40)].map((_,i)=>new T.Vector3(a[i*3],a[i*3+1],a[i*3+2]))}});
 const Cvs=`precision highp float;in vec3 p;in vec4 n,c,dd;in vec2 s;in vec3 bN,bL,bD,bM;uniform mat4 M,VP;uniform float q,br,amp,Lw,Ww,lw;uniform vec4 lump[8];uniform float len;out vec3 P,N,N0;centroid out vec3 C,B0,B1,B2,B3;out vec2 S;
-float gs(float a,float l,vec4 k){float d=a-k.x;float h=k.z*.5;d=sign(d)*max(0.,abs(d)-h);float e=(l-k.w)*lw;return k.y*exp(-(d*d)*520.*len)*exp(-e*e*3.4);}
+${SHV}float gs(float a,float l,vec4 k){float d=a-k.x;float h=k.z*.5;d=sign(d)*max(0.,abs(d)-h);float e=(l-k.w)*lw;return k.y*exp(-(d*d)*520.*len)*exp(-e*e*3.4);}
 void main(){vec3 v=p*q;float a=s.x*1.5,l=s.y*2.-1.;vec3 m=n.xyz;float D=0.,da=0.,db=0.;
  for(int i=0;i<8;i++){if(lump[i].y<=0.)continue;D+=gs(a,l,lump[i]);da+=gs(a+.012,l,lump[i]);db+=gs(a,l+.06,lump[i]);}
  float dm=length(dd.xyz);vec3 u=dd.xyz/max(dm,1e-3);dm=min(1.,dm);float b=br*exp(-pow((a-.8)*4.2,2.))*(1.-min(1.,l*l*lw*lw)*.6);vec3 v2=v+u*(min(D,1.3)*amp+b*.035)*dm;
  vec3 T=cross(u,vec3(1,0,0));T/=max(length(T),.15);vec3 nn=normalize(m-(T*(da-D)*amp/(.012*Lw)*.6+vec3(1,0,0)*(db-D)*amp/(.06*Ww)*.5)*dm);
- vec4 w=M*vec4(v2,1.);P=w.xyz;N=nn;N0=m;C=c.rgb;B0=bN;B1=bL;B2=bD;B3=bM;S=vec2(a,l);gl_Position=VP*w;}`;
+ vec4 w=M*vec4(v2,1.);P=w.xyz;N=nn;N0=m;C=c.rgb;B0=bN;B1=bL;B2=bD;B3=bM;S=vec2(a,l);gl_Position=VP*w;
+#ifdef SHL
+mat3 R3=mat3(M);N=normalize(R3*nn);N0=normalize(R3*m);
+#endif
+${SHM}}`;
 const Cfs=`precision highp float;in vec3 P,N,N0;centroid in vec3 C,B0,B1,B2,B3;in vec2 S;out vec4 o;uniform vec4 lump[8];uniform vec3 lcol[8];uniform float len,flash,fab,lw;uniform vec3 fcol;${COM}
 void main(){vec3 n=normalize(N),n0=normalize(N0),alb=C*C;vec3 q=P*vec3(230.);float w=sin(q.x)*sin(q.y+q.z);n=normalize(n+vec3(w*.04*fab,w*.03*fab,0.));
  vec3 c=lit(alb,B0,B1,B2,B3,n,n0,P,mix(.42,.06,fab),mix(.3,.9,fab));vec3 g=vec3(0);
@@ -37,9 +52,9 @@ const vp=new T.Matrix4();export const VP={value:vp};export function updateVP(){v
 export const att=(g,k,a,n,norm)=>g.setAttribute(k,new T.BufferAttribute(a,n,norm));export const LU=()=>({...L});
 export const dummy=k=>new Uint8Array(k);
 export class Cloth{
-  constructor(d,n,q,len=2.3,fab=0,amp=.12,wid=.3,lw=1){const a=d.a,g=new T.BufferGeometry(),v=a[n+'_p'].length/3;att(g,'p',a[n+'_p'],3,true);att(g,'n',a[n+'_n'],4,true);att(g,'c',a[n+'_c'],4,true);att(g,'s',a[n+'_s'],2,true);att(g,'dd',a[n+'_d'],4,true);for(const s of'NLDM')att(g,'b'+s,a[n+'_'+s]||a[n+'_N']||dummy(v*3),3,true);g.setIndex(new T.BufferAttribute(a[n+'_i'],1));
-    this.l=[...Array(8)].map(()=>new T.Vector4());this.lc=[...Array(8)].map(()=>new T.Vector3());this.u={M:{value:new T.Matrix4()},VP,q:{value:q},br:{value:0},amp:{value:amp},lump:{value:this.l},lcol:{value:this.lc},len:{value:(len/2.3)**2},Lw:{value:len},Ww:{value:wid},lw:{value:lw},flash:{value:0},fcol:{value:new T.Vector3(1,1,1)},fab:{value:fab},...LU()};
-    this.mesh=new T.Mesh(g,new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:Cvs,fragmentShader:Cfs,uniforms:this.u,side:T.DoubleSide}));this.mesh.frustumCulled=false}
+  constructor(d,n,q,len=2.3,fab=0,amp=.12,wid=.3,lw=1,sh=null){const a=d.a,g=new T.BufferGeometry(),v=a[n+'_p'].length/3;att(g,'p',a[n+'_p'],3,true);att(g,'n',a[n+'_n'],4,true);att(g,'c',a[n+'_c'],4,true);att(g,'s',a[n+'_s'],2,true);att(g,'dd',a[n+'_d'],4,true);for(const s of'NLDM')att(g,'b'+s,a[n+'_'+s]||a[n+'_N']||dummy(v*3),3,true);g.setIndex(new T.BufferAttribute(a[n+'_i'],1));
+    this.l=[...Array(8)].map(()=>new T.Vector4());this.lc=[...Array(8)].map(()=>new T.Vector3());this.u={M:{value:new T.Matrix4()},VP,q:{value:q},br:{value:0},amp:{value:amp},lump:{value:this.l},lcol:{value:this.lc},len:{value:(len/2.3)**2},Lw:{value:len},Ww:{value:wid},lw:{value:lw},flash:{value:0},fcol:{value:new T.Vector3(1,1,1)},fab:{value:fab},...LU(),...(sh?shU(sh):{})};
+    this.mesh=new T.Mesh(g,new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:Cvs,fragmentShader:Cfs,uniforms:this.u,side:T.DoubleSide,defines:sh?{SHL:1}:{}}));this.mesh.frustumCulled=false}
   lumps(L){for(let i=0;i<8;i++){const q=L[i];if(q){this.l[i].set(q.s,q.a,q.l||0,q.w||0);const c=LC[q.c||0],b=q.b??1;this.lc[i].set(c[0]*b,c[1]*b,c[2]*b)}else this.l[i].set(0,0,0,0)}}
 }
 export const add=o=>{o.mesh.matrixAutoUpdate=false;scene.add(o.mesh);return o};

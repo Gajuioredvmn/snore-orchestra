@@ -7,7 +7,7 @@ b.js('''async([n,hard,g0])=>{const g=__g;document.querySelector('#load').classLi
 im=[]
 for i,tt in enumerate(TS):
     if isinstance(tt,str): tt=b.js('b=>__g.G.g.bm.T(b)',float(tt[1:]))
-    b.js('''([tt])=>{const g=__g,m=g.G.g;let t=Math.max(0,tt-1.0);const V=g.V,F=1/24;
+    b.js('''([tt])=>{const g=__g,m=g.G.g;let t=Math.max(window.__lt||0,tt-1.0);window.__lt=tt;const V=g.V,F=1/24;
      const go=t=>{g.AU.fake=t;window.__ts+=F*1000;
       for(const n of m.N){if(n.s===1||n.s===2||n.t>t+.01)continue;if(n.t<t-1.2&&!n.s&&n.ty!=='ear'){n.s=1;continue}
        if((n.ty==='tap'||n.ty==='sw')&&!n.s){n.s=1;m.gain(n,'P',99);m.boom(n,'P');m.st.onHit&&m.st.onHit(m,n,'P');if(n.ty==='sw'){const P=m.st.P[n.l];P.rT=n.G.dir*-.16}}
@@ -23,6 +23,7 @@ for i,tt in enumerate(TS):
     if os.environ.get('CV'): import base64; open(f,'wb').write(base64.b64decode(b.js("()=>document.querySelector('#c').toDataURL('image/png')").split(',')[1]))
     else: b.shot(f)
     im.append(Image.open(f).convert('RGB'))
+    if os.environ.get('DO'+str(i)): b.js('c=>{const g=__g,m=g.G.g,d=g.G.def;eval(c)}',os.environ['DO'+str(i)])
 w=sum(x.width for x in im); I=Image.new('RGB',(w,im[0].height)); x=0
 for q in im: I.paste(q,(x,0)); x+=q.width
 I.save(out); print([e for e in b.err if 'GPU stall' not in e][:6]); b.end()

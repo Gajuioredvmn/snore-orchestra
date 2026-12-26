@@ -1,6 +1,11 @@
-import sys; sys.path.insert(0,'/home/claude/snore/t'); from h import B
-b=B(w=420,h=700,dpr=1)
-b.js('''async(o)=>{const g=__g;document.querySelector('#load').classList.add('off');await g.ready(3);await g.enter(3);g.AU.mute=true;const d=g.DEF[3];const tk=d.tick;d.tick=()=>{};const y=d.yan;y.wo=new g.T.Vector3(0,.1,o.z);d.bust.u.M.value.makeTranslation(0,.1,o.z);y.wake=1;y.wT=.8;y.mood=1;g.G.lt=[1,1,0];g.camSet({z:1.9,y:-.66});let ts=1000;for(let i=0;i<40;i++){ts+=40;g.step(ts)}}''',dict(z=.0)); b.shot('/tmp/yan0.png')
-b.js('''()=>{const g=__g,d=g.DEF[3];for(const i of[0,1,2,3,4,5,6,7,8,9,10])0;d.yan.h.mesh.material.side=2;let ts=5000;for(let i=0;i<4;i++){ts+=40;g.step(ts)}}'''); b.shot('/tmp/yan1.png'); b.end()
-from PIL import Image
-a=[Image.open(f'/tmp/yan{i}.png').convert('RGB') for i in(0,1)]; im=Image.new('RGB',(840,700)); [im.paste(q,(i*420,0)) for i,q in enumerate(a)]; im.save('/tmp/yan.png')
+# 班長的轉身與睡著： python3 yan.py 輸出 o(0劇情/1演奏) "指令@秒" ...   指令是 js，d=DEF[3]、y=班長
+import sys,time,os; sys.path.insert(0,'/home/claude/snore/t'); from h import B; from PIL import Image
+out,o=sys.argv[1],sys.argv[2]; b=B(dpr=float(os.environ.get('DPR',1)))
+b.js('''async(o)=>{const g=__g;document.querySelector('#load').classList.add('off');await g.ready(3);await g.enter(3);g.camSet({o:+o});g.AU.mute=true;g.AU.fake=0;g.G.lt=[1.05,.5,0];g.G.li=[1.05,.5,0];g.G.dim=g.G.dT=1;window.__ts=1000;window.__t=0}''',o); im=[]
+for a in sys.argv[3:]:
+    c,s=a.rsplit('@',1); b.js('''([c,s])=>{const g=__g,d=g.G.def,y=d.yan;if(c)eval(c);for(let i=0;i<Math.max(1,Math.round(s*30));i++){window.__t+=1/30;window.__ts+=1000/30;g.AU.fake=window.__t;g.step(window.__ts)}}''',[c,float(s)]); f=f'/tmp/_y{len(im)}.png'; b.shot(f); im.append(Image.open(f).convert('RGB'))
+C=os.environ.get('CROP'); 
+if C: k=float(C); im=[q.crop((0,int(q.height*k),q.width,q.height)) for q in im]
+w=sum(x.width for x in im); I=Image.new('RGB',(w,im[0].height)); x=0
+for q in im: I.paste(q,(x,0)); x+=q.width
+I.save(out); print(I.size,[e for e in b.err if 'GPU stall' not in e][:6]); b.end()

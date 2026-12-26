@@ -1,16 +1,16 @@
 // 公仔頭：光滑的圓頭＋畫上去的五官（著色器即時畫），嘴巴眼睛眉毛都能變
 import {T} from './gl.js';
-import {L,COM,VP,att,LU,dummy} from './people.js';
+import {L,COM,VP,att,LU,dummy,SHV,SHM,shU} from './people.js';
 const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})};
 const vs=`precision highp float;precision highp int;in vec3 p;in vec4 n,c;in vec3 bN,bL,bD,bM;uniform mat4 M,VP;uniform mat3 Nm;uniform float q;uniform vec4 gA;uniform vec4 nz;uniform float W;
 out vec3 P,N,N0,O;centroid out vec3 C,B0,B1,B2,B3;flat out int mat;
-void main(){vec3 v=p*q,m=n.xyz;mat=int(n.w*127.+.5);O=v;vec3 nn=m;
+${SHV}void main(){vec3 v=p*q,m=n.xyz;mat=int(n.w*127.+.5);O=v;vec3 nn=m;
  for(int i=0;i<2;i++){vec3 k=vec3(float(i*2-1)*W*.60,-.36,.44),d=v-k;float w=exp(-dot(d,d)*4.2);v+=normalize(d*.45+vec3(k.x*.55,-.10,.62))*gA.x*.27*w;nn=normalize(nn+d*gA.x*.9*w);}
  float lo=smoothstep(.35,-.45,v.y);v.xz*=1.+gA.x*.055*lo;
  if(mat==3){v.x*=1.-.42*gA.y;v.z+=.05*gA.y;v.y-=.01*gA.y;}
  v.y-=gA.z*.15*smoothstep(-.18,-.78,O.y)*smoothstep(-.35,.35,O.z);
  v.y*=1.-gA.w;v.xz*=1.+gA.w*.55;
- vec4 w=M*vec4(v,1.);P=w.xyz;N=Nm*nn;N0=Nm*m;C=c.rgb;B0=bN;B1=bL;B2=bD;B3=bM;gl_Position=VP*w;}`;
+ vec4 w=M*vec4(v,1.);P=w.xyz;N=Nm*nn;N0=Nm*m;C=c.rgb;B0=bN;B1=bL;B2=bD;B3=bM;gl_Position=VP*w;${SHM}}`;
 const fs=`precision highp float;precision highp int;in vec3 P,N,N0,O;centroid in vec3 C,B0,B1,B2,B3;flat in int mat;out vec4 o;
 uniform float red,W,wM_;uniform vec4 uA,uB,uC,uD,uE,uF,eA,eB,bA,mA,mB;uniform vec3 cE,cB,cC,cM,cS;${COM}
 float arc(vec2 p,float w,float k){float x=clamp(p.x,-w,w);for(int i=0;i<4;i++){float y=k*(1.-x*x/(w*w)),d=-2.*k*x/(w*w);x=clamp(x-((x-p.x)+(y-p.y)*d)/(1.+d*d),-w,w);}return length(p-vec2(x,k*(1.-x*x/(w*w))));}
@@ -63,10 +63,10 @@ void main(){vec3 n=normalize(N),n0=normalize(N0),alb=C*C;float g=mat==0?.50:mat=
  if((mat==0||mat==3)&&red>.001){float m=smoothstep(.75,-.35,O.y)*.65+.35;c=mix(c,c*vec3(1.32,.46,.38),clamp(red,0.,1.)*m);}
  o=vec4(min(max(c,vec3(0.)),vec3(6.)),1.);}`;
 export class Head{
-  constructor(d,bk,m){const{m:q,a}=d,g=new T.BufferGeometry(),F=q.P;this.q=q;att(g,'p',a.p,3,true);att(g,'n',a.n,4,true);att(g,'c',a.c,4,true);for(const s of'NLDM')att(g,'b'+s,(bk&&bk[s])||(bk&&bk.N)||dummy(q.nv*3),3,true);g.setIndex(new T.BufferAttribute(a.i,1));
+  constructor(d,bk,m,sh){const{m:q,a}=d,g=new T.BufferGeometry(),F=q.P;this.q=q;att(g,'p',a.p,3,true);att(g,'n',a.n,4,true);att(g,'c',a.c,4,true);for(const s of'NLDM')att(g,'b'+s,(bk&&bk[s])||(bk&&bk.N)||dummy(q.nv*3),3,true);g.setIndex(new T.BufferAttribute(a.i,1));
     this.M0=new T.Matrix4();if(m)this.M0.set(...m.flat());this.R=new T.Matrix4();this.s=Math.hypot(...[0,1,2].map(i=>this.M0.elements[i]));const v4=(...x)=>({value:new T.Vector4(...x)}),c3=h=>({value:new T.Vector3(...hx(h))});this.F=F;
-    this.u={M:{value:new T.Matrix4()},VP,Nm:{value:new T.Matrix3()},q:{value:q.q},W:{value:F.W},gA:v4(0,0,0,0),nz:v4(F.ny,F.nz,F.nr,0),red:{value:0},uA:v4(F.ex,F.ey,F.es,F.la),uB:v4(F.by,F.bl,F.bt,F.ba),uC:v4(F.bx,F.byy,F.br,F.ba_),uD:v4(F.mw,F.my,F.lip,F.tee),uE:v4(F.st,F.wr,F.fr,F.mask),uF:v4(F.bag,F.mole,F.scar,0),cE:c3(F.ec),cB:c3(F.bc),cC:c3(F.bco),cM:c3(F.mc),cS:c3(F.stc),eA:v4(0,0,0,0),eB:v4(0,0,0,0),bA:v4(0,0,0,0),mA:v4(F.mw,.02,0,0),mB:v4(0,0,0,0),...LU()};
-    this.mesh=new T.Mesh(g,new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:vs,fragmentShader:fs,uniforms:this.u}));this.mesh.frustumCulled=false;this.set()}
+    this.u={M:{value:new T.Matrix4()},VP,Nm:{value:new T.Matrix3()},q:{value:q.q},W:{value:F.W},gA:v4(0,0,0,0),nz:v4(F.ny,F.nz,F.nr,0),red:{value:0},uA:v4(F.ex,F.ey,F.es,F.la),uB:v4(F.by,F.bl,F.bt,F.ba),uC:v4(F.bx,F.byy,F.br,F.ba_),uD:v4(F.mw,F.my,F.lip,F.tee),uE:v4(F.st,F.wr,F.fr,F.mask),uF:v4(F.bag,F.mole,F.scar,0),cE:c3(F.ec),cB:c3(F.bc),cC:c3(F.bco),cM:c3(F.mc),cS:c3(F.stc),eA:v4(0,0,0,0),eB:v4(0,0,0,0),bA:v4(0,0,0,0),mA:v4(F.mw,.02,0,0),mB:v4(0,0,0,0),...LU(),...(sh?shU(sh):{})};
+    this.mesh=new T.Mesh(g,new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:vs,fragmentShader:fs,uniforms:this.u,defines:sh?{SHL:1}:{}}));this.mesh.frustumCulled=false;this.set()}
   wo=new T.Vector3();
   set(rx=0,ry=0,rz=0,dx=0,dy=0,dz=0,sc=1){const m=this.u.M.value,p=this._p||(this._p=new T.Matrix4());p.makeRotationFromEuler(_e.set(rx,ry,rz)).scale(_s.set(sc,sc,sc));const a=this.pv||(this.pv=new T.Vector3(0,-.85,-.2));_a.makeTranslation(a.x+dx,a.y+dy,a.z+dz);_b.makeTranslation(-a.x,-a.y,-a.z);m.copy(this.M0).multiply(_a).multiply(p).multiply(_b);m.elements[12]+=this.wo.x;m.elements[13]+=this.wo.y;m.elements[14]+=this.wo.z;this.u.Nm.value.getNormalMatrix(m)}
   pt(x,y,z,o){return o.set(x,y,z).applyMatrix4(this.u.M.value)}
