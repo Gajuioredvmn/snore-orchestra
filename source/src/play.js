@@ -2,8 +2,9 @@
 import {T,V,toScreen,pxPerU} from './gl.js';
 import {L,LC} from './people.js';
 import {emit,im,plate,AT} from './fx.js';
-import {AU,MU,snore,cut,sfx,at,songT,aud,layers,fold,voice} from './audio.js';
+import {AU,MU,TU,snore,tune,cut,sfx,at,songT,aud,layers,fold,voice} from './audio.js';
 import {cl,sm,mix} from './rig.js';
+export const SV={p:1.55,a:1.3,o:.75}; // 音量：玩家點到的、大家自己接著唱的、樂團全員都還醒著的時候
 const Q=new T.Vector3(),PM=new T.Matrix4(),q2={x:0,y:0},Q3={},INF=.30;
 export class Beat{ // 拍 ↔ 秒（跟編曲程式同一條速度曲線）
   constructor(tp,beats){const n=(beats+16)*48|0;this.n=n;this.tt=new Float64Array(n+1);const f=b=>{let i=0;while(i<tp.length-1&&tp[i+1][0]<=b)i++;const[a,x]=tp[i],e=tp[i+1];return e&&b>a?x+(e[1]-x)*(b-a)/(e[0]-a):b<=a?x:x};for(let i=0;i<n;i++)this.tt[i+1]=this.tt[i]+60/f(i/48)/48}
@@ -14,12 +15,13 @@ export class Game{
   constructor(st,ch,mel,hard,ui){Object.assign(this,{st,hard,ui});this.bm=new Beat(mel.tempo,mel.beats);this.mel=mel;const T_=b=>this.bm.T(b);
     this.W=hard?{p:.052,g:.105}:{p:.070,g:.140};this.AP=(hard?1.44:1.8)*(st.ap||1);
     let id=0;this.N=ch.map(a=>({i:id++,b:a[0],ty:a[1],l:a[2],d:a[3],m:a[4],v:a[5],k:a[6],g:a[7],mh:a[8],t:T_(a[0]),e:T_(a[0]+a[3]),s:0}));
-    const G={};for(const n of this.N){if(n.ty==='sw')(G[n.g+'_'+Math.round(n.b-n.k*(n.b))]=0);}
+    for(const n of this.N){n.T=n.m+TU.tr(n.b);if(!n.mh)continue;let q=null;for(const m of mel.mel){const d=Math.abs(m[0]-n.b);if(d<.13&&m[2]===n.m&&(!q||d<Math.abs(q[0]-n.b)))q=m}if(q)n.md=T_(q[0]+q[1])-n.t} // 旋律這顆音本來多長
+    this.mt=mel.mel.map(q=>({t:T_(q[0]),T:q[2]+TU.tr(q[0])}));for(const n of this.N)if(n.ty==='hold')n.in=this.mt.filter(q=>q.t>n.t+.05&&q.t<n.e-.06); // 長鼾中間旋律又動了幾次
     // 一筆滑過的四顆綁成一組
     this.SW=[];let c=null;for(const n of this.N)if(n.ty==='sw'){if(n.k===0){c={a:[],t:n.t,dir:n.l===0?1:-1};this.SW.push(c)}if(c){c.a.push(n);n.G=c}}
     this.lanes=st.lanes.map((k,i)=>({i,k,a:this.N.filter(n=>n.l===i&&n.ty!=='foot'&&n.ty!=='ges'&&n.ty!=='ear'),h:0,hold:null}));this.other=this.N.filter(n=>n.l===9);this.oh=0;
     // 沒排進譜面的旋律，大家自己小聲哼
-    const used=new Set(this.N.filter(n=>n.mh).map(n=>Math.round(n.b*16)));this.auto=mel.mel.filter(m=>![-1,0,1].some(o=>used.has(Math.round(m[0]*16)+o))).map(m=>({t:T_(m[0]),e:T_(m[0]+m[1]),m:m[2],v:m[3],l:st.singer?st.singer(m[0],m[2],hard):0}));this.ah=0;
+    const used=new Set(this.N.filter(n=>n.mh).map(n=>Math.round(n.b*16)));this.auto=mel.mel.filter(m=>![-1,0,1].some(o=>used.has(Math.round(m[0]*16)+o))).map(m=>({t:T_(m[0]),e:T_(m[0]+m[1]),m:m[2],T:m[2]+TU.tr(m[0]),v:m[3],l:st.singer?st.singer(m[0],m[2],hard):0}));this.ah=0;
     const w={tap:1,hold:2,sw:.6,rub:2,foot:1,ear:4,ges:1,co:1.5,fl:1.3,mash:3};this.w=w;this.tot=this.N.reduce((s,n)=>s+w[n.ty],0);this.got=0;this.pos=0;
     this.g=st.g0??46;this.combo=0;this.max=0;this.cP=this.cG=this.cM=this.cW=0;this.er=[];this.dead=false;this.ptr=new Map();this.fxv=0;this.dream=0;this.dv=0;this.end=T_(st.end||mel.beats);this.t1=(this.N.length?this.N[0].t:0)+(hard?5:10);this.haz=(st.haz?st.haz(hard,this.N,this.bm):[]).map(h=>({b0:h[0],b1:h[1],l:h[2],t0:T_(h[0]),t1:T_(h[1]),c:0}));this.ev=(st.ev?st.ev(this,T_):[]).map(e=>({t:T_(e[0]),f:e[1]})).sort((a,b)=>a.t-b.t);this.eh=0;this.taps=0;{const X=mel.x||{};this.lv=Object.keys(X).map(f=>({f,t:T_(X[f])})).sort((a,b)=>a.t-b.t);this.lh=0;this.x0=this.lv.length?this.lv[0].t:-9;this.x1=this.lv.length?this.lv[this.lv.length-1].t:-9;this.qs=[]}this.caught=0;this.woke={};this.best={};this.swap=null;this.clapL=this.clapR=0;this.earOn=0;this.tm=-9;this.t=-9;this.bt=0}
   get score(){return Math.round(1000*this.got/this.tot)}
@@ -32,7 +34,12 @@ export class Game{
   lose(n,l,v){this.cM++;this.combo=0;this.dn((this.hard?6.2:4.1)*v);const p=this.st.P[l];if(p){if(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')this.launch(n,false);p.miss(v);this.woke[l]=(this.woke[l]||0)+1;const o=plate(p.mouth(Q),{});emit({k:'x'+(Math.random()*2|0),x:o.x,y:o.y-.06,vy:-.06,s:.028,life:.8,pop:1})}sfx('stir',.55,1,this.pan(l));if(this.g<=0)this.fail()}
   fail(){if(this.dead)return;this.dead=true;this.ui.fail()}
   pan(l){const n=this.lanes.length;return l===9?0:cl((this.st.px?this.st.px[l]:(l-(n-1)/2)/n)*1.1,-.8,.8)}
-  sing(n,g=1,q='s',dur){const k=this.lanes[n.l]?this.lanes[n.l].k:this.st.lanes[0],t=songT();return snore(k,n.m+(this.st.tr?.[n.l]||0),{q,g:g*(.62+.4*n.v),when:n.t>t?at(n.t):0,pan:this.pan(n.l),dur})}
+  mnow(){const M=this.mel.mel;let i=this.mp||0;while(i+1<M.length&&M[i+1][0]<=this.bt+.05)i++;this.mp=i;return M[i][2]+TU.tr(M[i][0])} // 旋律現在唱到哪一個音
+  // 放手那一下「噗——」唱的是旋律當下那顆音，而且唱到下一顆音就收，不會蓋住後面的旋律
+  now_(t,m){const M=this.mt;let i=M.length-1;while(i>=0&&M[i].t>t+.07)i--;const nx=M[i+1];return[i<0?m:M[i].T,nx?nx.t-t:9]}
+  // 唱一顆旋律音：在真正的音高上，唱到該結束的時候
+  sing(n,g=1,q='s',dur){const l=this.lanes[n.l]?n.l:0,k=this.lanes[l].k,t=songT(),w=n.t>t?at(n.t):0;if(!this.mini){const d=dur??(n.md?cl(n.t+n.md-Math.max(t,n.t),.13,1.45):.32),s=tune(l,n.T,{q:q==='s'&&d>.56?'m':q,g:g*SV.p*(.62+.4*n.v),when:w,pan:this.pan(l),dur:d,bend:q==='l'&&n.in&&n.in.length?n.in.map(x=>[at(x.t),x.T-n.T]):undefined});if(s)return s}
+    return snore(k,n.m+(this.st.tr?.[n.l]||0),{q,g:g*(.62+.4*n.v),when:n.t>t?at(n.t):0,pan:this.pan(n.l),dur})}
   boom(n,q){// 打呼成功的畫面：泡泡破、鼾字、水珠
     this.launch(n,true);    const p=this.st.P[n.l],o=plate(p.nose(Q),{}),P=q==='P',s=P?1:.78;p.puff(.75+.35*n.v);const d=p.bub?p.bub.u.d.value:null,r=p.rm;const c={};if(d){Q.copy(p.bub.u.A.value).addScaledVector(d,r);plate(Q,c)}else Object.assign(c,o);
     const col=P?[1,.86,.42]:LC[n.ty==='hold'?1:0].map(x=>Math.min(1,.55+x*.35));emit({k:'burst',x:c.x,y:c.y,s:.03*s,s1:.085*s,life:.24,c:col,r:Math.random()*3});if(P)emit({k:'ring',x:c.x,y:c.y,s:.03,s1:.12,life:.32,c:[1,.9,.6],a:.8});
@@ -84,9 +91,9 @@ export class Game{
   up(id,ts){const p=this.ptr.get(id);this.ptr.delete(id);if(!p||!this.run)return;const t=songT(ts);for(const L_ of this.lanes)for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t>t+.3)break;if(n.ty==='fl'&&n.s===3&&n.p===id)this.halfFlip(n,L_)}for(const L_ of this.lanes){const n=L_.hold;if(n&&n.p===id&&n.ty==='hold')this.release(L_,n,t)}}
   release(L_,n,t){const e=t-n.e,P=this.st.P[L_.i],w=this.W.g*1.25,len=n.e-n.t;L_.hold=null;cut(n.snd,.04);P.hold=0;
     if(Math.abs(e)<=w||(e>0&&n.auto)){n.s=1;const q=Math.abs(e)<=this.W.p*1.5?'P':'G';this.gain(n,q,99);this.burst(L_.i,n,q)}
-    else if(t>n.t+len*.55){n.s=1;this.gain(n,'G',99);P.puff(.8);snore(L_.k,n.m,{g:.7,pan:this.pan(L_.i)});this.word(L_.i,false,1);sfx('unpeg',.5)}
+    else if(t>n.t+len*.55){n.s=1;this.gain(n,'G',99);P.puff(.8);const[T,r]=this.now_(t,n.T);(!this.mini&&tune(L_.i,T,{g:.7*SV.p,pan:this.pan(L_.i),dur:cl(r+.02,.16,.5)}))||snore(L_.k,n.m,{g:.7,pan:this.pan(L_.i)});this.word(L_.i,false,1);sfx('unpeg',.5)}
     else{n.s=2;sfx('unpeg',.6);this.lose(n,L_.i,.8)}}
-  burst(l,n,q){this.launch(n,true);const P=this.st.P[l],k=this.lanes[l].k,o=plate(P.nose(Q),{});P.blast(1);snore(k,n.m,{q:'b',g:1.05,pan:this.pan(l)});sfx('unpeg',.8,1,this.pan(l));sfx('popbig',.4);this.word(l,q==='P',1.15,true);this.kick=Math.max(this.kick||0,.55);
+  burst(l,n,q){this.launch(n,true);const P=this.st.P[l],k=this.lanes[l].k,o=plate(P.nose(Q),{});P.blast(1);const[T,r]=this.now_(songT(),n.T);(!this.mini&&tune(l,T,{q:'b',g:.95*SV.p,pan:this.pan(l),dur:cl(r+.02,.18,.95)}))||snore(k,n.m,{q:'b',g:1.05,pan:this.pan(l)});sfx('unpeg',.8,1,this.pan(l));sfx('popbig',.4);this.word(l,q==='P',1.15,true);this.kick=Math.max(this.kick||0,.55);
     for(let i=0;i<14;i++){const a=Math.random()*6.28,v=.2+Math.random()*.42;emit({k:i%3?'drop':i%2?'star':'feather',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.18,g:i%3?.8:.18,dr:1.2,s:i%3?.012+Math.random()*.008:.02,r:Math.random()*6,vr:(Math.random()-.5)*6,life:.6+Math.random()*.5})}emit({k:'ring',x:o.x,y:o.y,s:.04,s1:.24,life:.4,c:[1,.8,.45]});emit({k:'peg',x:o.x,y:o.y,vx:P.side*.35,vy:.55,g:1.3,s:.03,vr:P.side*-14,life:.8,r:0})}
   lit(t,l){for(const h of this.haz)if(t>h.t0+.05&&t<h.t1-.05&&(h.l===9||h.l===l))return h;return null}
   catch(l){const t=this.t;if(t-this.tm<1.4)return;this.tm=t;this.caught++;this.combo=0;this.dn((this.hard?15:11));this.st.onCaught&&this.st.onCaught(this,l);if(this.g<=0)this.fail()}
@@ -99,7 +106,7 @@ export class Game{
     while(this.eh<this.ev.length&&this.ev[this.eh].t<=t)this.ev[this.eh++].f(this);
     if(!this.dead)this.quit(t);
     // 自動旋律：提早排程
-    if(!this.dead)while(this.ah<this.auto.length&&this.auto[this.ah].t<t+.25+Math.max(0,AU.off)){const n=this.auto[this.ah++];if(n.t<t-.05)continue;snore(this.lanes[n.l].k,n.m+(st.tr?.[n.l]||0),{g:(n.t>this.x1?.58:.36)*(.6+.5*n.v),when:at(n.t),pan:this.pan(n.l),dur:Math.max(.16,Math.min(.5,(n.e-n.t)*.95))});(this.mq||(this.mq=[])).push(n)}
+    if(!this.dead)while(this.ah<this.auto.length&&this.auto[this.ah].t<t+.25+Math.max(0,AU.off)){const n=this.auto[this.ah++];if(n.t<t-.05)continue;const d=cl((n.e-n.t)*.97,.13,1.45);tune(n.l,n.T,{q:d>.56?'m':'s',g:(n.t>this.x0?SV.a:SV.o)*(.62+.4*n.v),when:at(n.t),pan:this.pan(n.l),dur:d})||snore(this.lanes[n.l].k,n.m,{g:(n.t>this.x1?.58:.36)*(.6+.5*n.v),when:at(n.t),pan:this.pan(n.l),dur:Math.min(.5,d)});(this.mq||(this.mq=[])).push(n)}
     if(this.mq)this.mq=this.mq.filter(n=>{if(n.t>t)return true;st.P[n.l].murmur(.6+.4*n.v);return false});
     for(const o of L.glow.value)o.w=0;for(const q of st.qs||[])q.clear&&q.clear();this.drawUnder&&this.drawUnder(t,dt);{const d=this.bm.T(bt+1)-this.bm.T(bt);this.hk=d>.64?2:d<.33?.5:1}
     for(const L_ of this.lanes){const P=st.P[L_.i],Lm=[];let inh=0,bl=0,ap=0;

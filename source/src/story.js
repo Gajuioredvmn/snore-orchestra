@@ -4,7 +4,7 @@ import {L} from './people.js';
 import {emit,im,plate,AT,word} from './fx.js';
 import * as A from './audio.js';import {AU,MU,sfx,snore,voice} from './audio.js';
 import {Set as Stage,bg,words,headData,loadProps,WD} from './stage.js';
-import {DEF} from './defs.js';import {cl,sm,mix} from './rig.js';import {Beat} from './play.js';import {WN} from './duo.js';
+import {DEF} from './defs.js';import {cl,sm,mix} from './rig.js';import {WN} from './duo.js';
 import {G,camTo,camSet,enter,ready,newGame,step,charts} from './main.js';
 import {$,el,sub,dream,tip,show,hide,wait,black,store,NM} from './ui.js';
 import TX from './tx.json';import {prefetch} from './net.js';
@@ -17,7 +17,7 @@ let S=null;class Scene{constructor(){this.dead=false;this.w=[];S=this}
   poke(){const a=this.w.filter(o=>o.line);a.forEach(o=>o.r())}
   line(s){return new Promise((r,j)=>{if(this.dead)return j(new Skip);const o={line:1,r:()=>{clearTimeout(o.t);this.w=this.w.filter(x=>x!==o);r()},j};o.t=setTimeout(o.r,s*1000);this.w.push(o)})}
   tap(){return new Promise((r,j)=>{if(this.dead)return j(new Skip);const o={r:x=>{G.tap=()=>this.poke();this.w=this.w.filter(y=>y!==o);r(x)},j:e=>{G.tap=null;j(e)}};G.tap=(x,y)=>{o.r([x,y])};this.w.push(o)})}
-  kill(){if(this.dead)return;this.dead=true;for(const o of this.w){clearTimeout(o.t);o.j(new Skip)}this.w=[];sub();tip();hide('#news');G.tap=null;if(this.v&&this.v.s)A.cut(this.v.s,.1)}}
+  kill(){if(this.dead)return;this.dead=true;for(const o of this.w){clearTimeout(o.t);o.j(new Skip)}this.w=[];sub();tip();hide('#news');G.tap=null;if(this.v&&this.v.s)A.cut(this.v.s,.1);if(this.oc)A.cut(this.oc,.3)}}
 async function play(fn,{skip=true}={}){if(AU.ctx)A.bgm(false);const s=new Scene();if(skip)show('#skip');G.tap=()=>s.poke();try{await fn(s)}catch(e){if(!(e instanceof Skip))throw e}finally{s.kill();hide('#skip');S=null;$('#dzs').innerHTML='';G.on.length=0;camSet({o:G.tw?G.tw.b.o:G.cam.o});A.duck(1);post.lid.value=0;post.gray.value=0}}
 const dur=t=>.9+t.length*.17;
 // 說一句：配音＋字幕＋對嘴
@@ -40,11 +40,12 @@ const awake=(p,w=0,look=[0,0])=>{p.wake=1;p.wT=w;p.look=look};
 const insts=ks=>Promise.all(ks.map(k=>A.loadInst([k])));
 // ---- 序章 ----
 async function prologue(){await play(async s=>{
-  await Promise.all([A.loadBase(),insts(['fan','zhen','xia','mo','cai','lai','hu']),A.loadVoice('1'),A.loadSong(5)]);words(['fan','zhen','xia']);
+  await Promise.all([A.loadBase(),insts(['fan','zhen','xia','mo','cai','lai','hu']),A.loadVoice('1'),A.get('open.mp3').catch(()=>null)]);words(['fan','zhen','xia']);
   let st=await shot('c5',[.62,.34,0],{bpm:70,open:1,fade:1.2});const mo=P('mo');mo.sT=.5;mo.mood=0;let act=1;later('c0','c1','s1',1);const m=new T.Matrix4(),R=new T.Matrix4();
   G.on.push((t,dt,bt)=>{const b=bt*Math.PI;[['arm_R',1],['arm_L',-1]].forEach(([k,sd],i)=>{const c=st.C[k];if(!c)return;const z=c.pv,a=act*(.16*Math.sin(b+(i?.5:0))+.10*Math.sin(b*2))+(1-act)*-.55*1;R.makeRotationY(a*sd);m.makeTranslation(...z).multiply(R).multiply(new T.Matrix4().makeRotationX(act*.12*Math.cos(b)-(1-act)*.1)).multiply(new T.Matrix4().makeTranslation(-z[0],-z[1],-z[2]));c.u.M.value.copy(m)});mo.rT=act*Math.sin(b*.5)*.07;mo.yT=act*Math.sin(b*.5+1)*.12});
-  MU.lv=[.9,.9,.9];const bm=new Beat((await A.json('m5.json')).tempo,318),D=i=>(AU.V&&AU.V.L[i]&&AU.V.L[i].d)||dur(TX[i][1]);A.play(.1,Math.max(0,bm.T(312)-(D('me_p1')+D('me_p2')+3.0)));G.free=0;camSet({z:1.0,y:0});camTo({z:1.12},9);
-  await s.sleep(.8);await line('me_p1',null);await line('me_p2',null);await s.sleep(Math.max(.1,MU.t0+bm.T(312)-AU.ctx.currentTime-.9));sub('me',TX.me_p3[1],2.6);say('me_p3');await s.sleep(.9);act=0;G.kick=1;await s.sleep(2.4);A.stop(1.2);
+  // 三年前是真的管弦樂團（檔案第 14 秒是最後一個音）
+  const D=i=>(AU.V&&AU.V.L[i]&&AU.V.L[i].d)||dur(TX[i][1]),ld=Math.min(13.4,D('me_p1')+D('me_p2')+3.0),tE=AU.ctx.currentTime+.1+ld;const oc=s.oc=await A.clip('open.mp3',14-ld,.1,.78).catch(()=>null);G.free=0;camSet({z:1.0,y:0});camTo({z:1.12},9);
+  await s.sleep(.8);await line('me_p1',null);await line('me_p2',null);await s.sleep(Math.max(.1,tE-AU.ctx.currentTime-.9));sub('me',TX.me_p3[1],2.6);say('me_p3');await s.sleep(.9);act=0;G.kick=1;await s.sleep(2.4);A.cut(oc,1.2);s.oc=null;
   mo.sT=1;awake(mo,.1);await line('me_p4');
   await shot('c0',[.55,.36,0],{black:.12,cam:{z:1.55,y:-.35,x:-.12}});A.amb('hall',1);const sn=['fan','zhen','cai','lai','hu','xia'];let t0=0;G.on.push(t=>{if(t>t0){t0=t+rnd(.35,.8);const k=pick(sn);snore(k,pick([43,50,55,60,67]),{g:rnd(.16,.42),pan:rnd(-.8,.8)});emit({k:Math.random()<.5?'z'+(1+(Math.random()*3|0)):`w_${pick(['fan','zhen','xia'])}_${Math.random()*3|0}`,x:rnd(-.42,.42),y:rnd(-.55,.5),vy:.10,vx:rnd(-.03,.03),s:rnd(.022,.04),life:1.8,a:.95,r:rnd(-.2,.2),pop:.6})}});
   camTo({z:1.25,y:.05,x:.05},3.2);await s.sleep(.7);await line('me_p5',null);camTo({z:1.0,y:0,x:0},2.4);await s.sleep(1.4);
@@ -52,11 +53,12 @@ async function prologue(){await play(async s=>{
   $('#np h1').innerHTML='全場睡著<br>指揮站著';$('#np h2').textContent='名指揮莫眠登台　兩千觀眾無一倖免';$('.ph').style.backgroundImage='url(a/news1.webp)';$('.tx').textContent='昨晚音樂廳座無虛席，鼾聲四起。樂評人表示：「我本來有失眠，現在好了。」醫學中心已詢問錄音版權。莫眠本人拒絕受訪，據悉整夜未眠。';show('#news');sfx('paper',1);voice('news_h1');await s.sleep(2.6);await line('me_p7',null);hide('#news');
   st=await shot('c1',[.9,.35,0],{cam:{z:1.0}});const mm=P('mo');awake(mm,.15);A.amb('hut',1);doze(['fan','zhen'],{every:1.5,g:.4});camTo({z:1.12,y:.06},8);await s.sleep(.5);await line('me_p8');mm.look=[-.2,.3];await line('me_p9');mm.look=[-.55,0];mm.yT=-.22;await line('me_p10');P('fan').puff(1.2);snore('fan',43,{g:.9});pop(P('fan'),'fan',1.3);mm.gT=.8;mm.mood=.8;await s.sleep(.7);mm.look=[0,0];mm.yT=0;await line('me_p11')})}
 // ---- 第一關：發現鼾聲是音符（互動教學）----
-async function intro1(){await Promise.all([A.loadBase(),insts(['fan','zhen','xia','mo']),A.loadVoice('1')]);words(['fan','zhen','xia']);await play(async s=>{
+const G4=(w,m,g)=>A.tune(w,m,{g:g*1.45,dur:.5})||snore(w?'zhen':'fan',m-12*(w?0:1),{g}); // 小夜曲的那幾個音：兩個人在同一個八度接力，才聽得出是莫札特
+async function intro1(){await Promise.all([A.loadBase(),insts(['fan','zhen','xia','mo']),A.loadVoice('1'),A.loadTune(1)]);words(['fan','zhen','xia']);await play(async s=>{
   await shot('c1',[.9,.35,0],{cam:{z:1.15,x:-.06,y:.05}});later('s1',1);A.amb('hut',1);const mo=P('mo'),fa=P('fan'),zh=P('zhen');awake(mo,0,[-.55,.05]);mo.yT=-.2;mo.mood=.7;camTo({z:1.0,x:-.155,y:.02},1.1);await s.sleep(.5);
-  const bub=async(p,k,m,txt)=>{let on=1,t0=null;const f=t=>{t0??=t;if(on){p.bl=.35+.55*sm(0,.6,t-t0)+.12*Math.sin((t-t0)*7);p.inh=.8;p.bub.u.li.value=1.1;const o=plate(p.nose(Q),{});im({k:'dash',x:o.x+p.side*.02,y:o.y+.01,s:.085,r:t,a:.9})}};G.on.push(f);tip(txt);await s.tap();on=0;G.on=G.on.filter(x=>x!==f);tip();p.bl=0;p.inh=0;p.puff(1.2);const o=plate(p.nose(Q),{});emit({k:'burst',x:o.x,y:o.y,s:.05,s1:.13,life:.25,c:[1,.9,.5]});sfx('pop1',.5);sfx('poke',.6);snore(k,m,{g:1});pop(p,k,1.4,true)};
-  sub('me',TX.me_t1[1],2.5);say('me_t1',mo);await s.sleep(1.1);await bub(fa,'fan',55,'點一下，<em>戳破它</em>');await s.sleep(.55);mo.wT=.6;mo.mood=0;await line('me_t2');mo.look=[.55,.05];mo.yT=.2;camTo({z:1.0,x:.155,y:.02},.8);await bub(zh,'zhen',62,'那邊也有一個');await s.sleep(.55);mo.wT=.9;await line('me_t3');
-  camTo({z:1.05,x:0,y:.02},.8);sub('me',TX.me_t4[1]);const N=[[0,55,0],[.74,50,1],[.98,55,0],[1.72,50,1],[1.96,55,0],[2.21,50,1],[2.46,55,0],[2.70,59,1],[2.95,62,1]];const v4=say('me_t4',mo,{g:.8});for(const[t,m,w]of N)setTimeout(()=>{if(s.dead)return;const p=w?zh:fa,k=w?'zhen':'fan';p.puff(.9);snore(k,m+(w?12:0),{g:.9});pop(p,k,1,true)},300+t*1000);await s.sleep(Math.max(3.9,v4.d+.3));sub();mo.look=[0,0];mo.yT=0;mo.wT=1;await line('me_t5');mo.lidT=1.05;await line('me_t6');await line('me_t7');mo.sT=.7;await line('me_t8')})}
+  const bub=async(p,k,m,txt)=>{let on=1,t0=null;const f=t=>{t0??=t;if(on){p.bl=.35+.55*sm(0,.6,t-t0)+.12*Math.sin((t-t0)*7);p.inh=.8;p.bub.u.li.value=1.1;const o=plate(p.nose(Q),{});im({k:'dash',x:o.x+p.side*.02,y:o.y+.01,s:.085,r:t,a:.9})}};G.on.push(f);tip(txt);await s.tap();on=0;G.on=G.on.filter(x=>x!==f);tip();p.bl=0;p.inh=0;p.puff(1.2);const o=plate(p.nose(Q),{});emit({k:'burst',x:o.x,y:o.y,s:.05,s1:.13,life:.25,c:[1,.9,.5]});sfx('pop1',.5);sfx('poke',.6);G4(k==='zhen'?1:0,m,1);pop(p,k,1.4,true)};
+  sub('me',TX.me_t1[1],2.5);say('me_t1',mo);await s.sleep(1.1);await bub(fa,'fan',67,'點一下，<em>戳破它</em>');await s.sleep(.55);mo.wT=.6;mo.mood=0;await line('me_t2');mo.look=[.55,.05];mo.yT=.2;camTo({z:1.0,x:.155,y:.02},.8);await bub(zh,'zhen',62,'那邊也有一個');await s.sleep(.55);mo.wT=.9;await line('me_t3');
+  camTo({z:1.05,x:0,y:.02},.8);sub('me',TX.me_t4[1]);const N=[[0,67,0],[.74,62,1],[.98,67,0],[1.72,62,1],[1.96,67,0],[2.21,62,1],[2.46,67,0],[2.70,71,1],[2.95,74,1]];const v4=say('me_t4',mo,{g:.8});for(const[t,m,w]of N)setTimeout(()=>{if(s.dead)return;const p=w?zh:fa,k=w?'zhen':'fan';p.puff(.9);G4(w,m,.9);pop(p,k,1,true)},300+t*1000);await s.sleep(Math.max(3.9,v4.d+.3));sub();mo.look=[0,0];mo.yT=0;mo.wT=1;await line('me_t5');mo.lidT=1.05;await line('me_t6');await line('me_t7');mo.sT=.7;await line('me_t8')})}
 // 練習：在真正的場地上一直給，直到點對
 async function drill(n,plan,{duo}={}){const d=DEF[n],s=S;await Promise.all([A.loadBase(),charts(),A.json(`m${d.song}.json`),A.loadInst(d.lanes)]);if(s.dead)throw new Skip;let done=0;camTo({z:1,x:0,y:0,o:1},.9);const g=mini(n,duo);G.g=g;g.run=true;show('#hud',false);
   for(const p of plan){let ok=false;while(!ok&&!s.dead){ok=await p(g,s)}done++}G.g=null;calm()}
@@ -159,12 +161,12 @@ async function credits(final){await black(true,.6);const c=$('#cr');c.innerHTML=
   if(final){await play(async s=>{ // 彩蛋：垃圾車
       await shot('c6',[1,.10,0],{cam:{z:1.45,y:0}});const st=G.st,mo=P('mo');for(const k of['yan','fan','zhen','xia','cai']){P(k).h.mesh.visible=st.C['walk_'+k].mesh.visible=false}zz(mo,1.2);await s.sleep(1.2);const b=await A.get('truck.mp3').catch(()=>null);let m;if(b){const x=AU.ctx.createBufferSource();x.buffer=b.b;const g=AU.ctx.createGain();g.gain.setValueAtTime(.05,AU.ctx.currentTime);g.gain.linearRampToValueAtTime(.8*AU.vol.mus,AU.ctx.currentTime+5);x.connect(g);g.connect(AU.lim);x.start();m={s:x,n:g}}sub('','♪ 垃圾車來了',2.6);await s.sleep(4.2);mo.lidT=.5;mo.wT=.2;mo.mood=.5;await s.sleep(.7);camTo({z:1.0,y:0},.35,'o');for(const[k,x,dy]of[['yan',0,0],['fan',-.44,.34],['zhen',.45,.34],['cai',-.86,.62],['xia',.86,.62]]){const p=P(k);walk(st,k,x,0,0,-x*.55,dy);up(p,.7);p.mood=.8;p.puff(.6)}if(m)A.cut(m,.12);shout('噓——！');G.kick=1;voice('fan_o2',{g:1.3});sfx('swish',.9,.7);await s.sleep(1.6);mo.lidT=0;mo.sT=1;mo.mood=0;await s.sleep(1.4);sub('nar',TX.nar_end[1],3);voice('nar_end');await s.sleep(2.6);await black(true,1.4)},{skip:true})}}
 // ---- 遊戲中的對外介面 ----
-let lastV=0;function UI(n,mini){const d=DEF[n];const C=(id,gap=9)=>{const t=performance.now()/1000;if(mini||t-lastV<gap)return;lastV=t;say(id,null,{g:.95})};
+let lastV=0;function UI(n,mini){const d=DEF[n];const C=(id,gap=9)=>{const t=performance.now()/1000;if(mini||t-lastV<gap)return;lastV=t;const v=say(id,null,{g:1.4});A.hush(v.d)};
   return{man:!!sv.man,off:o=>{if(!sv.man){sv.off=o;save()}},dim:a=>{G.dT=a},light:a=>{G.lt=[...a]},cam:(c,t)=>camTo(c,t||1),shake(){G.g&&(G.g.kick=1.6)},tip:(h,s)=>tip(h,s),combo:k=>{const D=G.g&&G.g.D;if(k===25)C(D?'ao_d3':'me_go3');else if(k%50===0)C(k%100===0&&D?'ao_d3':'me_go4')},
-   say:(id,w)=>{lastV=performance.now()/1000;const p=w?d.S&&d.S.by[w]||P(w):null;const v=say(id,p);sub(v.x[0],v.x[1],v.d+.25)},
+   say:(id,w)=>{lastV=performance.now()/1000;const p=w?d.S&&d.S.by[w]||P(w):null;const v=say(id,p,{g:1.5});A.hush(v.d);sub(v.x[0],v.x[1],v.d+.25)},
    alone:()=>{if(mini||sv.xt)return;sv.xt=1;save();tip('樂團都睡著了<br>現在<em>全部都是打呼聲</em>',2.8)},
    shout:t=>{const e=$('#shout');e.textContent=t;e.classList.remove('on','gd');void e.offsetWidth;e.classList.add('on')},good:t=>{const e=$('#shout');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on','gd');sfx('gold',.6)},
-   zz:i=>{const k=d.lanes[i],p=d.P[i],a=Object.keys(TX).filter(x=>x.startsWith(k+'_z'));if(!a.length||!p)return;const id=pick(a);sv.g[id]=1;say(id,p,{g:.9});{const o=plate(p.mouth(Q),{});dream({x:((o.x-V.X)*V.S/V.a*.5+.5)*V.w,y:(.5-(o.y-.115-V.Y)*V.S*.5)*V.h},TX[id][1],2.2,p.side*-2,1)}},
+   zz:i=>{const k=d.lanes[i],p=d.P[i],a=Object.keys(TX).filter(x=>x.startsWith(k+'_z'));if(!a.length||!p)return;const id=pick(a);sv.g[id]=1;say(id,p,{g:1.25});{const o=plate(p.mouth(Q),{});dream({x:((o.x-V.X)*V.S/V.a*.5+.5)*V.w,y:(.5-(o.y-.115-V.Y)*V.S*.5)*V.h},TX[id][1],2.2,p.side*-2,1)}},
    ready:()=>{const e=$('#shout');e.textContent='準備換邊';e.classList.remove('gd','on');void e.offsetWidth;e.classList.add('on','gd');sfx('tick',.9)},swap:s=>{const e=$('#shout');e.textContent='換邊！';e.classList.remove('gd','on');void e.offsetWidth;e.classList.add('on');sfx('boing',.7);sfx('swish',.9);lastV=performance.now()/1000;say('ao_d2',null,{g:1.1});document.body.classList.toggle('dsw',!!s);halves(1.9);G.kick=1},
    lvl:u=>{if(u>0)C(pick(['me_up1','me_up2']),14);else C(pick(['me_dn1','me_dn2','me_shh1','me_shh2','me_shh3'].concat(G.g&&G.g.D?['ao_d4','ao_d4']:[])),10)},fail:()=>G.end&&G.end('fail'),done:()=>G.end&&G.end('ok')}}
 let wl=null;const awakeScreen=async on=>{try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){}};

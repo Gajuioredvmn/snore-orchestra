@@ -40,20 +40,22 @@ def inh(m,d,v): # 吸一口：越來越大聲，最後收掉
     k,fs,mo=[('dog',1.06,'鼻'),('snap',1.02,'ㄛ'),('dog',1.02,'ㄍ'),('snap',1.10,'ㄟ')][v%4]; y=grv(m,d,k,fs,mo,[42,38,45,40][v%4],.70,.03,.003,.97,seed=v); n=len(y); t=np.linspace(0,1,n); return flt(y,90,5200)*np.interp(t,[0,.05,.72,.90,1],[0,.34,1.,.80,0])
 def exh(m,d,v): # 吐一口：氣音加一點鼻哨，往下滑
     y=U(synth(m,d+.05,'light2',fs=1.15,ap=.60,flat=.4,glide=.97,seed=v,fall=.012)); w=U(sn.whistle(m+12,d+.05,.65,.98,.004,5.,a=.06,r=.2,h2=.05,fall=.03)); b=U(sn.breath(int((d+.05)*SR),500,5000)); n=min(len(y),len(w),len(b)); t=np.linspace(0,1,n); return (y[:n]+.34*w[:n]+.30*b[:n])*np.interp(t,[0,.10,.35,1],[0,1.,.75,0])
-R=dict(bass=bass,bari=bari,mid=mid,high=high,wh=wh,brass=brass,pop=pop,snt=snt,trem=trem,inh=inh,exh=exh); NV=dict(bass=2,bari=3,mid=4,high=3,wh=3,brass=2,pop=3,snt=4,trem=3,inh=4,exh=3)
+def sigh(m,d,v): # 吐一口氣：咻～，只有氣，沒有音高，不會跟旋律打架
+    n=int((d+.05)*SR); sn.rng=np.random.default_rng(v*7+3); y=U(sn.breath(n,700,5200))+U(synth(m,d+.05,'light2',fs=[1.1,1.2,1.0][v%3],ap=.96,flat=.4,glide=.97,seed=v)[:n])*.6; t=np.linspace(0,1,n); return y*np.interp(t,[0,.10,.35,1],[0,1.,.7,0])
+R=dict(sigh=sigh,bass=bass,bari=bari,mid=mid,high=high,wh=wh,brass=brass,pop=pop,snt=snt,trem=trem,inh=inh,exh=exh); NV=dict(sigh=3,bass=2,bari=3,mid=4,high=3,wh=3,brass=2,pop=3,snt=4,trem=3,inh=4,exh=3)
 _c={}
 def dq(d,r=''): # 音長取整，樣本才能重複用
-    if r in('inh','exh'): return round(d/.05)*.05
+    if r in('inh','exh','sigh'): return round(d/.05)*.05
     return round(min(d,.6)/.05+.499)*.05 if d<.6 else round(d/.2+.499)*.2
 def smp(r,v,m,d):
     k=(r,v,int(m),round(d,2))
     if k in _c: return _c[k]
     f=CA+'%s%d_%d_%d.npy'%(r,v,m,round(d*100))
     if os.path.exists(f): _c[k]=np.load(f).astype('f4')/8000.; return _c[k]
-    y=U(R[r](m,d+(0 if r in('inh','exh') else .14),v)); y=U(y+flt(y,1100)*{'bass':1.7,'bari':1.5,'mid':1.0,'snt':1.4,'inh':1.2,'brass':.7,'trem':.8}.get(r,0)); p=np.abs(y).max(); y=np.tanh(y/3.4)*3.4 if p>3.4 else y; q_=f+'.%d.npy'%os.getpid(); np.save(q_,(y*8000).clip(-32767,32767).astype('i2')); os.replace(q_,f); _c[k]=y.astype('f4'); return _c[k]
+    y=U(R[r](m,d+(0 if r in('inh','exh','sigh') else .14),v)); y=U(y+flt(y,1100)*{'bass':1.7,'bari':1.5,'mid':1.0,'snt':1.4,'inh':1.2,'brass':.7,'trem':.8}.get(r,0)); p=np.abs(y).max(); y=np.tanh(y/3.4)*3.4 if p>3.4 else y; q_=f+'.%d.npy'%os.getpid(); np.save(q_,(y*8000).clip(-32767,32767).astype('i2')); os.replace(q_,f); _c[k]=y.astype('f4'); return _c[k]
 def tone(r,v,m,d): # 一顆音：樣本＋起音收尾
     y=smp(r,v,m,dq(d,r))
-    if r in('pop','snt','inh','exh'): return y.copy()
+    if r in('pop','snt','inh','exh','sigh'): return y.copy()
     sh=d<.42; rel=.055 if sh else .12; n=min(len(y),int((d+rel)*SR)); y=y[:n].copy(); a=int((.006 if sh else .030 if r!='wh' else .045)*SR); y[:a]*=np.sin(np.linspace(0,np.pi/2,a))**1.2; q=min(n,int(rel*SR)); y[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**1.4
     if sh: y*=np.interp(np.linspace(0,1,n),[0,.12,.55,1],[.72,1.,.90,.55])
     else: t=np.linspace(0,1,n); y*=np.interp(t,[0,.10,.6,1],[.80,1.,.76,.50])
@@ -97,9 +99,15 @@ def level(k,m,d,v): # 原本那個樂器這顆音有多響
     q=(k,int(m),round(min(d,.8),1),round(v,1))
     if q not in _lv: y=orch.note(k,m,min(d,.8),max(.05,q[3])); y=y.mean(1); n=min(len(y),int(max(.12,min(d,.5))*SR)); _lv[q]=aw(y[:n])*orch.INS[k][5]
     return _lv[q]
-def render(ev,S,mel,T,r=None,pads=None):
+TRB={1:[(0,-12),(47.98,0),(81.98,-12),(153.48,0),(169.98,-12)],2:[(0,0)],3:[(0,12)],4:[(0,-12)],5:[(0,0)],6:[(0,0),(39.9,12),(59.9,0)],7:[(0,0),(129.5,12)],8:[(0,0),(173.98,12)]} # 旋律唱在哪個八度：(從第幾拍起, 移幾個半音)。整段一起移，不會一人一個八度
+def tr_(n,b): return [t for x,t in TRB[int(str(n).strip('s'))] if b>=x-1e-6][-1]
+HINT=.38; LG=float(os.environ.get('LG','2.5')); IG=float(os.environ.get('IG','1.3')); LEQ=float(os.environ.get('LEQ','0')) # 帶頭那口真打呼、吸氣的量
+def render(ev,S,mel,T,r=None,pads=None,n=0):
     """ev：[(層,種類,拍,秒,長,音高,力度,倍率)]；S：各層的 Mix；mel：{拍:音高} 旋律"""
-    r=r or np.random.default_rng(4); G={}; cnt={}; mk=np.array(sorted(mel)) if mel else np.zeros(0)
+    r=r or np.random.default_rng(4); G={}; cnt={}; mk=np.array(sorted(mel)) if mel else np.zeros(0); mt=np.array([float(T(b)) for b in mk]); mp=np.array([max(mel[b])+tr_(n,b) for b in mk]) if len(mk) else mk
+    def top(t,d): # 這段時間裡，旋律唱到的最低音
+        if not len(mt): return 99
+        i=max(0,np.searchsorted(mt,t+.02)-1); j=max(i+1,np.searchsorted(mt,t+min(d,.6)-.02)); return float(mp[i:j].min())
     def ismel(b,m):
         if not len(mk): return False
         i=np.searchsorted(mk,b-.03); return i<len(mk) and abs(mk[i]-b)<.03 and any((m-q)%12==0 for q in mel[mk[i]]) and m>=53
@@ -108,16 +116,25 @@ def render(ev,S,mel,T,r=None,pads=None):
         f=base(k); lead=f in('vn','fl','pc','ob','cl','tp','gl','cel') and ismel(b,m)
         if lead: # 旋律留給玩家點；這裡只剩很小聲的提示
             if st=='B': continue
-            key=(st,round(t,2),'mel'); m2=m
-            while m2<66: m2+=12
-            while m2>88: m2-=12
+            if st=='C': continue
+            key=(st,round(t,2),'mel'); q_=[u for u in mel[mk[min(len(mk)-1,np.searchsorted(mk,b-.03))]] if (m-u)%12==0]; m2=(q_[0] if q_ else m)+tr_(n,b)
             q=G.get(key); 
-            if q is None: G[key]=dict(t=t,d=d,m=m2,v=v,g=g*(.45 if st=='A' else .55),k=k,r='high' if st=='A' and m2<80 else 'wh',st=st,n=1)
+            if q is None: G[key]=dict(t=t,d=d,m=m2,v=v,g=g*HINT,k=k,r='mid' if m2<62 else 'high' if m2<82 else 'wh',st=st,n=1,mel=1)
             continue
         key=(st,round(t*40)/40,int(m)); q=G.get(key)
         if q is None: G[key]=dict(t=t,d=d,m=m,v=v,g=g,k=k,r=role(k,m,d),st=st,n=1)
         else: q['n']+=1; q['d']=max(q['d'],d); q['v']=max(q['v'],v); q['g']=max(q['g'],g)
-    E=sorted(G.values(),key=lambda q:q['t']); low={}
+    E=sorted(G.values(),key=lambda q:q['t']); low={}; nr=[0,0]
+    for q in E: # 讓位：伴奏的音不要壓在旋律上面或黏著旋律，搬到旋律下面去；搬不下去的就變小聲
+        if q.get('mel') or q['r'] in('bass','pop'): continue
+        tp_=top(q['t'],q['d']); lim=tp_-3; m=q['m']
+        if m<=lim:
+            if (tp_-m)%12==0 and tp_-m<13: q['g']*=.3 # 剛好低八度跟著旋律走的，收小一點，免得分不清哪個才是旋律
+            continue
+        while m>lim and m-12>=43: m-=12
+        if m<=lim: q['m']=m; q['r']=role(q['k'],m,q['d']); q['g']*=.85*(.3 if (tp_-m)%12==0 and tp_-m<13 else 1); nr[0]+=1
+        else: q['g']*=.38; nr[1]+=1
+    print('  讓位：搬低',nr[0],'變小',nr[1],'其他',len(E)-sum(nr))
     for q in E: # 低音區不要兩個人擠在一起，會糊
         if q['r'] in('bari','bass') and q['m']<52: low.setdefault((q['st'],round(q['t']*40)/40),[]).append(q)
     drop=set()
@@ -151,10 +168,10 @@ def render(ev,S,mel,T,r=None,pads=None):
         if kd=='r': # 滾奏：一口長長的呼嚕，越來越大聲
             m2=m; v0,v1=v
             while m2<33: m2+=12
-            y=grv(m2,d+.08,'dog',.92,'ㄍ',33,.75,.03,.003,1.0,seed=i,lo=240); z=grv(m2+12,d+.08,'snap',1.0,'ㄛ',36,.6,.02,.003,1.0,seed=i+3); n=min(len(y),len(z)); u=np.arange(n)/SR; tr_=.5-.5*np.cos(2*np.pi*(9.5*u+1.6*u*u/max(.6,d))); w=U(flt(U(y[:n])+.55*U(z[:n]),45,3000))*(.22+.78*tr_); e=np.interp(np.arange(n)/SR,[0,d*.9,d+.1],[.25+.75*v0**1.2,.25+.75*v1**1.2,0]); w=w*e*g*.16; S[st].add(t,np.stack([w,w],1).astype('f4'),.1,.25,1.)
+            y=grv(m2,d+.08,'dog',.92,'ㄍ',33,.75,.03,.003,1.0,seed=i,lo=240); z=grv(m2+12,d+.08,'snap',1.0,'ㄛ',36,.6,.02,.003,1.0,seed=i+3); n=min(len(y),len(z)); u=np.arange(n)/SR; tq_=.5-.5*np.cos(2*np.pi*(9.5*u+1.6*u*u/max(.6,d))); w=U(flt(U(y[:n])+.55*U(z[:n]),45,3000))*(.22+.78*tq_); e=np.interp(np.arange(n)/SR,[0,d*.9,d+.1],[.25+.75*v0**1.2,.25+.75*v1**1.2,0]); w=w*e*g*.16; S[st].add(t,np.stack([w,w],1).astype('f4'),.1,.25,1.)
     return dict(cnt)
 
-def chords(log,mel,T,b0,b1,bar=4): # 從整份樂譜推出每半口氣的和弦： [(拍,秒,長,低音,(和弦音),力度,吸?)]
+def chords(log,mel,T,b0,b1,bar=4,n=0): # 從整份樂譜推出每半口氣的和弦： [(拍,秒,長,低音,(和弦音),力度,吸?)]
     o=[]; b=b0; prev=(55,59,62); i=0; ev=sorted((x[2],x[2]+max(.25,x[3] if 0 else 0),x) for x in log)
     B=np.array([x[2] for x in log]); 
     while b<b1-1e-6:
@@ -162,11 +179,11 @@ def chords(log,mel,T,b0,b1,bar=4): # 從整份樂譜推出每半口氣的和弦�
         for j in range(np.searchsorted(B,b-4.) if 0 else 0,0): pass
         ix=np.where((B>=b-.02)&(B<b+h-.02))[0]
         for j in ix: _,k,bb,d,m,v=log[j]; w[int(m)%12]+=v*(.35+min(d,h))*(1.3 if m<56 else 1.); lo=min(lo,int(m)); vs.append(v)
-        t=float(T(b)); L=float(T(b+h))-t
+        t=float(T(b)); L=float(T(b+h))-t; hm=[min(v)+tr_(n,q) for q,v in mel.items() if b-.02<=q<b+h-.02]; hi=int(np.clip((min(hm) if hm else 71)-4,53,67)) # 和弦疊在旋律下面
         if len(vs)>=2:
             p=[q for q in np.argsort(-w)[:4] if w[q]>.30*w.max()][:3]; V=[]
             for q in p:
-                c=[n for n in range(50,68) if n%12==q]; V.append(min(c,key=lambda n:min(abs(n-u) for u in prev)+.02*abs(n-59)))
+                c=[n for n in range(max(41,hi-15),hi+1) if n%12==q]; V.append(min(c,key=lambda n:min(abs(n-u) for u in prev)+.05*abs(n-hi+5)))
             V=sorted(set(V)); V=[n for a,n in enumerate(V) if a==0 or n-V[a-1]>=2]; prev=tuple(V); o.append((b,t,L,lo,tuple(V),float(np.mean(vs)),i%2==0))
         b+=h; i+=1
     return o
@@ -177,10 +194,10 @@ def breath_(pads,S,r):
     for b,t,L,lo,V,v,up in pads:
         if up and V: # 帶頭的那一口，一定聽得出是打呼
             m=lo%12+36; m=m+12 if m<41 else m; k,fs=LD[q%len(LD)]; q+=1; key=(k,m,round(L,2)); 
-            if key not in _ld: y_=lead(k,m,L*1.04,fs); _ld[key]=U(flt(y_+flt(y_,900)*.9,60,8000))
-            w=_ld[key]*.078*(.45+.75*v); S['A'].add(t+r.normal()*.004,np.stack([w,w],1).astype('f4'),(-.18,.2,0.)[q%3],.20,1.); n_+=1
+            if key not in _ld: y_=lead(k,m,L*1.04,fs); y_=flt(y_+flt(y_,900)*.9,60,8000); _ld[key]=U(y_-LEQ*sosfilt(butter(2,[360/(SR/2),1350/(SR/2)],'band',output='sos'),y_)) # 中間挖掉一塊，留給旋律
+            w=_ld[key]*.078*LG*(.45+.75*v); S['A'].add(t+r.normal()*.004,np.stack([w,w],1).astype('f4'),(-.18,.2,0.)[q%3],.20,1.); n_+=1
         elif V: # 吐氣：咻
-            m=[n for n in range(74,92) if n%12==V[-1]%12][0]; d=min(L*.9,1.1); y=tone('exh',q%3,m-12,d); w=y*.018*(.45+.75*v); S['A'].add(t+.03,np.stack([w,w],1).astype('f4'),(.2,-.2,.05)[q%3],.34,1.)
+            d=min(L*.9,1.1); y=tone('sigh',q%3,64,d); w=y*.017*(.45+.75*v); S['A'].add(t+.03,np.stack([w,w],1).astype('f4'),(.2,-.2,.05)[q%3],.34,1.)
         for u,m in enumerate(V):
-            d=L*(1.02 if up else .92); y=tone('inh' if up else 'exh',(int(b)+u*1)%(4 if up else 3),m,d); w=y*(.017 if up else .011)*(.35+.9*v); S['B'].add(t+(-.015 if up else .02)+u*.012+r.normal()*.004,np.stack([w,w],1).astype('f4'),(-.45,.4,.0)[u%3],.30,1.); n_+=1
+            d=L*(1.02 if up else .92); y=tone('inh' if up else 'exh',(int(b)+u*1)%(4 if up else 3),m if up or m<56 else m-12,d); w=y*(.017*IG if up else .008)*(.35+.9*v); S['B'].add(t+(-.015 if up else .02)+u*.012+r.normal()*.004,np.stack([w,w],1).astype('f4'),(-.45,.4,.0)[u%3],.30,1.); n_+=1
     return n_

@@ -4,7 +4,7 @@ import {L,LC} from './people.js';
 import {polyPath,cl,sm,mix} from './rig.js';
 import {unview,bg,loadProps} from './stage.js';
 import {plate,emit,im,Prop,SP,nums} from './fx.js';
-import {sfx,voice,snore,AU} from './audio.js';
+import {sfx,voice,snore,tune,AU} from './audio.js';
 const Q=new T.Vector3(),Q1=new T.Vector3(),q0={x:0,y:0},_m=new T.Matrix4(),_m2=new T.Matrix4(),_e=new T.Euler();
 // 點哪個人：離誰的身體路線最近
 const byPath=(st,wy=.8)=>{const pts=st.P.slice(0,st.lanes.length).map((p,i)=>{const a=[];for(let k=0;k<=8;k++){st.path(i,k/8,Q);a.push(plate(Q,{}))}a.push(plate(p.nose(Q),{}),plate(p.top(Q),{}));return a});return(x,y)=>{const[u,v]=unview(x,y);let b=0,m=9;pts.forEach((a,i)=>{for(const p of a){const d=Math.hypot(p.x-u,(p.y-v)*wy);if(d<m){m=d;b=i}}});return b}};
@@ -89,7 +89,7 @@ export const DEF={
     if(st.trail.length){const T0=st.trail;for(let i=1;i<T0.length;i++){const a=T0[i-1],b=T0[i],k=1-(t-b[0])/.45;if(k>0)im({k:'dot',x:b[1],y:b[2],s:.034*k+.004,a:.75*k,c:[1,.8,.35],add:1})}while(T0.length&&t-T0[0][0]>.45)T0.shift()}},
   onHit(g,n,q){const lv=this.lv0||0;this.grp[n.l].forEach((p,j)=>{if(j>=lv)return;setTimeout(()=>{p.puff(.7);const o=plate(p.mouth(Q),{});emit({k:`w_${p.k}_0`,x:o.x,y:o.y+.03,vy:.14,dr:1.4,s:.022,life:.5,pop:1})},30+j*45)})},
   onSw(g,n){this.onHit(g,n)},onRub(g,i,s){sfx('grind',.55,.9+Math.random()*.25,.2);this.rub.yv+=s*1.3},
-  onGes(g,n){const D=[[0,1],[0,-1],[-1,0],[1,0]][n.k];this.all.forEach((p,i)=>{p.puff(.8);p.yT=D[0]*.22;p.kv-=D[1]*.8;setTimeout(()=>p.yT=0,260)});g.kick=Math.max(g.kick||0,.5);for(let i=0;i<4;i++)snore(this.lanes[i],n.m+[-12,-5,0,4][i],{g:.55,pan:(i-1.5)*.35,dur:.42});emit({k:'ring',x:0,y:-.32,s:.05,s1:.5,life:.5,c:[1,.85,.45],add:1});for(let i=0;i<12;i++)emit({k:i%2?'star':'n1',x:(Math.random()-.5)*.8,y:-.2+Math.random()*.3,vx:D[0]*.4,vy:.25+D[1]*.2,dr:1.2,s:.014+Math.random()*.01,r:Math.random(),life:.8,c:[1,.86,.5]});sfx('spark',.2)},
+  onGes(g,n){const D=[[0,1],[0,-1],[-1,0],[1,0]][n.k];this.all.forEach((p,i)=>{p.puff(.8);p.yT=D[0]*.22;p.kv-=D[1]*.8;setTimeout(()=>p.yT=0,260)});g.kick=Math.max(g.kick||0,.5);for(let i=0;i<4;i++)tune(i,n.T,{g:.62,pan:(i-1.5)*.35,dur:.42})||snore(this.lanes[i],n.m,{g:.55,pan:(i-1.5)*.35,dur:.42});emit({k:'ring',x:0,y:-.32,s:.05,s1:.5,life:.5,c:[1,.85,.45],add:1});for(let i=0;i<12;i++)emit({k:i%2?'star':'n1',x:(Math.random()-.5)*.8,y:-.2+Math.random()*.3,vx:D[0]*.4,vy:.25+D[1]*.2,dr:1.2,s:.014+Math.random()*.01,r:Math.random(),life:.8,c:[1,.86,.5]});sfx('spark',.2)},
   drawOther(g,t){const a=g.other.filter(n=>n.ty==='ges'&&!n.s&&n.t-t<1.5&&n.t-t>-.2).slice(0,3);a.forEach((n,i)=>{const r=n.t-t,R=[0,Math.PI,Math.PI/2,-Math.PI/2][n.k],D=[[0,1],[0,-1],[-1,0],[1,0]][n.k],k=sm(1.5,1.1,r),z=i?.6:1;if(i===0){ringCue(g,n,0,-.32,.085,[1,.82,.35]);const p=Math.sin(t*12)*.008;im({k:'arrow',x:D[0]*p,y:-.32+D[1]*p,s:.062,r:R,a:k,c:[1,.95,.75]})}else im({k:'arrow',x:.0+.17*i,y:-.32-.13,s:.026*z,r:R,a:k*.7})})
     for(const p of g.ptr.values())if(p.h.length){const h=p.h[p.h.length-1];const[u,v]=unview(h[1],h[2]);if(g.other.some(n=>n.ty==='ges'&&Math.abs(n.t-t)<2.5))this.trail.push([t,u,v])}},
   ev:g=>[[0,()=>{g.st.lv0=0}],[2.2,()=>g.ui.say('me_e4')],[34.6,()=>g.ui.say('me_e5')],[36,()=>{g.st.lv0=1}],[68,()=>{g.st.lv0=2}],[130.6,()=>g.ui.say('me_e6')],[132,()=>{g.st.lv0=3;g.ui.light([.5,1.25,0])}],[204,()=>g.ui.tip('跟著箭頭，<em>揮！</em>',3)],[209.6,()=>g.ui.say('me_e7')],[304,()=>{g.ui.cam({z:1.06,x:0,y:0},4)}],[311.2,()=>g.ui.tip('按住……',1.6)],[314.4,()=>g.ui.tip('<em>放手吧，睡了</em>',2.4)]]},
@@ -119,7 +119,7 @@ export const DEF={
     const u=bg.u;u.beam.value.set(-.028,.905,Math.floor(b/2)*3.1,st.film===2?0:.20*(st.fL+st.fM)+(st.film?.04:0));u.beamC.value.set(.78*st.fL+1.05*st.fM,.92*st.fL+.62*st.fM,1.05*st.fL+.26*st.fM).multiplyScalar(1/(st.fL+st.fM+.001));V.jolt=st.bx*.010*Math.sin(t*71)},
   burst(k){for(let i=0;i<k;i++)pop(this,1.1)},
   onBlast(g,n){this.bx=1;this.ln=.8;g.kick=1;for(let i=0;i<14;i++)pop(this,1.25)},
-  onMash(g,n,x,y){this.bx=Math.min(1.15,this.bx+.22);for(let i=0;i<3;i++)pop(this,1);const l=Math.random()*4|0,P=this.P[l];P.puff(.8);snore(this.lanes[l].k,[40,47,56,64][l]+[0,3,7,12][Math.random()*4|0],{g:.42,pan:g.pan(l)});if(Math.random()<.5)g.word(l,true,.75);sfx('corn'+(Math.random()*4|0),.55,.9+Math.random()*.3)},
+  onMash(g,n,x,y){this.bx=Math.min(1.15,this.bx+.22);for(let i=0;i<3;i++)pop(this,1);const l=Math.random()*4|0,P=this.P[l];P.puff(.8);tune(l,g.mnow(),{g:.55,pan:g.pan(l),dur:.20});if(Math.random()<.5)g.word(l,true,.75);sfx('corn'+(Math.random()*4|0),.55,.9+Math.random()*.3)},
   onMashEnd(g,n,r){if(r>=1){sfx('gold',.6);for(let i=0;i<22;i++)pop(this,1.5)}},
   ev:g=>[[9,()=>g.ui.say('nar_v1','film')],[25,()=>g.ui.say('nar_v2','film')],[32.5,()=>g.ui.say('nar_v3','film')],[37.4,()=>g.ui.tip('要爆炸了！<br>誰都聽不到，<em>狂點！</em>',2.0)],[73,()=>g.ui.say('nar_v4','film')],[88,()=>g.ui.zz(0)],[90.6,()=>g.ui.tip('兩個人靠在一起<br><em>兩邊都按住</em>',2.6)],[103,()=>g.ui.say('dan_q1','dan')],[133,()=>g.ui.zz(1)],[149,()=>g.ui.say('dan_q2','dan')],[165,()=>g.ui.zz(3)],[181,()=>g.ui.zz(2)],[197.6,()=>g.ui.tip('最後一次！<em>狂點！</em>',1.6)]]},
  // ---------------- 診所 ----------------

@@ -1,6 +1,6 @@
 # 編曲共用：速度曲線、分層、輸出
 import numpy as np,soundfile as sf,json,os,subprocess
-import orch; from orch import SR,Mix,INS
+import orch; from orch import SR,Mix,INS; from scipy.signal import butter,sosfilt
 OUT='/home/claude/snore/music/out/'; os.makedirs(OUT,exist_ok=True)
 import band; from band import base,FAM
 # 樂團退場的拍子：W 木管 R 銅管 D 打擊 V 小提琴中提琴 L 低音弦樂。過了這一拍，那一組的音全部換成打呼聲
@@ -53,13 +53,38 @@ class Song:
             gd=loc(t)*1.15/np.sqrt(sum(abs(v-x)<1e-6 for v in s.X.values()))/band.aw(q[:int(.8*SR)].mean(1))
             for i,k,y in Y: Z_.add(t+i*.02,y,INS[k][3],.4,gd)
         y=Z_.out(wet); n=min(len(y),len(X['A'])); X['A'][:n]+=y[:n]
-    def ride(s,X): # 打呼段的音量曲線跟著原本管弦樂的強弱走（只推 B、C，低音與帶頭的人不動）
-        R='/home/claude/snore/music/orc/'; f=R+s.name+'_A.wav'
-        if not os.path.exists(f): return
-        O=sum(sf.read(R+f'{s.name}_{k}.wav',dtype='f4')[0].mean(1) for k in 'ABC')[int(.1*SR):]; N=sum(X[k][:len(O)].mean(1) for k in 'ABC'); w=int(2.*SR); n=min(len(O),len(N))//w; x0=float(s.T(min(s.X.values()))); i0=max(1,int(x0*SR/w))
-        lv=lambda x: np.array([band.aw(x[i*w:(i+1)*w])+1e-6 for i in range(n)]); a,b=lv(O),lv(N); k0=np.exp(np.mean(np.log(b[:i0]/a[:i0]))); x1=float(s.T(max(s.X.values()))); wt=(np.arange(n)+.5)*w/SR; mid=(wt>x0-1)&(wt<x1+1); r=np.clip(20*np.log10(a*k0/b)-.6,-3,np.where(mid,7.,getattr(s,'rmax',4.))); r[:i0]=0; r=np.convolve(np.pad(r,2,'edge'),[.1,.2,.4,.2,.1],'valid'); g=10**(np.interp(np.arange(len(X['B']))/w-.5,np.arange(n),r)/20); f0=np.clip((np.arange(len(g))/SR-x0)/2.,0,1); g=1+(g-1)*f0
+    def cover(s): # 每顆旋律音：還醒著的樂團有沒有人在拉它。沒有人拉＝要靠打呼的人唱出來
+        D={}
+        for st,k,b,d,m,v in s.log:
+            if k in band.FAM or base(k) in FAM:
+                if not s.gone(base(k),b): D.setdefault(round(b*32),[]).append((int(m),float(v)))
+        s.cov=[]
+        for q in s.mel:
+            c=0
+            for o in(-1,0,1): c=max([c]+[v for m,v in D.get(round(q[0]*32)+o,[]) if (m-q[2])%12==0 and m>=q[2]-12])
+            s.cov.append(1 if c>0 else 0)
+        X=sorted(set(s.X.values())); s.xm=X[-1]
+        for x in X: # 旋律從哪一拍開始要靠打呼聲
+            w=[c for q,c in zip(s.mel,s.cov) if x<=q[0]<x+10]
+            if w and np.mean(w)<.35: s.xm=x; break
+        s.xm=dict(s5=44).get(s.name,s.xm); s.cov=[0 if q[0]>=s.xm-.02 else c for q,c in zip(s.mel,s.cov)] # 快樂頌：小提琴一走，剩下的管樂太小聲，旋律就先交出來
+        json.dump(dict(cov=s.cov,xm=float(s.xm)),open(OUT+s.name+'_cov.json','w')); print('  旋律交給打呼的拍子',s.xm,'退場',X)
+    def ride(s,X,G): # 打呼段的伴奏：強弱跟著原本的管弦樂走，但整體固定退在旋律後面 BED 分貝（旋律由遊戲裡的人唱）
+        R='/home/claude/snore/music/orc/'; f=R+s.name+'_A.wav'; SG=[1,.9,1.15,1.12,1.1,1.26,.8,1.28,.86][int(s.name[1])]
+        O=sum(sf.read(R+f'{s.name}_{k}.wav',dtype='f4')[0].mean(1) for k in 'ABC')[int(.1*SR):]; N=sum(X[k][:len(O)].mean(1) for k in 'ABC'); w=int(2.*SR); n=min(len(O),len(N))//w; x0=float(s.T(min(s.X.values()))); i0=max(1,int(x0*SR/w)); x1=float(s.T(max(s.X.values())))
+        lv=lambda x: 20*np.log10(np.array([band.aw(x[i*w:(i+1)*w])+1e-6 for i in range(n)])); a,b=lv(O),lv(N); wt=(np.arange(n)+.5)*w/SR; k0=np.mean((b-a)[:i0]); md=np.median(a[wt>x1])
+        vm=np.interp(wt,[float(s.T(q[0])) for q in s.mel],[q[3] for q in s.mel]); TL=-20.8+20*np.log10((.62+.4*vm)/.94) # 旋律在遊戲裡大概多大聲
+        tg=TL-float(os.environ.get('BED',dict(s2=7.,s3=7.,s5=7.).get(s.name,8.)))+np.clip((a-md)*.45,-4,1.5)-20*np.log10(G*.9*SG) # 換算回這裡的音量
+        xm=float(s.T(s.xm)); mid=np.interp(wt,[xm-1.5,xm+1.5],[0,1]); r=np.clip(tg-b,-24,9)*mid+np.clip(a+k0-b-.6,-3,7)*(1-mid); r[:i0]=0; r=np.convolve(np.pad(r,2,'edge'),[.1,.2,.4,.2,.1],'valid'); g=10**(np.interp(np.arange(len(X['B']))/w-.5,np.arange(n),r)/20); f0=np.clip((np.arange(len(g))/SR-x0)/2.,0,1); g=1+(g-1)*f0
         for k in 'BC': X[k]*=g[:,None].astype('f4')
-        md=np.interp(np.arange(len(g))/SR,[x0-1,x0+1,x1,x1+2],[.45,.85,.85,.45]); X['A']*=(1+(g-1)*md)[:,None].astype('f4'); print('音量跟隨 dB',np.round(r[::3],1).tolist())
+        m2=np.interp(np.arange(len(g))/SR,[x0-1,x0+1,xm+1,xm+3],[.45,.85,.95,1.]); X['A']*=(1+(g-1)*m2)[:,None].astype('f4'); print('  伴奏音量 dB',np.round(r[::3],1).tolist())
+        # 補洞：伴奏忽然變得太空的地方推上來一點，玩家漏一顆音也不會整個安靜掉
+        N=sum(X[k].mean(1) for k in 'ABC'); h=int(.1*SR); W_=int(.45*SR); K=(len(N)-W_)//h; l=np.array([20*np.log10(band.aw(N[i*h:i*h+W_])+1e-6) for i in range(K)]); tt=(np.arange(K)*h+W_/2)/SR; fl=np.maximum(np.interp(tt,wt,tg)-5.,-31.5-20*np.log10(G*.9*SG)); u=np.clip(fl-l,0,8)*np.interp(tt,[xm,xm+2],[0,1])*(tt<float(s.T(s.beats-3)))*(l>-75); u=np.convolve(np.pad(u,3,'edge'),np.hanning(9)[1:-1]/np.hanning(9)[1:-1].sum(),'valid'); q=10**(np.interp(np.arange(len(N))/SR,tt,u)/20)
+        for k in 'ABC': X[k]*=q[:,None].astype('f4')
+        print('  補洞',round(float((u>1).mean()),2),'最多',round(float(u.max()),1),'dB')
+    def eq(s,X): # 樂團退場後，伴奏收掉一點亮度和中頻，把位置讓給旋律
+        x0=float(s.T(min(s.X.values()))); x1=float(s.T(max(s.X.values()))); n=len(X['A']); f=np.interp(np.arange(n)/SR,[min(x0,float(s.T(s.xm))-1),float(s.T(s.xm))+1.5],[0,1]).astype('f4')[:,None]; h=butter(1,1150/(SR/2),'high',output='sos'); m=butter(1,[380/(SR/2),1050/(SR/2)],'band',output='sos')
+        for k in 'ABC': X[k]=(X[k]-f*(.42*sosfilt(h,X[k],axis=0)+.26*sosfilt(m,X[k],axis=0))).astype('f4')
     def render(s,gain=1.,kb=(80,96,96),wet=1.):
         X={}; s.info={}
         if getattr(s,'pre',None):
@@ -68,11 +93,12 @@ class Song:
             L={}
             for b,_,m,*_r in s.mel: L.setdefault(round(float(b),3),[]).append(int(m))
             pd_=[]
-            for x0,x1,br in (s.pad if getattr(s,'pad',None) is not None else [(max(s.X.values()),s.beats-1,4)]): pd_+=band.chords(s.log,L,s.T,x0,x1,br)
-            s.info=band.render(s.ev,s.S,L,s.T,pads=pd_); print(s.name,'打呼樂團',s.info)
+            for x0,x1,br in (s.pad if getattr(s,'pad',None) is not None else [(max(s.X.values()),s.beats-1,4)]): pd_+=band.chords(s.log,L,s.T,x0,x1,br,n=s.name)
+            s.info=band.render(s.ev,s.S,L,s.T,pads=pd_,n=s.name); print(s.name,'打呼樂團',s.info)
         for k in 'ABC': X[k]=s.S[k].out(wet); s.S[k]=None
-        if s.ev: s.ride(X); s.dozeoff(X,wet)
-        tot=X['A']+X['B']; tot+=X['C']; pk=np.percentile(np.abs(tot).max(1),99.95); G=.82/pk*gain; res={}
+        if s.ev: s.cover(); s.eq(X)
+        z=int(float(s.T(max(s.X.values())))*SR) if s.ev else None; pk=np.percentile(np.abs(sum(X[k][:z] for k in 'ABC')).max(1),99.95); G=.82/pk*gain; res={} # 以開場的樂團定音量
+        if s.ev: s.ride(X,G); s.dozeoff(X,wet)
         n=int((s.len+3.2)*SR)
         for i,k in enumerate('ABC'):
             x=np.tanh(X[k][:n]*G*1.02); f=int(1.6*SR); x[-f:]*=np.linspace(1,0,f)[:,None]**2; p=np.zeros((int(.1*SR),2),'f4'); p[int(.05*SR)]=.95; y=np.concatenate([p,x]).astype('f4'); X[k]=None # 開頭放一個對時脈衝

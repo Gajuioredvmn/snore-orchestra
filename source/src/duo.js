@@ -1,7 +1,7 @@
 // 雙人：同一床人，一人指揮一半。各自算羊、共用一個月亮；大羊要兩個人一起點；中間的縫線會移動；淺眠會換邊
 import {V} from './gl.js';
 import {emit,im,plate,AT} from './fx.js';
-import {AU,snore,sfx,songT} from './audio.js';
+import {AU,snore,tune,sfx,songT} from './audio.js';
 import {cl,sm,mix} from './rig.js';
 import {Game} from './play.js';
 export const WHO=['me','ao'],WN=['莫眠','敖葉'];const PC=[[.42,.72,1.25],[1.3,.62,.26]],PL=[[.55,.82,1],[1,.70,.42]];
@@ -36,7 +36,7 @@ export class Duo extends Game{
   gesHit(n,p,e,t){const sd=this.hs(p.x0,t);if(n.c[sd])return;n.c[sd]=t;this.gh=1;const x=(sd^this.now(t).s?1:-1)*.24;emit({k:'ring',x,y:-.32,s:.04,s1:.12,life:.3,c:PL[sd]});if(n.c[0]&&n.c[1]){n.s=1;this.gain(n,Math.abs(e)<.1?'P':'G',99);this.st.onGes&&this.st.onGes(this,n)}else sfx('swish',.25,1.4)}
   coTap(n,sd,t){const e=t-n.t,q=Math.abs(e)<=this.W.p*1.15?'P':'G';n.c[sd]=t;n.q=n.q||['',''];n.q[sd]=q;this.er.push(e);if(this.er.length>30)this.er.shift();const C=this.coAt(),s=sd^this.now(t).s?1:-1;emit({k:'burst',x:C[0]+s*.07,y:C[1],s:.03,s1:.08,life:.2,c:PL[sd]});sfx('peg',.6,1.2,s*.4);if(n.c[0]&&n.c[1])this.coBoom(n)}
   coAt(){const st=this.st;if(st.lanes.length===3){const b=this.ball(st.P[1],{},1);return[b.x,b.y+.03]}return st.co||[0,.04]}
-  coBoom(n){n.s=1;const P=n.q[0]==='P'&&n.q[1]==='P',C=this.coAt(),st=this.st;this.gain(n,P?'P':'G',99);st.P.slice(0,this.lanes.length).forEach((p,i)=>{setTimeout(()=>{p.puff(1.1);this.word(i,P,1.05)},i*28);const k=this.lanes[i].k;if(k!=='yao')snore(k,n.m,{g:.72,pan:this.pan(i),dur:.6})});sfx('popbig',.55);sfx('gold',.45);if(P)sfx('spark',.3);this.kick=Math.max(this.kick||0,.8);
+  coBoom(n){n.s=1;const P=n.q[0]==='P'&&n.q[1]==='P',C=this.coAt(),st=this.st;this.gain(n,P?'P':'G',99);st.P.slice(0,this.lanes.length).forEach((p,i)=>{setTimeout(()=>{p.puff(1.1);this.word(i,P,1.05)},i*28);const k=this.lanes[i].k;if(k!=='yao')(!this.mini&&tune(i,n.T,{q:'m',g:.60,pan:this.pan(i),dur:.6}))||snore(k,n.m,{g:.72,pan:this.pan(i),dur:.6})});sfx('popbig',.55);sfx('gold',.45);if(P)sfx('spark',.3);this.kick=Math.max(this.kick||0,.8);
     emit({k:'burst',x:C[0],y:C[1],s:.07,s1:.22,life:.32,c:P?[1,.86,.42]:[1,1,1]});emit({k:'ring',x:C[0],y:C[1],s:.08,s1:.42,life:.5,c:[1,.9,.6]});for(let i=0;i<20;i++){const a=Math.random()*6.28,v=.25+Math.random()*.5;emit({k:i%3?'star':'feather',x:C[0],y:C[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v+.15,g:.5,dr:1.2,s:i%3?.014:.024,r:a,vr:(Math.random()-.5)*7,life:.7+Math.random()*.4,c:i%2?PL[0]:PL[1]})}
     for(const s of[-1,1])emit({k:s<0?'pa4':'pa5',x:C[0]+s*.06,y:C[1]+.12,vx:s*.42,vy:.05,s:.075,s1:.04,r:s*.3,vr:s*2,life:.6,a:.9});const u=(V.w*.5/V.w*2-1)*V.a/V.S+V.X,v=(1-34/V.h*2)/V.S+V.Y;emit({k:'sh3',x:C[0],y:C[1],tx:u,ty:v,arc:.10,s:.10,s1:.03,vr:2,life:.62,fo:.16,c:[1.3,1.18,.82]});emit({k:P?'team':'bothg',x:C[0],y:C[1]-.18,vy:.05,s:.052,s1:.060,life:.8,pop:1});st.onCo&&st.onCo(this,n)}
   others(t,dt){const lim=this.W.g+.07;for(const n of this.other){if(n.s||n.t>t)continue;if(t<n.t+lim)continue;

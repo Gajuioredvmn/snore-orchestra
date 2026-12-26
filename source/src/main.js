@@ -26,7 +26,7 @@ function hud(g,t){if(g.D)hudDuo(g);if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g
 // ---- 載入一關 ----
 export async function charts(){return ch||(ch=await pullJ('a/ch.json'))}
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','earT','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;V.dip=0;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
-export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadInst(d.lanes),A.loadSong(d.song),charts(),A.json(`m${d.song}.json`)])}
+export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadInst(d.lanes),A.loadSong(d.song),A.loadTune(d.song),charts(),A.json(`m${d.song}.json`)])}
 export function newGame(n,hard,ui,duo){const d=DEF[n],c=ch[d.song],J=AU.J[`m${d.song}.json`],k=hard?'X':'D';return G.g=duo?new Duo(d,c[k],J,hard,ui,c.o[k]):new Game(d,c[hard?'H':'E'],J,hard,ui)}
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原
 let fa=0,fn=0,fs=0,f0=0;function perf(d){if(G.sv.q||window.__nq||fs===9||G.paused||document.hidden||d>250||!G.st){fa=fn=0;return}fa+=d;if(++fn<150)return;const m=fa/fn;fa=fn=0;if(m<22){fs=fs?9:0;return}const q=x=>{V.q=x;resize()};if(fs===0){fs=1;f0=m;q(.8)}else if(fs===1){if(m>f0*.9){fs=9;q(1)}else{fs=2;q(.62)}}else fs=9}
