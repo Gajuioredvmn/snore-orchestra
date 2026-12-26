@@ -5,27 +5,27 @@ import * as A from './audio.js';import {AU,MU,sfx,voice} from './audio.js';
 import {Set as Stage,bg,words,headData,loadProps,WD} from './stage.js';
 import {DEF} from './defs.js';import {pullJ} from './net.js';import {Game} from './play.js';import {Duo} from './duo.js';import {cl,sm,mix} from './rig.js';
 import {$,el,sub,dream,tip,show,hide,wait,black,moon,store,NM} from './ui.js';
-export const G={mode:'boot',st:null,def:null,g:null,li:[1,.4,0],lt:[1,.4,0],dim:1,dT:1,dw:.7,dr:0,drT:null,cam:{z:1,x:0,y:0,r:0},tw:null,paused:false,sv:store.get(),bt:0,bpm:60,free:0,on:[]};
+export const G={mode:'boot',st:null,def:null,g:null,li:[1,.4,0],lt:[1,.4,0],dim:1,dT:1,dw:.7,dr:0,drT:null,cam:{z:1,x:0,y:0,r:0,o:0},tw:null,paused:false,sv:store.get(),bt:0,bpm:60,free:0,on:[]};
 let last=0,ch=null;
-export const camTo=(c,t=1.2,e='io')=>new Promise(r=>{G.tw={a:{...G.cam},b:{...G.cam,...c},t:0,d:t,e,r}});
-export const camSet=c=>{G.tw=null;Object.assign(G.cam,{z:1,x:0,y:0,r:0},c)};
+export const camTo=(c,t=1.2,e='io')=>new Promise(r=>{G.tw={a:{...G.cam},b:{...G.cam,o:G.tw?G.tw.b.o:G.cam.o,...c},t:0,d:t,e,r}});
+export const camSet=c=>{G.tw=null;Object.assign(G.cam,{z:1,x:0,y:0,r:0,o:0},c)} // o：0 劇情的視角，1 演奏的視角（人在下面）;
 const ez={io:x=>x*x*(3-2*x),o:x=>1-(1-x)**3,i:x=>x*x*x,l:x=>x};
 export function step(ts){let dt=Math.max(0,Math.min(.05,(ts-last)/1000||.016));last=ts;if(G.paused)dt=0;const T0=L.time.value=ts/1000;post.time.value=T0;
-  if(G.tw){const w=G.tw;w.t+=dt;const k=ez[w.e](Math.min(1,w.t/w.d));for(const q of['z','x','y','r'])G.cam[q]=mix(w.a[q],w.b[q],k);if(w.t>=w.d){G.tw=null;w.r()}}
+  if(G.tw){const w=G.tw;w.t+=dt;const k=ez[w.e](Math.min(1,w.t/w.d));for(const q of['z','x','y','r','o'])G.cam[q]=mix(w.a[q],w.b[q],k);if(w.t>=w.d){G.tw=null;w.r()}}
   const st=G.st,g=G.g;let t=T0,bt;
   if(g&&g.run){A.sync();if(!G.paused)g.update(dt);t=g.t;bt=g.bt;hud(g,t)}else{G.free+=dt*G.bpm/60;bt=G.free}G.bt=bt;
   if(st){for(let i=0;i<3;i++)G.li[i]+=(G.lt[i]-G.li[i])*(1-Math.exp(-dt*2.2));G.dim+=(G.dT-G.dim)*(1-Math.exp(-dt*1.6));const d=G.drT??(g&&g.run?g.dream:0);G.dr+=(d-G.dr)*(1-Math.exp(-dt*(G.drT!=null?1.4:5)));
     {const f=G.def&&G.def.fm;st.light(G.li[0]*G.dim*(f?f[0]:1),G.li[1]*mix(1,G.dim,1-G.dw)*(f?f[1]:1),G.li[2]*(f?f[2]:1),G.dr,1)}const u=bg.u;const dm=Math.abs(G.dr-(G.pr??G.dr))/(dt||.016);G.pr=G.dr;u.egk.value+=(.30+Math.min(1.1,dm*4)-u.egk.value)*(1-Math.exp(-dt*5));u.beat.value=bt;u.bob.value=sm(.3,.8,G.dr);u.herd.value=g?g.herd:G.herd||0;
     st.update(t,dt,bt,AU.ctx?AU.ctx.currentTime:0);if(G.def&&G.def.tick)G.def.tick(G.def,t,dt,bt,g&&g.run?g:null);for(const f of G.on)f(t,dt,bt)}
-  const pu=Math.pow(Math.max(0,1-((bt%1)+1)%1*3.2),2)*(g&&g.run?1:0);V.z=G.cam.z*(1+.004*pu);V.x=G.cam.x;V.y=G.cam.y+(V.jolt||0);V.r=G.cam.r+(V.lean||0);G.kick=(G.kick||0)*Math.exp(-dt*6);V.kick=Math.max((g&&g.kick)||0,G.kick);
+  const pu=Math.pow(Math.max(0,1-((bt%1)+1)%1*3.2),2)*(g&&g.run?1:0);V.z=G.cam.z*(1+.004*pu);V.x=G.cam.x;V.y=G.cam.y+(V.jolt||0);V.r=G.cam.r+(V.lean||0);V.o=G.cam.o;{const lo=(G.tw?G.tw.b.o:G.cam.o)>.5?1+(V.dip>.4?1:0)+(G.def&&G.def.nc?2:0):0;if(lo!==G.lo){G.lo=lo;const q=document.body.classList;q.toggle('lo',lo>0);q.toggle('ft',lo===2);q.toggle('nt',lo>2)}}G.kick=(G.kick||0)*Math.exp(-dt*6);V.kick=Math.max((g&&g.kick)||0,G.kick);
   cam.updateMatrixWorld();applyView();updateVP();sprites(dt);luna(dt,g&&g.run);if(G.nd)return;if(window.__nd&&g&&g.run&&(G.fc=(G.fc||0)+1)%window.__nd)return;draw([bg.s]);drawSprites()}
 let la=0,lr=null;addEventListener('resize',()=>lr=null);
-function luna(dt,run){const on=run&&$('#hud').classList.contains('on');la+=((on?1:0)-la)*(1-Math.exp(-dt*7));if(la<.012&&!on){la=0;lg=-1;return moonPut(0,0,0,0)}const ma=G.def&&G.def.moonAt;let x,y,s;if(ma){x=ma[0];y=ma[1];s=ma[2]*74/43}else{if(!lr){const b=$('#moon').getBoundingClientRect();if(!b.width)return;lr=[b.left+b.width/2-V.ox,b.top+b.height/2,b.width/2]}x=(lr[0]/V.w*2-1)*V.a/V.S+V.X;y=(1-lr[1]/V.h*2)/V.S+V.Y;s=lr[2]/(V.h*.5)/V.S}moonPut(x,y,s,la)}
+function luna(dt,run){const on=run&&$('#hud').classList.contains('on');la+=((on?1:0)-la)*(1-Math.exp(-dt*7));if(la<.012&&!on){la=0;lg=-1;return moonPut(0,0,0,0)}const ma=G.def&&G.def.moonAt;let x,y,s;{if(!lr){const b=$('#moon').getBoundingClientRect();if(!b.width)return;lr=[b.left+b.width/2-V.ox,b.top+b.height/2,b.width/2]}x=(lr[0]/V.w*2-1)*V.a/V.S+V.X;y=(1-lr[1]/V.h*2)/V.S+V.Y;s=lr[2]/(V.h*.5)/V.S}let e=1;if(ma){e=sm(.25,.75,G.dr);x=mix(ma[0],x,e);y=mix(ma[1],y,e);s=mix(ma[2]*74/43,s,e)}moonPut(x,y,s,la,e<.01&&G.def.moonBar)} // 窗外的月亮；進了夢就升到畫面上面
 let lg=-1,ls=-1,lc=-1,ld=[-1,-1,-1,-1];function hudDuo(g){for(const i of[0,1]){const s=g.sc(i),c=g.D[i].combo;if(s!==ld[i]){const e=$('#pl'+i),up=s>ld[i]&&ld[i]>=0&&(s/10|0)>(ld[i]/10|0);ld[i]=s;e.querySelector('b').textContent=s;if(up){e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}}if(c!==ld[i+2]){ld[i+2]=c;const e=$('#pl'+i+' small');e.textContent=c>=5?'連鼾 '+c:''}}}
 function hud(g,t){if(g.D)hudDuo(g);if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}const s=g.score;if(s!==ls){if(s>ls&&ls>=0&&(s/10|0)>(ls/10|0)){$('#shp').classList.remove('hop');void $('#shp').offsetWidth;$('#shp').classList.add('hop')}ls=s;$('#shp span').textContent=s}if(g.combo!==lc){lc=g.combo;const c=$('#cmb');c.classList.toggle('on',lc>=5);if(lc>=5){c.innerHTML='<small>連鼾</small>'+lc;c.classList.remove('b');void c.offsetWidth;c.classList.add('b')}}$('#prog').style.transform=`scaleX(${cl(t/g.end)})`}
 // ---- 載入一關 ----
 export async function charts(){return ch||(ch=await pullJ('a/ch.json'))}
-export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','earT','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
+export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','earT','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;V.dip=0;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
 export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadInst(d.lanes),A.loadSong(d.song),charts(),A.json(`m${d.song}.json`)])}
 export function newGame(n,hard,ui,duo){const d=DEF[n],c=ch[d.song],J=AU.J[`m${d.song}.json`],k=hard?'X':'D';return G.g=duo?new Duo(d,c[k],J,hard,ui,c.o[k]):new Game(d,c[hard?'H':'E'],J,hard,ui)}
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原

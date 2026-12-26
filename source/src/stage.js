@@ -25,13 +25,13 @@ export const unview=(x,y)=>[(x/V.w*2-1)*V.a/V.S+V.X,(1-y/V.h*2)/V.S+V.Y];
 // ---- 一個佈景（遊戲用或過場用）----
 export class Set{
   constructor(name,o={}){this.name=name;this.o=o;this.P=[];this.by={};this.C={};this.ty=0}
-  async load(){const o=this.o,d=await unpack(`a/${this.name}.json`);await Promise.all([loadProps(),loadFlock()]);const m=d.m;this.m=m;this.cam=m.cam;clear();for(const c of[...over.children])over.remove(c);setCam(m.cam);post.bl.value=o.bl??.9;this.ppu=Math.tan(m.cam.fov*Math.PI/360)*(m.cam.dist||1);
+  async load(){const o=this.o,d=await unpack(`a/${this.name}.json`);await Promise.all([loadProps(),loadFlock()]);const m=d.m;this.m=m;this.cam=m.cam;V.E=m.E||0;V.dip=0;clear();for(const c of[...over.children])over.remove(c);setCam(m.cam);post.bl.value=o.bl??.9;this.ppu=Math.tan(m.cam.fov*Math.PI/360)*(m.cam.dist||1);
     const s=m.vs;L.sc.value.set(s.N||0,s.L||0,s.D||0,s.M||0);const hd=await Promise.all(m.heads.map(h=>headData(h.k)));
     for(const c of m.cloth){const C=c.m&&c.m.kind==='q'?add(new Quilt(d,c.n,c.q,c.m)):add(new Cloth(d,c.n,c.q,c.L||2.3,(o.fab&&o.fab(c.n))??0,(o.amp&&o.amp[c.n])??o.amp0??.12,o.wid||.3,o.lw||1));this.C[c.n]=C;C.pv=c.m&&c.m.pv;C.rz=c.m&&c.m.rz;C.mesh.renderOrder=1}
     m.heads.forEach((h,i)=>{const b={};for(const g of'NLDM')b[g]=d.a[`head_${h.id||h.k}_${g}`];const H=add(new Head(hd[i],b,h.M)),p=new Person(h.k,H,{cl:(o.own?o.own(h.k,this.C):[this.C['bag_'+h.k]]).filter(Boolean),side:(o.side&&o.side[i])||(i%2?-1:1),rm:o.rm});this.P.push(p);this.by[h.id||h.k]=p;if(p.bub){p.bub.u.VP.value=H.u.VP.value;over.add(p.bub.mesh)}p.pg=[0,1].map(()=>null)});
     for(const[x0,x1,y0,y1,z0,z1]of m.occ||[]){const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0),o=new T.Mesh(g,OC||(OC=new T.MeshBasicMaterial({colorWrite:false})));o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.renderOrder=-5;o.updateMatrixWorld(true);scene.add(o)}
     this.pegs=this.P.map(p=>{const q=new Prop(props,'peg');q.u.VP.value=p.h.u.VP.value;over.add(q.mesh);return q});
-    await bg.load('a/'+this.name,m.pl);bg.cam();const pn=o.pn||[0,0,1,0];L.pn.value.set(...pn);L.spotC.value.w=0;bg.u.win.value=0;bg.u.tv.value=0;bg.u.strobe.value.set(0,0,0,0);bg.u.beam.value.set(0,0,0,0);bg.u.fl.value=0;V.safe=o.safe||[-.44,.44,-.72,.86];fit();return this}
+    await bg.load('a/'+this.name,m.pl,V.E);bg.cam();const pn=o.pn||[0,0,1,0];L.pn.value.set(...pn);L.spotC.value.w=0;bg.u.win.value=0;bg.u.tv.value=0;bg.u.strobe.value.set(0,0,0,0);bg.u.beam.value.set(0,0,0,0);bg.u.fl.value=0;V.safe=o.safe||[-.44,.44,-.72,.86];fit();return this}
   // 燈光：n 夜 l 燈 m 晨，dream 0..1
   light(n,l,m,d,dI=1){const u=bg.u;u.w.value.set(n,l,m,0);u.mask.value=d;u.wD.value=dI*.86;const e=sm(.25,.8,d);L.wN.value=n*(1-e);L.wL.value=l*(1-e);L.wM.value=m*(1-e);L.wD.value=e*dI*(this.o.dg||.66);
     const S=L.sc.value;Prop.sky.value.set(.10*n+.03*l+.35*m,.14*n+.02*l+.38*m,.30*n+.01*l+.5*m).multiplyScalar(1-e).add(_t.set(.35,.2,.16).multiplyScalar(e));Prop.key.value.set(.35*n+1.1*l+1.6*m,.5*n+.62*l+1.25*m,.9*n+.25*l+.9*m).multiplyScalar(1-e).add(_t.set(2.,1.4,.8).multiplyScalar(e))}

@@ -12,7 +12,7 @@ export class Beat{ // 拍 ↔ 秒（跟編曲程式同一條速度曲線）
 }
 export class Game{
   constructor(st,ch,mel,hard,ui){Object.assign(this,{st,hard,ui});this.bm=new Beat(mel.tempo,mel.beats);this.mel=mel;const T_=b=>this.bm.T(b);
-    this.W=hard?{p:.052,g:.105}:{p:.070,g:.140};this.AP=(hard?1.28:1.6)*(st.ap||1);
+    this.W=hard?{p:.052,g:.105}:{p:.070,g:.140};this.AP=(hard?1.44:1.8)*(st.ap||1);
     let id=0;this.N=ch.map(a=>({i:id++,b:a[0],ty:a[1],l:a[2],d:a[3],m:a[4],v:a[5],k:a[6],g:a[7],mh:a[8],t:T_(a[0]),e:T_(a[0]+a[3]),s:0}));
     const G={};for(const n of this.N){if(n.ty==='sw')(G[n.g+'_'+Math.round(n.b-n.k*(n.b))]=0);}
     // 一筆滑過的四顆綁成一組
@@ -93,7 +93,7 @@ export class Game{
   // 樂團一組一組睡著、退場；之後的音樂全部是打呼聲
   quit(t){while(this.lh<this.lv.length&&t>=this.lv[this.lh].t){const q=this.lv[this.lh++],j=this.qs.filter(z=>Math.abs(z.t-q.t)<.05).length;this.qs.push({f:q.f,t:q.t,j});if(this.lh===this.lv.length)this.ui.alone&&setTimeout(()=>this.dead||this.ui.alone(),900)}
     if(!this.qs.length)return;const xs=this.lanes.map(l=>plate(this.st.P[l.i].nose(Q),{}).x).sort((a,b)=>a-b),X=xs.slice(1).map((x,i)=>(x+xs[i])/2).filter(x=>!this.st.nc||Math.abs(x)>.06);if(X.length<1)X.push(.2);this.qs=this.qs.filter(z=>{const k=z.j+(z.o??=this.lh%2),u=t-z.t-z.j*.14-(z.j/X.length|0)*.9;if(u<0)return true;if(u>2.7)return false;const x=X[(k*(X.length>2&&!z.j&&this.qs.length<2?2:1))%X.length],pop=u<.22?1.15*Math.sin(u/.22*1.9)/Math.sin(1.9):1,nod=.10*Math.sin(t*9)*sm(.7,.2,u)+.42*sm(.45,1.25,u)*(z.j%2?-1:1)+.05*Math.sin(u*3),up=Math.max(0,u-1.25);
-      im({k:'ins_'+z.f,x:x+.018*Math.sin(u*2.2),y:.545+.16*up*up+.10*up,s:.066*pop,r:nod,a:sm(2.7,1.9,u)});if(u>.8&&u-(z.z||.5)>.34){z.z=u;emit({k:'z'+(1+(Math.random()*3|0)),x:x+.05,y:.60+.10*up,vx:.05,vy:.13,s:.016,s1:.034,life:.9,a:.95})}return true})}
+      im({k:'ins_'+z.f,x:x+.018*Math.sin(u*2.2),y:V.B+.45+.16*up*up+.10*up,s:.066*pop,r:nod,a:sm(2.7,1.9,u)});if(u>.8&&u-(z.z||.5)>.34){z.z=u;emit({k:'z'+(1+(Math.random()*3|0)),x:x+.05,y:V.B+.505+.10*up,vx:.05,vy:.13,s:.016,s1:.034,life:.9,a:.95})}return true})}
   // ---- 每一格 ----
   update(dt){const t=this.t=songT(),bt=this.bt=this.bm.B(t),st=this.st;
     while(this.eh<this.ev.length&&this.ev[this.eh].t<=t)this.ev[this.eh++].f(this);
@@ -125,7 +125,7 @@ export class Game{
     AU.hs&&(AU.hs.gain.value=.06+.30*this.dream);this.kick=(this.kick||0)*Math.exp(-dt*9);if(this.swap)this.swap(t,dt);
     if(!this.dead&&t>this.end+1.2&&!this.fin){this.fin=true;this.ui.done()}}
   // 小羊撐著手帕降落傘從畫面上方飄下來，落到鼻涕泡泡上的那一刻就是正拍
-  get top(){return Math.min(1.10,(V.cy||0)+1/(V.s||1)+.07)}
+  get top(){return V.B+1/(V.s||1)+.07}
   blind(n){return this.hard&&!this.D&&isN(n)}
   spot(l,w,z,o={},n){const st=this.st,b=this.ball(st.P[l],Q3,1),x0=st.tx?st.tx[l]:b.x;if(n&&isN(n)&&n.s!==3){const C=st.nc,k=this.hard&&!this.D?0:sm(.80,1,w),y=mix(C[1],C[2],sm(.0,1,w));o.x=mix(C[0],b.x,k);o.y=mix(y,b.y+b.r*.92+z*.52,k);return o}o.x=mix(x0,b.x,w);o.y=mix(this.top,b.y+b.r*.92+z*.52,w);return o}
   flock(L_,t,P){const st=this.st,i=L_.i,A=[];for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t-t>this.AP+.05)break;if(n.s&&!(n.s===3&&(n.ty==='hold'||n.ty==='fl')))continue;if(n.ty==='rub'&&st.rub)continue;A.push(n)}

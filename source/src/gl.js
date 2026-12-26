@@ -7,7 +7,7 @@ export const R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:
 R.autoClear=false;R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.setPixelRatio(1);
 export const scene=new T.Scene(),over=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.5,60);cam.up.set(0,0,1);
 scene.matrixWorldAutoUpdate=false;
-export const V={w:1,h:1,dpr:1,a:.5,s:1,cx:0,cy:0,z:1,x:0,y:0,r:0,kick:0,safe:[-.46,.46,-.65,.8],q:1};
+export const V={w:1,h:1,dpr:1,a:.5,s:1,cx:0,cy:0,z:1,x:0,y:0,r:0,kick:0,safe:[-.46,.46,-.65,.8],q:1,E:0,o:0,ny:0,gy:0,B:0,dip:0};
 const HF=T.HalfFloatType;let main,b1,b2,b3,b4;
 const fsq=new T.Mesh(new T.PlaneGeometry(2,2)),fsc=new T.Scene();fsq.frustumCulled=false;fsc.add(fsq);const fcam=new T.OrthographicCamera(-1,1,1,-1,0,1);
 const vs=`out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -31,11 +31,11 @@ export function resize(){
   for(const r of[main,b1,b2,b3,b4])r&&r.dispose();const o={type:HF,depthBuffer:false,generateMipmaps:false};
   const mk2=(t,n)=>new T.WebGLRenderTarget(pw,ph,{type:t,samples:n,depthBuffer:true}),ok=r=>{R.setRenderTarget(r);const g=R.getContext(),v=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;R.setRenderTarget(null);return v};main=mk2(HF,V.q<.8?0:4);if(!ok(main)){main.dispose();main=mk2(HF,0);if(!ok(main)){main.dispose();main=mk2(T.UnsignedByteType,0);V.ldr=1}}const f=(d)=>new T.WebGLRenderTarget(Math.max(2,pw/d|0),Math.max(2,ph/d|0),o);b1=f(4);b2=f(4);b3=f(12);b4=f(12);Mcomp.uniforms.res.value.set(pw,ph);fit();document.documentElement.style.setProperty('--gw',w+'px');document.documentElement.style.setProperty('--gx',V.ox+'px');for(const g of onResize)g()}
 export const onResize=[];
-export function fit(){const[x0,x1,y0,y1]=V.safe,a=V.a;let s=Math.min(2*a/(x1-x0),2/(y1-y0));s=Math.max(s,1,a/PA);V.s=s;const mx=Math.max(0,PA-a/s),my=Math.max(0,1-1/s);V.cx=Math.max(-mx,Math.min(mx,(x0+x1)/2));V.cy=Math.max(-my,Math.min(my,(y0+y1)/2))}
+export function fit(){const[x0,x1,y0,y1]=V.safe,a=V.a;let s=Math.min(2*a/(x1-x0),2/(y1-y0));s=Math.max(s,1,a/PA);V.s=s;const mx=Math.max(0,PA-a/s),my=Math.max(0,1-1/s);V.cx=Math.max(-mx,Math.min(mx,(x0+x1)/2));V.cy=Math.max(-my,Math.min(my,(y0+y1)/2));V.gy=Math.max(V.cy,Math.min(V.E+my,V.ny+.45/s))} // gy：演奏時的視線高度，讓打呼的人落在畫面下面
 export const M2=new T.Matrix4(),P0=new T.Matrix4();
 export function setCam(c){const e=c.el*Math.PI/180,a=c.at;cam.position.set(a[0],a[1]-Math.cos(e)*c.dist,a[2]+Math.sin(e)*c.dist);if(c.pos)cam.position.set(...c.pos);cam.lookAt(a[0],a[1],a[2]);cam.updateMatrixWorld();const h=Math.tan(c.fov*Math.PI/360)*.5;P0.makePerspective(-h,h,h,-h,.5,60)}
 export function applyView(){// 半高單位 → 螢幕
-  const k=V.kick,a=V.a,ar=Math.abs(V.r),z=Math.max(V.z,1)*(1+ar*(.55+a*.2)+(k>.02?.012*Math.min(1.5,k):0)),s=V.s*z,c=Math.cos(V.r),n=Math.sin(V.r),mx=Math.max(0,PA-a/s),my=Math.max(0,1-1/s),cx=Math.max(-mx,Math.min(mx,V.cx+V.x)),cy=Math.max(-my,Math.min(my,V.cy+V.y)),X=cx+(k?(Math.random()-.5)*k*.018:0),Y=cy+(k?(Math.random()-.5)*k*.018:0);V.S=s;V.X=cx;V.Y=cy;
+  const k=V.kick,a=V.a,ar=Math.abs(V.r),z=Math.max(V.z,1)*(1+ar*(.55+a*.2)+(k>.02?.012*Math.min(1.5,k):0)),s=V.s*z,c=Math.cos(V.r),n=Math.sin(V.r),mx=Math.max(0,PA-a/s),my=Math.max(0,1-1/s),cx=Math.max(-mx,Math.min(mx,V.cx+V.x)),o=V.o*(1-V.dip),B=V.B=V.cy+(V.gy-V.cy)*o,cy=Math.max(-my,Math.min(my+V.E*o,B+V.y)),X=cx+(k?(Math.random()-.5)*k*.018:0),Y=cy+(k?(Math.random()-.5)*k*.018:0);V.S=s;V.X=cx;V.Y=cy;
   M2.set(c*s/a,-n*s/a,0,(-X*c+Y*n)*s/a, n*s,c*s,0,(-X*n-Y*c)*s, 0,0,1,0, 0,0,0,1);cam.projectionMatrix.multiplyMatrices(M2,P0);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}
 const _v=new T.Vector3();
 export function toScreen(p,out){_v.copy(p).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);out.x=(_v.x*.5+.5)*V.w;out.y=(.5-_v.y*.5)*V.h;return out} // CSS px（畫布內）

@@ -66,6 +66,21 @@ def fix(z,D): # 去雜點：同一塊零件裡、位置與朝向相近的頂點�
         R[k]=(e*al).astype('f4')
     class Z(dict): files=property(lambda s:list(s))
     return Z(R)
+def plates(s,D,H=1560,QL=90): # 背景；有高版（tp_）就用高版，不縮
+    import cv2; ps={}; tot=0; E=0; T_=os.path.exists(D+'tp_L.npy'); pre='tp_' if T_ else 'pl_'; IP=D+('TI.png' if T_ else 'I.png')
+    for g in('N','L','D0','D1','M','F'):
+        p=D+f'{pre}{g}.npy'
+        if not os.path.exists(p): continue
+        a=np.load(p).astype('f4'); h,w=a.shape[:2]; S=float(np.clip(np.percentile(a[-1560:].max(2) if T_ else a.max(2),99.5),.02,6))*1.05; im=np.sqrt(np.clip(a/S,0,1))
+        if T_: E=round((h-1560)/780,5)
+        elif h!=H: im=cv2.resize(im,(int(round(w*H/h)),H),interpolation=cv2.INTER_AREA)
+        r=np.random.default_rng(1); im=np.clip(im*255+r.uniform(-.5,.5,im.shape[:2])[...,None]+.5,0,255).astype('u1'); fn=O+f'{s}_{g}.webp'; Image.fromarray(im).save(fn,'WEBP',quality=QL if g!='F' else 72,method=6); ps[g]=[round(S,4),im.shape[1],im.shape[0]]; tot+=os.path.getsize(fn)
+    if 'D1' in ps: # 夢裡有羊／沒羊的差異遮罩放進 D1 的透明度
+        w_,h_=ps['D1'][1:]; I=np.asarray(Image.open(IP))[...,0]; I=cv2.resize(I,(w_,h_),interpolation=cv2.INTER_NEAREST); m=(cv2.dilate((I>0).astype('u1'),np.ones((5,5)))>0); m=cv2.GaussianBlur(m.astype('f4'),(0,0),1.0); fn=O+f'{s}_D1.webp'; rgb=np.asarray(Image.open(fn).convert('RGB')); Image.fromarray(np.dstack([rgb,(m*255).astype('u1')])).save(fn,'WEBP',quality=QL,method=6,exact=True,alpha_quality=80); tot+=os.path.getsize(fn)
+    if os.path.exists(IP): import shutil; shutil.copy(IP,O+f'{s}_I.png'); ps['I']=[1]
+    return ps,tot,E
+def only(s): # 只換背景，不動人和被子
+    ps,tot,E=plates(s,A+s+'/'); p=O+f'{s}.json'; J=json.load(open(p)); J['m']['pl']=ps; J['m']['E']=E; json.dump(J,open(p,'w'),separators=(',',':')); return tot,E,ps
 def stage(s,H=1560,QL=90):
     D=A+s+'/'; J=json.load(open(D+'scene.json')); CN.clear(); CN.update({c:np.load(D+f'cl_{c}.npz')['c'] for c in J['cloth'] if 'c0' in np.load(D+f'cl_{c}.npz').files}); FL.clear(); FL.update(OV.get(s,[])); MOV.clear(); MOV.update({'s3':['head_yan','bust_yan'],'s6':['head_jing','bust_jing']}.get(s,[])); HK.clear(); HK.update({(h.get('id') or h['k']):h['k'] for h in J['heads']}); G=[g for g in 'NLDM' if os.path.exists(D+f'vb_{g}.npz')]; V={g:fix(np.load(D+f'vb_{g}.npz'),D) for g in G}
     scl={g:(float(np.percentile(np.concatenate([V[g][k].max(1) for k in V[g].files]),99.6))*1.15 if V[g].files else 1.) for g in G}; tot=0
@@ -92,20 +107,11 @@ def stage(s,H=1560,QL=90):
                 for j in range(n_-b_,n_): E[j]=np.maximum(E[j],mt_*.80)
                 E[:,0]=np.maximum(E[:,0],E[:,3]*.55); E[:,1]=np.maximum(E[:,1],E[:,3]*.75); E[:,-1]=np.maximum(E[:,-1],E[:,-4]*.55); E[:,-2]=np.maximum(E[:,-2],E[:,-4]*.75); C_=(E.reshape(-1,3)*al).astype('f4')
             ar[f'{c}_{g}']=sq(C_,scl[g])
-    ps={}
-    for g in('N','L','D0','D1','M','F'):
-        p=D+f'pl_{g}.npy'
-        if not os.path.exists(p): continue
-        a=np.load(p).astype('f4'); h,w=a.shape[:2]; S=float(np.clip(np.percentile(a.max(2),99.5),.02,6))*1.05; 
-        im=np.sqrt(np.clip(a/S,0,1)); 
-        if h!=H: import cv2; im=cv2.resize(im,(int(round(w*H/h)),H),interpolation=cv2.INTER_AREA)
-        r=np.random.default_rng(1); im=np.clip(im*255+r.uniform(-.5,.5,im.shape[:2])[...,None]+.5,0,255).astype('u1'); fn=O+f'{s}_{g}.webp'; Image.fromarray(im).save(fn,'WEBP',quality=QL if g!='F' else 72,method=6); ps[g]=[round(S,4),im.shape[1],im.shape[0]]; tot+=os.path.getsize(fn)
-    # 夢裡有羊／沒羊的差異遮罩放進 D1 的透明度
-    if 'D1' in ps:
-        import cv2; a=np.load(D+'pl_D0.npy').astype('f4'); b=np.load(D+'pl_D1.npy').astype('f4'); w_,h_=ps['D1'][1:]; a=cv2.resize(a,(w_,h_),interpolation=cv2.INTER_AREA); b=cv2.resize(b,(w_,h_),interpolation=cv2.INTER_AREA); d=np.abs(np.sqrt(np.clip(a,0,4))-np.sqrt(np.clip(b,0,4))).max(2); I=np.asarray(Image.open(D+'I.png'))[...,0]; I=cv2.resize(I,(w_,h_),interpolation=cv2.INTER_NEAREST); m=(cv2.dilate((I>0).astype('u1'),np.ones((5,5)))>0); m=cv2.GaussianBlur(m.astype('f4'),(0,0),1.0); fn=O+f'{s}_D1.webp'; rgb=np.asarray(Image.open(fn).convert('RGB')); Image.fromarray(np.dstack([rgb,(m*255).astype('u1')])).save(fn,'WEBP',quality=QL,method=6,exact=True,alpha_quality=80)
-    if os.path.exists(D+'I.png'): import shutil; shutil.copy(D+'I.png',O+f'{s}_I.png'); ps['I']=[1]
+    ps,tot,E=plates(s,D,H,QL)
+    if E: mt['E']=E
     mt['pl']=ps; return blob(O+f'{s}.json',mt,ar),tot,scl,ps
 if __name__=='__main__':
     for a in sys.argv[1:]:
+        if a[:3]=='pl:': print(a,only(a[3:])); continue
         if a=='heads': print({f[:-4]:head(f[:-4]) for f in sorted(os.listdir(A+'toy')) if f.endswith('.npz')})
         else: print(a,stage(a))

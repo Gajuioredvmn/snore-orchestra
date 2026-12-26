@@ -1,7 +1,7 @@
 # 機器人試玩：高斯時間誤差＋漏按率，看分數與會不會失敗
 import sys,json; sys.path.insert(0,'/home/claude/snore/t'); from h import B
 b=B(); ST=[int(x) for x in sys.argv[1].split(',')]
-JS='''async([n,hard,sig,miss,bias,seed])=>{const g=__g;const L=window.__st||(window.__st={});if(L.n!==n){document.querySelector('#load').classList.add('off');await g.ready(n);await g.enter(n);L.n=n;g.AU.mute=true;g.step(1000);g.step(1050)}
+JS='''async([n,hard,sig,miss,bias,seed])=>{const g=__g;const L=window.__st||(window.__st={});if(L.n!==n){document.querySelector('#load').classList.add('off');await g.ready(n);await g.enter(n);g.camSet({o:1});L.n=n;g.AU.mute=true;g.step(1000);g.step(1050)}
  let s=seed;const R=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296},N=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.2832*R());g.AU.off=0;g.AU.fake=-3;const log={};let end=null;const ui=new Proxy({fail(){end='fail'},done(){end='ok'}},{get:(o,k)=>o[k]||(()=>{})});g.DEF[n].init(g.DEF[n],g.G.st);const m=g.newGame(n,hard,ui);m.run=true;const V=g.V,T=g.T,Q=new T.Vector3();
  const px=(l)=>{const st=m.st;st.path(l,.75,Q);const p=g.plate(Q,{}),z=V.S;return[((p.x-V.X)*z/V.a*.5+.5)*V.w,(.5-(p.y-V.Y)*z*.5)*V.h]};const X=m.lanes.map((_,i)=>px(i));
  // 排手指動作
