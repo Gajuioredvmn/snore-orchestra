@@ -1,4 +1,4 @@
-"""電影院四張譜的快板、長按尾音、漏按和逐拍字幕。"""
+"""電影院四張譜的快板、中段接唱、長按尾音、漏按、逐拍字幕及舊回放。"""
 from h import B
 
 CHECK = r"""async ()=>{
@@ -18,7 +18,31 @@ CHECK = r"""async ()=>{
   proto.start=function(t,o,d){sounds.push({bank:this.buffer,t,o,d,rate:this.playbackRate.value});return start.apply(this,arguments)};
   try{
     for(const duo of [false,true])for(const hard of [false,true]){
+      const old=newGame(7,hard,ui,duo,false,0,6);
+      const middle=g=>g.N.filter(q=>q.b>=72&&q.b<114);
+      const count=g=>new Set(middle(g).map(q=>q.b)).size;
+      const index=2*Number(duo)+Number(hard);
+      check(count(old)===[34,46,33,42][index],'changed old replay');
+      check(!(duo&&hard)||old.own.length===3,'old swap missing');
+      const practice=newPractice(7,hard,duo,1,ui);
       const g=newGame(7,hard,ui,duo);
+      const mid=middle(g);
+      const shape=a=>JSON.stringify(a.map(q=>[q.b,q.ty,q.l,q.d,q.T]));
+      check(practice.firstBeat===72&&practice.end===g.bm.T(114)&&shape(practice.N)===shape(mid),'different practice');
+      check(count(g)>=[65,78,61,75][index],'empty middle');
+      if(duo)check(g.own.length===1,'swap interrupts trailer');
+      for(const [i,q] of mid.entries()){
+        const prev=mid[i-1],gap=q.t-prev?.t;
+        check(q.T!=null&&q.i===g.N.indexOf(q),'unpitched player key '+q.b);
+        check(!gap||gap>.23,'not enough time to tap '+q.b);
+        check(q.boundary-Math.max(q.t,q.e)<.85,'missing response '+q.b);
+        if(q.ty==='hold')check(q.cadence?.t===q.e&&q.boundary-q.e>.37,'no time to release');
+        if(prev&&gap===0)check(q.ty==='hold'&&q.l!==prev.l,'unexpected chord '+q.b)
+      }
+      for(const [b,,m] of source.filter(([b])=>b>=88&&b<114)){
+        const found=mid.some(q=>[q,...(q.turns||[])].some(note=>note.b===b&&note.T===m));
+        check(found,'lost melody '+b)
+      }
       g.run=true;g.ev=[];
       const open=[],seen=new Set();
       A.play(.25,0);
@@ -52,7 +76,7 @@ CHECK = r"""async ()=>{
         const lane=g.lanes[q.l];q.s=3;lane.hold=q;
         AU.fake=g.t=q.e;sounds.length=0;
         g.release(lane,q,q.e);
-        check(sounds.some(r=>r.bank===__g.MU.objects.b),'no bucket');
+        check(sounds.some(r=>r.bank===__g.MU.objects.b)===(q.reel!=null),'bucket should only sound in the opening');
         check(sounds.some(r=>r.bank.numberOfChannels===2&&Math.abs(r.d-q.cadence.line.span)<.0001),'no release note');
         sounds.length=0;q.auto=1;g.burst(q.l,q,'G');
         check(!sounds.length,'held without a release')
@@ -73,7 +97,7 @@ CHECK = r"""async ()=>{
       A.stop();
       const part=newPractice(7,hard,duo,2,ui,[8,11]);
       check(part.N.every(q=>!q.cadence),'practice sang past the ending');
-      stats.push({duo,hard,notes:open.length,words:labels.size})
+      stats.push({duo,hard,notes:open.length,words:labels.size,from:count(old),to:count(g),gap:Math.max(...mid.map(q=>q.boundary-Math.max(q.t,q.e)))})
     }
     return stats
   }finally{proto.start=start;A.stop();AU.fake=null}

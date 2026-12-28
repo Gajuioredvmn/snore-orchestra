@@ -584,7 +584,7 @@ export class Game{
   burst(l,n,q){
     if(n.cadence&&!n.auto&&!this.mini&&!this.dead&&this.run&&!this.seeking){
       this.sing(n.cadence,q==='P'?1:.88);
-      bucketRelease(this,n)
+      if(n.reel!=null)bucketRelease(this,n)
     }
     this.launch(n,true);
     const p=this.st.P[l],o=this.ball(p,{},1);

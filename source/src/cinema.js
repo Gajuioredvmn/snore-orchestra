@@ -1,6 +1,6 @@
 import {inflection,mixer} from './answers.js';
 
-// 用這一關尾奏的騎兵快板剪一段片頭。時間、觸控譜、換邊和回放不變。
+// 用這一關尾奏的騎兵快板剪一段片頭。保留原來的速度曲線。
 // 第 8、12 拍是三拍長按，各自唱三拍，玩家準時放手才有第四拍。
 const reels=[
   // 放映起點、終點、原譜起點、每拍原譜拍數
@@ -53,6 +53,15 @@ export function gallop(game,until){
     return first+1+turns.length
   }
   for(const n of game.N){
+    // 中段橘羊鬆手，各自把原譜長音剩下的半拍唱完。早退、漏放和練習段終點都不代唱。
+    if(n.ty==='hold'&&n.d===1&&(n.b===92.333||n.b===107.333)){
+      const end=Math.min(finish,n.boundary,game.bm.T(n.b+1.5));
+      if(end>n.e+.01){
+        const m=n.l%2?69:66;
+        n.cadence={ty:'tap',l:n.l,b:n.b+1,t:n.e,e:end,m,T:m,mh:1,v:.46,pair:true,
+          md:end-n.e,boundary:end,line:{span:end-n.e,linked:false}}
+      }
+    }
     if(n.reel==null)continue;
     const next=phrase(n,n.source);
     if(n.ty!=='hold'||n.b!==8&&n.b!==12)continue;
