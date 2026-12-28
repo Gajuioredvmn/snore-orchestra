@@ -1,6 +1,18 @@
 // 舞台旁的碎念譜。每一欄都是一個需要命中的拍點，沒有播放整段的計時器。
 // [原音索引，顯示短句，句內起點，句內終點，聲像，音量]。在自然停頓切句，人物不變調。
 export const words = {
+  iNo:['bian_w','我沒',.025,.33,.15,.95],
+  deny:['bian_o2','沒有！',.01,.36,.13,.92],
+  eyes:['bian_o2','我閉著眼睛',.55,1.39,.15],
+  watch:['bian_o2','看！',1.42,1.78,.14],
+  sleepless:['me_a1','都沒睡！',2.81,3.62,-.40,1.10],
+  attention:['yan_o3','全體都有！',.02,.955,.14,.81],
+  roll:['yan_q2','通通',.024,.67,.05,.86],
+  orders:['yan_q2','給我睡好！',.898,1.851,.05,.88],
+  station:['cai_w','到哪',.025,.335,-.22,.88],
+  turnOff:['ba_o1','誰關',.02,.44,-.45,.98],
+  together:['me_e7','一起',.015,.37,.05,.96],
+  read:['wen_o1','我看',.025,.35,-.37,.86],
   time:['zhen_w','幾點了？',.02,.55,.08],
   hmm:['fan_w','嗯？',.015,.31,-.40],
   meal:['fan_w','吃飯了？',.50,1,-.40],
@@ -68,29 +80,36 @@ const lines = [
   [],
   [[16,'time'],[18,'hmm'],[20,'meal'],[49,'time'],[50,'time'],[51,'market'],[53,'meal'],
    [85,'tune'],[87,'nice'],[121.5,'time'],[123,'hmm'],[124,'meal'],[146,'time'],[147,'time'],[149,'enough'],
-   [178,'he'],[180,'asleep']],
+   [150,'enough'],[152,'hmm'],[154,'meal'],[174,'time'],[175,'time'],[176,'meal'],
+   [178,'he'],[180,'asleep'],[182,'hmm'],[183,'he'],[184,'asleep'],[186,'sleepless']],
   [[16,'where'],[17.5,'again'],[21,'class'],[48,'where'],[49.5,'again'],[51,'where'],[52,'again'],[54,'class'],
    [70,'tunnel'],[77,'lights'],[79,'snooze'],[93,'where'],[94,'again'],[96,'snooze'],
-   [141,'where'],[142,'again'],[144,'oops'],[146,'past']],
+   [108,'station'],[109,'station'],[110,'where'],[112,'past'],[114,'oops'],
+   [138,'station'],[139,'station'],[141,'where'],[142,'again'],[144,'oops'],[146,'past']],
   [[12,'count'],[14,'one'],[15,'two'],[16,'yes'],[29,'no'],
    [60,'count'],[62,'one'],[64,'two'],[93,'count'],[96,'one'],[98,'two'],[100,'yes'],
-   [158,'one'],[160,'two'],[162,'one'],[164,'two'],[169,'no']],
+   [120,'roll'],[122,'orders'],[126,'yes'],[153,'count'],[156,'one'],[158,'one'],[160,'two'],[162,'one'],[164,'two'],[169,'no'],[172,'yes'],[174,'no'],[176,'yes'],[178,'no']],
   [[24,'loud'],[62,'gas'],[66,'tv'],[90,'complain'],[94,'clock'],[140,'loud'],[144,'gas'],[148,'tv'],
    [206,'kid'],[212,'loud'],[234,'complain'],[238,'clock'],[276,'gas'],[280,'kid'],[286,'tv'],
-   [312,'complain'],[316,'clock'],[322,'loud']],
+   [292,'turnOff'],[294,'turnOff'],[296,'tv'],[304,'gas'],[308,'kid'],
+   [312,'complain'],[316,'clock'],[322,'loud'],[330,'turnOff'],[331,'turnOff'],[334,'tv']],
   [[4,'tuba'],[6,'join'],[34,'winds'],[36,'join'],[66,'tuba'],[68,'join'],[98,'winds'],[100,'join'],
    [128,'all'],[136,'join'],[156,'tuba'],[158,'winds'],[160,'join'],[204,'all'],[208,'sleep'],
-   [244,'winds'],[246,'join'],[248,'join'],[270,'all'],[274,'sleep'],[298,'all'],[302,'sleep']],
+   [244,'winds'],[246,'join'],[248,'join'],[270,'all'],[274,'sleep'],[282,'tuba'],[284,'join'],[286,'winds'],[288,'join'],[290,'join'],
+   [296,'all'],[300,'together'],[302,'sleep']],
   [[12,'page'],[13,'soft'],[14.5,'shh'],[15.5,'shh'],[28,'done'],[29.5,'first'],[33,'shh'],
    [43,'shh'],[45,'page'],[46,'soft'],[55,'drool'],[56,'wipe'],[65,'page'],[66,'page'],[67,'soft'],
-   [70,'shh'],[84,'done'],[85,'first'],[87,'shh'],[98.5,'page'],[99.5,'soft'],[101,'shh']],
+   [70,'shh'],[74.5,'read'],[75,'read'],[75.5,'done'],[77,'first'],[84,'done'],[85,'first'],[87,'shh'],[95,'shh'],[95.5,'shh'],[97,'first'],[98.5,'page'],[99.5,'soft'],[101,'shh']],
   [[8,'summer'],[25,'arrow'],[32,'fruit'],[34,'apple'],[48,'popcorn'],[62,'did'],[64,'doze'],[66,'awake'],[68,'awake'],
    [76,'awake'],[99,'movie'],[101,'awake'],[118,'fruit'],[120,'apple'],[124,'popcorn'],
-   [154,'did'],[156,'doze'],[158,'awake'],[188,'movie'],[190,'awake'],[192,'awake']],
+   [154,'did'],[156,'doze'],[158,'iNo'],[160,'iNo'],[162,'awake'],[164,'deny'],[170.25,'eyes'],[172.75,'watch'],
+   [174,'did'],[176,'doze'],[178,'iNo'],[180,'awake'],[186,'iNo'],[188,'movie'],
+   [190,'awake'],[192,'sleepless'],[194,'awake'],[196,'sleepless'],[198,'awake']],
   [[70,'which'],[72,'eight'],[74,'which'],[76,'eight'],[78,'wait'],[92,'expired'],[96,'rebook'],
    [106,'wait'],[108,'eight'],[126,'shot'],[174,'wait'],[186,'expired'],[188,'rebook'],
-   [206.5,'which'],[208,'eight'],[210.5,'which'],[212,'eight'],[216,'wait'],[248,'which'],[250,'eight'],
-   [252,'eight'],[256,'shot']],
+   // 同一串答數分給不同人。兩個長音讓角色開口，等下一個命中才接下一句。
+   [198,'time'],[202,'which'],[206.5,'attention'],[210.5,'one'],[212,'two'],[216,'eight'],
+   [232,'where'],[240,'shh'],[243,'awake'],[246,'tv'],[252,'all'],[256,'sleep']],
 ].map(row=>new Map(row));
 
 // 按下一拍才敲一下。四分拍、反拍與重音由各關原譜選定，不增加新操作。
@@ -108,7 +127,20 @@ const patterns = [
 export function cue(song,b){
   return lines[song]?.get(b)
 }
+// 以共通拍點安排物件的獨奏。沒命中就留白，節拍和原本譜面照走。
+const breaks=[
+  {},
+  {12:'creak',28:'steam',38:'creak',42:'creak',60:'steam',72:'creak',80:'steam',104:'creak',108:'steam',132:'tri',144:'creak',156:'steam',164:'tri',182:'creak',188:'tri'},
+  {14:'rail',24:'door',26:'hiss',28:'rail',34:'rail',44:'rail',58:'door',60:'hiss',64:'rail',78:'rail',82:'rail',90:'rail',100:'door',102:'hiss',116:'rail',122:'tri',126:'rail',140:'door',145:'rail',149:'hiss',152:'tri'},
+  {8:'locker',10:'tin',14:'locker',16:'tin',30:'locker',32:'tin',56:'locker',58:'tin',62:'locker',64:'tin',88:'boots',92:'locker',96:'tin',98:'locker',120:'locker',124:'tin',138:'tri',156:'locker',158:'tin',160:'locker',162:'tin',164:'boots',180:'tri'},
+  {20:'remote',28:'remote',32:'remote',48:'bark',52:'yip',58:'remote',72:'bark',74:'yip',86:'remote',112:'remote',118:'yip',126:'bucket',128:'bucket',152:'remote',160:'bark',171:'yip',176:'bark',181:'yip',192:'tri',220:'remote',238:'remote',260:'bark',270:'yip',286:'remote',300:'bark',302:'yip',312:'bucket',316:'bucket',324:'bark',326:'yip',334:'remote',340:'tri',346:'yip'},
+  {8:'stick',10:'stick2',12:'cough',18:'throat',26:'seat',30:'stick',32:'stick',44:'cough',46:'throat',56:'seat',70:'stick',78:'cough',82:'throat',96:'stick',112:'seat',116:'bucket',122:'cough',124:'throat',144:'tri',156:'stick',158:'stick2',160:'stick',170:'cough',172:'throat',174:'cough',182:'seat',202:'stick',234:'cough',236:'throat',244:'stick',248:'stick',266:'seat',278:'tri',288:'stick',290:'stick',296:'stick2',310:'tri'},
+  {4:'keys',6:'type',12:'stamp',20:'type',22:'keys',28:'stamp',42:'tri',56:'keys',58:'type',60:'stamp',62:'keys',63:'type',64:'keys',68:'stamp',70:'tri',74.5:'type',75:'type',77:'stamp',80.5:'tri',84:'keys',85:'stamp',86:'type',89:'keys',89.5:'type',91:'stamp',95:'keys',97:'stamp',103:'tri'},
+  {12:'buzz',20:'sip',22:'gulp',26:'reel',38:'bucket',50:'sip',52:'gulp',54:'crunch',60:'buzz',68:'bucket',78:'sip',80:'gulp',86:'buzz',100:'bucket',106:'reel',118:'crunch',120:'gulp',126:'bucket',136:'sip',138:'gulp',140:'crunch',142:'bucket',144:'bucket',150:'buzz',158:'bucket',160:'bucket',164:'sip',174:'tri',180:'bucket',182:'bucket',190:'buzz',194:'crunch',198:'bucket',206:'tri'},
+  {18:'pulse',20:'pulse',26:'bulb',28:'hiss',34:'pulse',36:'pulse',44:'bell',62:'bulb',64:'bulb',66:'hiss',70:'bell',74:'bell',82:'pulse',84:'pulse',98:'bulb',100:'hiss',106:'bell',116:'pulse',118:'pulse',124:'bulb',130:'hiss',142:'tri',158:'pulse',160:'pulse',170:'bulb',172:'bulb',174:'hiss',186:'bell',194:'pulse',196:'pulse',198:'creak',202:'bell',206.5:'locker',210.5:'boots',212:'boots',216:'pulse',224:'pulse',232:'rail',240:'flip2',243:'bucket',246:'remote',252:'stick',256:'tri',258:'pulse'}
+];
 export function accent(song,b,level){
+  if(breaks[song]?.[b])return breaks[song][b];
   if(!patterns[song]||b<8||song===3&&b>=186||song===6&&b>=43&&b<=55||
      song===4&&b<=48||song===8&&b<48)return;
   // 留出一半樂句給原來的呼嚕。後半場加反拍，每八拍仍留一口空氣。

@@ -397,25 +397,32 @@ export function sightGags(g, dt) {
     const age=g.t-(g.aside?.t??-9);
     switch(g.st.song){
       case 1:
-        if(bg.u.mask.value<.34)show('shake',d*.32,.66,.062+.018*k,k,.2*d,d);
+        if(f.tap==='steam'&&bg.u.mask.value<.34){
+          for(let j=0;j<3;j++)show('dot',.21+.016*sin((u+j)*6),.57+.10*u+.031*j,.027+j*.008,k*.67)
+        }else if(bg.u.mask.value<.34)show('shake',d*.32,.66,.062+.018*k,k,.2*d,d);
         break;
       case 2:
         if(bg.u.mask.value<.34)show('dot',d*.34,1.002,.075,k*.72,0,1,[.96,.88,.55],1);
         break;
       case 4:
+        if(f.tap==='remote')show('dot',.28,.66,.032+.019*k,k*.83);
+        if(f.tap==='bark'||f.tap==='yip')show('shake',.33,-.57,.046+.013*k,k,.13*d,d);
         if(f.tap==='snap'&&g.st.march(g.bt))show('star',d*.26,-.58,.022+.013*k,k*.9,.4*d);
         break;
       case 5:
-        if(age>=0&&age<1.15)show('n2',d*.33,.73+u*.07,.041,k,.27*d);
+        if(f.tap==='cough'||f.tap==='throat')show('shake',d*.33,.73,.062,k,.2*d,d);
+        else if(age>=0&&age<1.15)show('n2',d*.33,.73+u*.07,.041,k,.27*d);
         break;
       case 6:
-        if(f.tap==='flip2'||f.tap==='paper')show('leaf',d*(.41-u*.086),.46+.135*k,.049,k,d*(u*3-1));
+        if(f.tap==='keys'||f.tap==='stamp'||f.tap==='type'||f.tap==='flip2'||f.tap==='paper')show('leaf',d*(.41-u*.086),.46+.135*k,.049,k,d*(u*3-1));
         break;
       case 7:
-        if(f.tap!=='room'&&f.tap!=='reel')show('corn',-.20+d*.1*u,-.25+.17*k,.028,k,u*4);
+        if(f.tap==='sip'||f.tap==='gulp')show('dot',-.27,-.29+.15*u,.031,k*.8);
+        else if(f.tap!=='room'&&f.tap!=='reel')show('corn',-.20+d*.1*u,-.25+.17*k,.028,k,u*4);
         break;
       case 8:
-        if(confused(g))show('q',d*.336,.379+.071*k,.036,k,d*.15);
+        if(f.tap==='pulse'||f.tap==='bell')show('dot',d*.338,.39,.042+.019*k,k*.7,0,1,[.39,.96,.86],1);
+        else if(confused(g))show('q',d*.336,.379+.071*k,.036,k,d*.15);
         break;
     }
   }

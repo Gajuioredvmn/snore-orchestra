@@ -5,7 +5,7 @@ const cast = [
   ['fan', 'xia', 'zhen'],
   ['lai', 'ke', 'cai', 'du'],
   ['fang', 'yan', 'hu', 'meng'],
-  ['ba', 'jie', 'ma', 'dog', 'cai'],
+  ['ba', 'jie', 'ma', 'dog', 'cai', 'baby'],
   ['meng', 'ke', 'ba', 'xia', 'dog', 'ma', 'hu'],
   ['bao', 'tong', 'jing', 'lun'],
   ['yu', 'lei', 'mi'],
@@ -87,6 +87,28 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
   };
   const mix = mixer(sr, begin, span, strength, left, right);
 
+  // 各關有一小段只讓一位出來炫技。音符不改，換氣、顫音、遠近依個性輪流。
+  const solo=spotlight(n,b);
+  if(solo&&Number.isFinite(q.T)){
+    const [role,high,pan,style]=solo,voice=inflection(au,role,q.T,high,style===1);
+    if(voice){
+      const short=style===1,delay=.034;
+      mix(voice,short?.95:.81,delay,short?.128:.37,pan);
+      if(span>.235&&style!==2)mix(voice,.66,Math.min(.235,span*.53),.235,-pan*.72);
+      if(span>.33&&style===2){
+        breath(.68,.21,.096);
+        mix(inflection(au,deep,q.T,false),.91,.285,.40,-pan)
+      }
+    }
+  }
+  // 看台合唱只疊這一拍已經唱出的同音。先左後右，不替下一拍起音。
+  if(n>=5&&b>=finish[n]&&span>.13&&!q.voice&&(!q.pair||lane%2===0)){
+    const unison=n===8&&b>=258;
+    for(const [i,k] of [cast[n][0],cast[n][1],cast[n][2]].entries()){
+      if(!unison&&i===2)break;
+      mix(inflection(au,k,q.T,i===1),unison?.58:.31,.053+i*.028,unison?.65:.25,(i-1)*.84)
+    }
+  }
   // 客串者的聲音也在這個音符內，每個人都只唱當下的和弦或主音。
   // 主播、館員和醫師的動作分別在這三段出現。雙音時只留一個位置。
   if (n === 4 && [50, 52, 56, 58].includes(b)) {
@@ -302,4 +324,21 @@ export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
       if(air)mix({bank,pos:air[0],len:air[1],speed:1},.49,span*.64,.134,side);
     }
   }
+}
+
+// 升高只用原音同名的八度。長氣中途吸一口，再由另一位接完同一顆音。
+const features=[null,
+  [[68,80,'fan',0,-.7,2],[106,117,'xia',1,.62,1]],
+  [[60,70,'du',0,.28,1],[113,125,'ke',1,.75,2]],
+  [[88,96,'hu',0,-.67,1],[136,143,'fang',0,.56,2]],
+  [[152,160,'ba',0,-.60,1],[160,171,'ma',1,-.24,2],[171,192,'dog',1,.80,0],
+   [202,214,'baby',1,.23,1],[264,272,'ba',0,-.68,2],[338,348,'dog',1,.77,2]],
+  [[172,181,'xia',1,.64,1],[230,241,'ba',0,-.80,2]],
+  [[34,42,'bao',0,-.45,2],[64,72,'tong',1,.80,1]],
+  [[112,125,'mi',0,-.31,2],[168,177,'lei',1,.78,1]],
+  [[146,163,'gan',0,-.40,2],[176,186,'liu',1,.68,1],[223,240,'mian',0,-.34,2]],
+];
+function spotlight(song,b){
+  const part=features[song]?.find(a=>b>=a[0]&&b<a[1]);
+  return part?.slice(2)
 }

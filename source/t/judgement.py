@@ -169,7 +169,7 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
    for(const q of g.N)if(q!==n)q.s=1;
    A.play(.3,n.t);
    proto.start=function(t,off,len){
-     if(this.buffer!==AU.S.b&&this.buffer!==A.MU.noise?.b&&this.buffer!==AU['v_'+stage]?.b)events.push([this,t,off,len]);
+     if(this.buffer!==AU.S.b&&this.buffer!==A.MU.noise?.b&&this.buffer!==A.MU.objects?.b&&this.buffer!==A.MU.guests?.b&&this.buffer!==AU['v_'+stage]?.b)events.push([this,t,off,len]);
      return start.apply(this,arguments)
    };
    draw(g,n.t-.125);

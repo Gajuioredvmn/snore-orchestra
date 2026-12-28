@@ -295,7 +295,7 @@ const propNames = [
   'crown',
   'hot',
 ];
-const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet', 'rec', 'fanMo', 'fanYan', 'souvenir'];
+const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet', 'rec', 'fanMo', 'fanYan', 'souvenir', 'tri', 'mallet', 'tub'];
 const tile = Object.fromEntries([...propNames, ...texts, ...extras].map((name, i) => [name, i]));
 const textRows = Math.ceil((texts.length + extras.length) / 4);
 const QUADS = 1024;
@@ -398,6 +398,24 @@ function lettering() {
         panel(-74, -7, 102, 11, 5, '#14b4ce');
         panel(-74, 14, 64, 11, 5, '#14b4ce');
         oval(129, 0, 6, 6, '#ffffce');
+      } else if (name==='tri') {
+        p.scale(4,1);
+        p.lineJoin=p.lineCap='round';
+        p.beginPath();p.moveTo(21,39);p.lineTo(-46,39);p.lineTo(0,-43);p.lineTo(44,36);
+        for(const [w,c] of [[17,'#322642'],[10,'#ffb645'],[4,'#ffffed']]){
+          p.strokeStyle=c;p.lineWidth=w;p.stroke()
+        }
+        oval(0,-45,12,11,'#d83244');
+        oval(-3,-49,5,4,'#ffd3aa');
+      } else if(name==='mallet'){
+        panel(-204,-15,366,30,15,'#ffde78','#402a40',10);
+        oval(151,0,65,54,'#422f48');oval(151,0,54,43,'#ff7165');oval(137,-18,21,15,'#fff0b8');
+      } else if(name==='tub'){
+        panel(-166,-31,332,88,22,'#ff6658','#362341',10);
+        for(let j=-2;j<=2;j++)panel(j*65-16,-25,32,77,5,'#ffedd0');
+        oval(0,-24,198,35,'#38213c');oval(0,-28,181,26,'#ffbd54');
+        for(let j=-2;j<=2;j++)oval(j*65,-32-(j%2)*7,44,17,'#ffefb7');
+        oval(0,14,62,21,'#513c69');oval(0,14,32,11,'#ffc141');
       } else if (name === 'rec' || name === 'fanMo' || name === 'fanYan' || name === 'souvenir') {
         const rec=name==='rec';
         const pink=name==='fanMo';
@@ -558,7 +576,19 @@ const stage = Array.from({ length: 8 }, (_, idx) => {
     cast = seats.donors[idx + 1].map((id) => list.find((q) => q[0] === id));
   // 第一關的禮帽羊從右排起身。圖集裡的賓客也以同一排的燈色為準。
   const caller = idx === 0 ? list.find((o) => o[5] === 1 && !o[6] && o[1] > 0.6 && o[0] < 110) : null;
-  return { rows, cast, caller };
+  // 左右兩邊各從原座位選一位應援團長，其餘的才分樂器。
+  const band=new Map();
+  for(const side of [-1,1]){
+    const edge=list.filter(o=>!o[6]&&o[2]>.11&&o[2]<.51&&o[3]>.06&&
+      (o[1]-.5)*side>.16&&(o[1]-.5)*side<.42).sort((a,b)=>a[0]-b[0]);
+    let count=0;
+    for(const o of edge){
+      if([...band.keys()].some(q=>Math.hypot(o[1]-q[1],(o[2]-q[2])*2)<.145))continue;
+      band.set(o,count===0&&idx>=4?'flag':idx<3||side<0?'tri':'tub');
+      if(++count>=1+Math.floor(idx/2))break
+    }
+  }
+  return { rows, cast, caller, band };
 });
 
 const windowAt = (x, a, b, k = 0.75) => sm(a, a + k, x) * sm(b, b - k, x);
@@ -719,6 +749,24 @@ function sale(st) {
   prop('packet', x + w * 0.693, y - v * (0.25 + 0.055 * wave), w * 0.79, 0.16 * wave, a, w * 0.57);
 }
 
+function percussion(st,toy,x,y,w,r,a,side){
+  const {motion,stroke,b}=st;
+  const h=w*V.a,accent=stroke*motion;
+  if(toy==='flag'){
+    const turn=(Math.floor(b/4)%2?1:-1)===side;
+    const up=turn?(.64+.19*accent):.37;
+    const t=y-h*up;
+    prop(side<0?'fanMo':'fanYan',x,t,w*(turn?1.56:1.24),r*.5+side*.15*accent,a,w*.45);
+    for(const d of [-1,1])prop('hoof',x+d*w*.43,t+h*.16,w*.17,r,a,w*.17)
+  }else{
+    const tri=toy==='tri';
+    const u=x+side*w*.24,v=y+h*(.31-.054*accent);
+    prop(toy,u,v,w*(tri?.68:.85),r*.32+side*.15*accent,a,w*(tri?.61:.55));
+    prop('mallet',x-side*w*(.31-.12*accent),y+h*(.03+.20*accent),w*.63,
+      (side>0?0:PI)+side*(.73-.91*accent),a,w*.186);
+    if(accent>.27)prop('snap',u+side*w*.28,v-h*.25,w*.44,r,a*accent,w*.4)
+  }
+}
 function seatWave(st) {
   const { n, rows, b, motion, q, hit, hush, crush, cast, story, herd } = st;
   const wave = b * (n > 5 ? 0.65 : 0.81);
@@ -741,7 +789,7 @@ function seatWave(st) {
       const jump = st.lift * (i % 2 ? 0.38 : 0.48);
       const laugh = sin(b * PI * 0.85 + j * 1.77 + i),
         reach = motion * safe * (1 - hush);
-      const dive = hush * (1 - 0.06 * (id % 3));
+      const dive = Math.max(st.nap,hush) * (1 - 0.06 * (id % 3));
       const stack = late ? safe * crush * sm(0.03, 0.5, ((id * 17) % 23) / 22 + 0.18) : 0;
       let x = x0 + reach * w * (0.065 * laugh + 0.09 * sin(b * 0.53 + i)) + (0.5 - x0) * stack * 0.54;
       let y =
@@ -782,6 +830,12 @@ function seatWave(st) {
       if (!far && safe > 0.5) prop('shadow', x, y + w * V.a * 0.49, w * 1.35, 0, a * 0.57, w * 0.39);
       sheep(o, x, y, w * scale, r, a, 0.74 + 0.2 * hop + 0.16 * hit, 1 - 0.51 * dive);
       if(far)continue;
+      if(st.nap>.02&&safe>.65&&!away){
+        const z=st.nap*motion*(.5+.5*sin(b*PI+side))*(.6+.4*st.stroke);
+        if(id%3===1)prop('zzz',x+sideOut*w*.14,y-w*V.a*(.09+.33*z),w*.95,-.19*sideOut,a*st.nap,w*.39);
+        else if(!st.light)prop('bubble',x-sideOut*w*.21,y+w*V.a*.17,w*(.21+.25*z),0,a*st.nap,w*(.21+.25*z));
+        continue
+      }
       if (st.plugs > 0.01 && safe > 0.5 && (i + j) % 2 === 1)
         earplugs(x, y - V.a * w * (kind === 1 ? 0.08 : 0.18), w * scale, a * st.plugs);
       if (emph > 0.02 || go > 0.02) {
@@ -800,11 +854,9 @@ function seatWave(st) {
           }
           continue
         }
-        if (n>=5 && st.cheering && id%7===3 && story>.26) {
-          const flag=n===8&&id%2?'souvenir':(id%3?'fanMo':'fanYan');
-          const h=y-V.a*w*(.55+.13*hop);
-          prop(flag,x,h,1.49*w,r*.56,a,w*.45);
-          for(const d of [-1,1])prop('hoof',x+d*w*.45,h+w*V.a*.17,w*.16,r,a,w*.16);
+        const toy=st.band.get(o);
+        if(toy&&(toy==='flag'?st.cheering&&story>.16:st.combo>=8||st.accent===toy)){
+          percussion(st,toy,x,y,w,r,a,sideOut);
           continue
         }
       }
@@ -1050,12 +1102,14 @@ function pair(st, x, y, size, spacing, k = 1) {
   for (const side of [-1, 1]) {
     const groom = side < 0;
     const roll = groom ? 0.1 : -0.12;
-    const r = roll + 0.072 * sin(b * 1.52) * motion + side * hush * 1.04;
+    const step=n>=6?(1-nap)*(1-hush)*(1-st.nap)*motion:0;
+    const dance=step*(.55+.45*st.stroke);
+    const r = side*.18*dance*cos(b*PI/2)+roll + 0.072 * sin(b * 1.52) * motion + side * hush * 1.04;
     actor(
       st,
       groom ? 1 : 3,
-      x + side * spacing - size * push * (groom ? 0.29 : 0.17),
-      y + (groom ? -0.013 + nap * 0.019 : 0) + hush * 0.03,
+      x + size*.13*dance*sin(b*PI/2) + side * spacing - size * push * (groom ? 0.29 : 0.17),
+      y - size*V.a*.10*dance*Math.max(0,side*sin(b*PI)) + (groom ? -0.013 + nap * 0.019 : 0) + hush * 0.03,
       size * (1 + (groom ? 0.066 * nap * breath : 0)),
       r - nap * (groom ? 0.66 : 0.25) - push * (groom ? 0.32 : 0.27),
       k,
@@ -1641,7 +1695,10 @@ export function audience(g, u, level, strength, hit, motion) {
     hit,
     strength,
     light: !!g.lightFX,
-    cheering: g.blend>=100 && b%16>=8,
+    cheering: g.blend>=80 && b%16>=8,
+    nap: n===8&&!finale?sm(251.5,255.5,b):0,
+    stroke: sm(.32,.04,Math.abs(g.t-(g.lastPlayed??-99))),
+    accent: Math.abs(g.t-(g.foley?.t??-99))<.65?g.foley?.tap:null,
     search: event === 'miss' && g.searchAt === g.ovation.at ? (n>=4?'filming':n%2?'search':'route') : '',
     scalp: event === 'chairs' || (event === 'perfect' && g.combo >= 24 && g.combo < 60),
     lift: 0,

@@ -163,7 +163,7 @@ export const DEF={
   onBlast(g,n){this.bx=1;this.ln=.8;g.kick=1;for(let i=0;i<14;i++)pop(this,1.25)},
   onMash(g,n,x,y){this.bx=Math.min(1.15,this.bx+.22);for(let i=0;i<3;i++)pop(this,1);const l=g.roll()*4|0,P=this.P[l];P.puff(.8);g.respond(l,songT(),1.05,.20);if(Math.random()<.5)g.word(l,true,.75);sfx('corn'+(Math.random()*4|0),.55,.9+Math.random()*.3)},
   onMashEnd(g,n,r){if(r>=1){sfx('gold',.6);for(let i=0;i<22;i++)pop(this,1.5)}},
-  ev:g=>[[9,()=>g.ui.say('nar_v1','film')],[25,()=>g.ui.say('nar_v2','film')],[32.5,()=>g.ui.say('nar_v3','film')],[37.4,()=>g.ui.tip('等大羊<em>爆開</em>再連點',1.3)],[73,()=>g.ui.say('nar_v4','film')],[88,()=>g.ui.zz(0)],[90.6,()=>g.ui.tip('兩隻橘羊到圈，<em>一起按住</em>',1.65)],[103,()=>g.ui.say('dan_q1','dan')],[133,()=>g.ui.zz(1)],[149,()=>g.ui.say('dan_q2','dan')],[165,()=>g.ui.zz(3)],[181,()=>g.ui.zz(2)],[197.6,()=>g.ui.tip('等大羊<em>爆開</em>再連點',.9)]]},
+  ev:g=>[[9,()=>g.ui.say('nar_v1','film')],[25,()=>g.ui.say('nar_v2','film')],[32.5,()=>g.ui.say('nar_v3','film')],[37.4,()=>g.ui.tip('等大羊<em>爆開</em>再連點',1.3)],[73,()=>g.ui.say('nar_v4','film')],[88,()=>g.ui.zz(0)],[90.6,()=>g.ui.tip(g.hand?'同拍<em>按住其中一人</em>':'兩隻橘羊到圈，<em>一起按住</em>',1.65)],[103,()=>g.ui.say('dan_q1','dan')],[133,()=>g.ui.zz(1)],[149,()=>g.ui.say('dan_q2','dan')],[165,()=>g.ui.zz(3)],[181,()=>g.ui.zz(2)],[197.6,()=>g.ui.tip('等大羊<em>爆開</em>再連點',.9)]]},
  // ---------------- 診所 ----------------
  8:{set:'s8',song:8,lanes:['hou','gan','guo','liu'],tx:[-.37,-.125,.125,.37],co:[0,.05],ly:-.08,name:'安眠診所',mv:'安可三',tune:'貝多芬〈命運〉',amb:'clinic',ambG:.8,ap:1.05,nc:[0,.60,.285],spr:()=>{nums();gagArt(8)},o:{safe:[-.462,.462,-.70,.86],amp0:.085,wid:.13,own:own('body_'),side:[1,-1,1,-1,1],bl:.28,rm:.5,pn:[0,1,0,0],fab:()=>1},light:[.42,.68,1],bpm:176,
   singer:(b,m)=>m<54?1:m<65?0:m<72?2:3,
@@ -201,7 +201,7 @@ export const DEF={
       const on=nx?1:0,pulse=nx?Math.exp(-(t-st.nt)*9):0;
       im({k:'led'+st.nl,x:0,y:.678,s:.062*(1+.10*pulse),a:on*sm(.30,.08,dr),add:0});
       if(g.hard&&!g.D&&nx&&nx.ty)im({k:'dash',x:st.nc[0],y:st.nc[2]-.012,s:.066,r:t*1.2,a:sm(g.AP*.95,g.AP*.7,nx.t-t),c:[1,.9,.6]});
-      for(let i=0;i<4;i++){const c=nx&&nx.l===i&&(!(g.hard&&!g.D)||nx.t-t<.35)?1:0;st.bn[i]+=(c-st.bn[i])*(1-Math.exp(-dt*12));im({k:'no'+i,x:st.tx[i]*1.0,y:-.352+.012*st.bn[i]*Math.abs(Math.sin(t*9)),s:.034*(1+.28*st.bn[i]),c:[1,1,1-.68*st.bn[i]],r:[-.06,.05,-.04,.07][i],a:.96})}
+      if(!g.hand||g.watch)for(let i=0;i<4;i++){const c=nx&&nx.l===i&&(!(g.hard&&!g.D)||nx.t-t<.35)?1:0;st.bn[i]+=(c-st.bn[i])*(1-Math.exp(-dt*12));im({k:'no'+i,x:st.tx[i]*1.0,y:-.352+.012*st.bn[i]*Math.abs(Math.sin(t*9)),s:.034*(1+.28*st.bn[i]),c:[1,1,1-.68*st.bn[i]],r:[-.06,.05,-.04,.07][i],a:.96})}
       // 小槌子：敲到膝蓋的那一下就是正拍
       for(const L_ of g.lanes)for(let j=L_.h;j<L_.a.length;j++){const q=L_.a[j];if(q.t-t>.75)break;if(q.ty!=='fl'||q.s===2)continue;const K=st.kn[q.l];if(!K.pv)continue;const o=plate(Q.set(...K.pv),{}),r=q.t-t,u=cl(1-r/.75),sd=o.x>st.tx[q.l]?1:-1;im({k:'ham',x:o.x+sd*(.052+.035*(1-u)),y:o.y-.045+.03*(1-u),s:.052,r:sd*(1.25*(1-u*u*u)+.55),sx:-sd,a:sm(0,.25,u)*sm(-.18,-.06,r)})}}
     for(const p of st.kn){if(!p.c||!p.pv)continue;const N=4;for(let i=0;i<N;i++){const h=dt/N;p.v+=(-120*p.a-7.5*p.v)*h;p.a+=p.v*h;if(p.a<-.10){p.a=-.10;p.v*=-.25}}const z=p.pv;p.c.u.M.value.makeTranslation(z[0],z[1],z[2]).multiply(_m.makeRotationX(-p.a)).multiply(_m2.makeTranslation(-z[0],-z[1],-z[2]))}},

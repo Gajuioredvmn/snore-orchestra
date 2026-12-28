@@ -27,10 +27,35 @@ export function collectScene(g) {
   if(g.episode===n)noteEvent(g,'episode',7,g.bm.T(row[0]));
 }
 export function highlight(g) {
-  const choices = Object.values(g.moments||{});
-  const winner = choices.sort((a,b)=>b.weight-a.weight)[0];
-  const at = winner?.time ?? g.end-5;
-  return Math.max(0, Math.min(g.end-10, at-5));
+  // 只在演完後找十秒。優先挑接住的副歌、輪唱和完整的長音。
+  const end=Math.max(0,g.end-10), notes=g.N||[];
+  let best=-Infinity, start=end;
+  for(const [i,first] of notes.entries()){
+    if(first.s!==1||first.ty==='sw'&&first.k)continue;
+    const from=Math.max(0,Math.min(end,first.t-.32));
+    if(from>0&&from!==end&&notes[i-1]?.t>from-.12)continue;
+    let score=0,voices=0,good=0;
+    for(const n of notes){
+      if(n.t>=from+10)break;
+      if(n.t<from){
+        if((n.ty==='hold'||n.ty==='rub')&&n.e>from)score-=5;
+        continue
+      }
+      if(n.s!==1){score-=9;continue}
+      const last=from+10-n.t;
+      score+=n.precise?.98:.6;
+      if(n.l<9)voices|=1<<n.l;
+      if(n.spoken&&last>.8)score+=3.6;
+      if(n.pair||n.partner!=null)score+=.65;
+      if(n.ty==='hold')score+=n.e<from+10?1.5:-4;
+      if(n.ty==='sw'&&n.k===0&&n.G?.a.at(-1).t>=from+10)score-=3;
+      ++good
+    }
+    for(;voices;voices&=voices-1)score+=1.4;
+    if(good&&score>best){best=score;start=from}
+    if(from===end)break;
+  }
+  return start;
 }
 // 「純欣賞」把熟睡單人譜轉成正常遊戲能讀取的手勢，包含換向、放手與滑奏。
 // 不使用背景旋律或錄音，不改計分，不在實玩時產生手勢。

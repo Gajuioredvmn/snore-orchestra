@@ -15,7 +15,7 @@ RUN = r"""async song=>{
     return start.apply(this,arguments)
   };
   const words=()=>logs.filter(e=>e.b===bank);
-  const foley=()=>logs.filter(e=>e.b===AU.S.b||e.b===MU.noise?.b);
+  const foley=()=>logs.filter(e=>e.b===AU.S.b||e.b===MU.objects?.b||e.b===MU.noise?.b);
   const take=()=>{
     const g=newGame(song,false,{man:true});
     g.ev=[];g.run=true;
@@ -38,7 +38,7 @@ RUN = r"""async song=>{
       n.s=1;A.answerRoom(g,n,100);
       if(foley().length)break
     }
-    check(foley().length>0&&foley().every(x=>x.d>0&&x.d<=.25&&x.rate===1),
+    check(foley().length>0&&foley().every(x=>x.d>0&&x.d<=(x.b===MU.objects?.b ? .72 : .25)&&x.rate===1),
         'missing or stretched prop');
     const count=logs.length;A.answerRoom(g,q,100);
     check(logs.length===count,'two fingers triggered the same word twice');
@@ -63,6 +63,18 @@ RUN = r"""async song=>{
       }
     }
     if(song===8){
+      const [concert]=take();
+      const guestBeats=[198,206.5,210.5,212,232,240,243,246,252,256];
+      for(const b of guestBeats){
+        const q=concert.N.find(x=>x.b===b);
+        check(q,'missing guest beat '+b);
+        concert.t=AU.fake=q.t;logs.length=0;
+        A.answerRoom(concert,q,100);
+        check(!logs.length,'guest without a hit '+b);
+        q.s=1;A.answerRoom(concert,q,100);A.answerRoom(concert,q,100);
+        const spoken=logs.filter(x=>x.b===MU.guests.b);
+        check(spoken.length===1&&spoken[0].rate===1&&q.spoken===concert.aside?.key,'guest '+b)
+      }
       const [m]=take(),{b,j}=A.TU,rate=b.b.sampleRate;
       for(const beat of [.5,1,1.5,8.5,9,9.5]){
         const n=m.N.find(q=>q.b===beat);

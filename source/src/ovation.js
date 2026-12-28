@@ -145,7 +145,7 @@ function choices(g, tape, playback) {
 }
 const actions = ['update', 'down', 'move', 'up'];
 export function record(g) {
-  const tape = { layout: 5, stream: [], choices: [], previous: {}, off: AU.off };
+  const tape = { layout: 6, hand:g.hand||0, stream: [], choices: [], previous: {}, off: AU.off };
   choices(g, tape, false);
   const pick = g.laneAt.bind(g);
   let entry;

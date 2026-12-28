@@ -1,3 +1,4 @@
+import {setControls,thumbHUD} from './thumb.js';
 import {passages} from './practice.js';
 import {demonstration,collectScene} from './program.js';
 import {stageBusiness} from './business.js';
@@ -61,6 +62,7 @@ function hudDuo(g){
 }
 let lg=-1,ls=-1,lc=-1,ld=[-1,-1,-1,-1];
 function hud(g,t){
+  thumbHUD(g,t);
   const start=g.start??0;
   if(g.D)hudDuo(g);
   const aside=g.aside;
@@ -97,7 +99,7 @@ function hud(g,t){
 export async function charts(){return ch||(ch=await pullJ('a/ch.json?v=touch1'))}
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();prepareAudience();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
 export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadSong(d.song),A.loadTune(d.song),[3,5].includes(n)&&A.loadGrit(),charts(),A.json(`m${d.song}.json`)])}
-export function newGame(n,hard,ui,duo,oldLayout=false){
+export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand){
   const d=DEF[n],c=ch[d.song],J=AU.J['m'+d.song+'.json'],k=hard?'X':'D';
   let notes=hard?c.H:c.E;
   // 舊收藏仍用當時三個獨立按鍵的譜，保留原來的輸入和演出。
@@ -106,7 +108,7 @@ export function newGame(n,hard,ui,duo,oldLayout=false){
     const right=a.slice(0,9),mid=[...right];mid[2]=a[10];
     return [mid,right];
   });
-  return G.g=reactions(duo?new Duo(d,c[k],J,hard,ui,c.o[k]):new Game(d,notes,J,hard,ui));
+  return G.g=reactions(setControls(duo?new Duo(d,c[k],J,hard,ui,c.o[k]):new Game(d,notes,J,hard,ui),G.sv,hand));
 }
 // 練習用原來的音庫、換邊規則和時間軸，開頭四拍對準第一隻羊。
 export function newPractice(n,hard,duo,section,ui){
@@ -120,7 +122,7 @@ export function newPractice(n,hard,duo,section,ui){
   g.t1=g.end+2;
   g.ev=g.ev.filter(e=>e.t>=g.start&&e.t<g.end);
   if(n===5)d.lv0=3;
-  return G.g=g
+  return G.g=setControls(g,G.sv)
 }
 export const newRelay=ui=>newPractice(4,false,false,0,ui);
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原
@@ -145,11 +147,11 @@ function prepare(ts,g){
   else setTimeout(run,1)
 }
 // 手機掉格時，中間補算幾小步（不畫），動作跟配音才不會脫節
-function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45,true)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
+function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(G.g?.run?3:12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45,true)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
 // ---- 手指 ----
-const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pos=e=>[e.clientX-(V.ox||0),e.clientY];
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);G.tap&&G.tap(...p);if(G.g?.run&&!G.g.watch&&!G.paused)G.g.down(e.pointerId,...p,e.timeStamp)},{passive:false});
-cv.addEventListener('pointermove',e=>{if(!G.g?.run||G.g.watch||G.paused)return;const rect=cv.getBoundingClientRect(),l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(l.length?l:[e]))G.g.move(e.pointerId,q.clientX-rect.left,q.clientY-rect.top,q.timeStamp||e.timeStamp)},{passive:false});
+cv.addEventListener('pointermove',e=>{if(!G.g?.run||G.g.watch||G.paused)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(l.length?l:[e]))G.g.move(e.pointerId,q.clientX-(V.ox||0),q.clientY,q.timeStamp||e.timeStamp)},{passive:false});
 cv.addEventListener('pointerup',e=>{G.g?.run&&!G.g.watch&&G.g.up(e.pointerId,e.timeStamp,G.paused)});
 cv.addEventListener('pointercancel',e=>{
   const g=G.g;

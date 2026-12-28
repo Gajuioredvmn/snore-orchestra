@@ -60,7 +60,7 @@ export function drawMelody(game,t,dt){
   if(!notes)return;
   // 相對於畫面底邊的五線譜。提示和躲藏時讓出畫面。
   const u=2*V.a/(V.S*1000),base=V.Y-1/V.S+108*u;
-  const target=tip.classList.contains('on')||(game.st.song===3&&game.st.us)?0:1-(game.hide||0);
+  const target=game.hand&&!game.watch||tip.classList.contains('on')||(game.st.song===3&&game.st.us)?0:1-(game.hide||0);
   game.staffAlpha=target+((game.staffAlpha??0)-target)*Math.exp(-dt*14);
   const alpha=game.staffAlpha*sm(game.end+1,game.end,t);
   const show=alpha>.01;

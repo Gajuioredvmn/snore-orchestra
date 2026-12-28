@@ -1,3 +1,4 @@
+import {props,visitors} from './effects.js';
 import {cue,accent,words,noises} from './room.js';
 import {arc,distance} from './expression.js';
 // 標題卡的前奏、節拍、玩家定音與失控鼾聲分開。演奏時只讓節拍常駐。
@@ -43,6 +44,11 @@ export function grind(variant,pan=.28,level=1){
   const j=(variant+8)%8;
   if(!AU.grit)return sfx('grind',.72,.75+.055*j,pan);
   const s=src(AU.grit,now(),.1+.2*j,.15,1,level*AU.vol.sn,AU.sfx,pan);
+  // 只在換向咬合時改變擦齒的播放方向感，接唱和原配音仍然等速。
+  if(MU.on&&MU.n===3&&AU.vol.scene>0){
+    const r=s.s.playbackRate,swing=(variant%2?-1:1)*.33*Math.min(1,AU.vol.scene);
+    r.setValueAtTime(1+swing,s.w);r.exponentialRampToValueAtTime(1-swing,s.w+.105)
+  }
   return MU.on?track(s):s
 }
 export async function loadBase(){const[a,b,c]=await Promise.all([get('sfx.mp3'),json('sfx.json'),json('inst.json')]);AU.S=a;AU.Sj=b;AU.I=c}
@@ -246,6 +252,7 @@ export function preparePart(g){
 export function cut(s,t=.04){
   if(!s?.n||s.cut)return;
   s.cut=true;
+  if(s.echo)cut(s.echo,t);
   const n=now(),g=s.n.gain;
   if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(n);
   else{const v=g.value;g.cancelScheduledValues(n);g.setValueAtTime(v,n)}
@@ -284,6 +291,21 @@ const taps={
   stamp:[0,.12,.43],flip2:[0,.16,.81],paper:[0,.22,.64],reel:[0,.21,.55],
   corn0:[0,.05,.36],corn1:[0,.05,.37],corn2:[0,.05,.39],corn3:[0,.05,.36],crunch:[.01,.23,.63]
 };
+// 聲音短到可以塞進一個弱拍。停手時不靠迴圈填滿餘下的節奏。
+const found={remote:['peg',0,.114,.61],door:['door',0,.45,.56],
+  bell:['ring',0,.232,.42],pulse:['heart',0,.35,.58]};
+const balance={steam:.39,creak:.52,tri:.38,bark:.59,yip:.54,cough:.76,throat:.76,stick:.65,
+  stick2:.69,bucket:.82,keys:.78,seat:.59,locker:.77,tin:.76,buzz:.51,sip:.84,hiss:.67};
+function objectNote(tap,song){
+  if(tap==='room'||tap==='rail'){
+    const item=noises[song];
+    if(MU.noise&&MU.n===song&&item)return [MU.noise,item[1],item[2],tap==='rail'?.78:item[3]]
+  }
+  if(props[tap]&&MU.objects)return [MU.objects,...props[tap],balance[tap]??.70];
+  const [id,offset,len,vol]=found[tap]||[tap,...(taps[tap]||[])];
+  const info=AU.Sj?.[id];
+  if(AU.S&&info&&len)return [AU.S,info[0]+offset,Math.min(len,info[1]-offset),vol]
+}
 function phrase(bank,when,offset,length,gain,bus,pan){
   const s=track(src(bank,when,offset,length,1,0,bus,pan)),v=s.n.gain;
   v.setValueAtTime(0,s.w);v.linearRampToValueAtTime(gain,s.w+.003);
@@ -301,40 +323,56 @@ export function answerRoom(game,n,level){
   (game.roomBeats??=new Set()).add(b);
   const w=Math.max(now(),at(n.t));
   const when=w-MU.t0;
-  const room=tap==='room'&&MU.noise&&MU.n===song;
-  if(tap&&(room||AU.S&&AU.Sj[tap])&&AU.vol.mus&&when-(game.lastFoley??-9)>.125){
-    const [start,d,v]=room?noises[song].slice(1):taps[tap];
+  const sound=tap&&AU.vol.mus&&objectNote(tap,song);
+  if(sound&&when-(game.lastFoley??-9)>.116){
+    const [source,start,d,v]=sound;
     // 弱拍錯開一個短分拍，保留鼾聲的起音。很晚才接到則直接落在手上。
     const step=game.bm.T(b+1)-n.t;
     const offset=b%4===0?.023:Math.min(.136,step*.25);
     const delay=Math.max(0,Math.min(offset+(n.t-when), (n.boundary??n.e)-when-.04));
     const pan=(b%4<2?-1:1)*.32;
-    phrase(room?MU.noise:AU.S,w+delay,room?start:AU.Sj[tap][0]+start,d,
-           v*AU.vol.scene*AU.vol.mus*(key?.7:1.13),AU.sfx,pan);
+    const gain=v*AU.vol.scene*AU.vol.mus*(key?.76:1.10);
+    phrase(source,w+delay,start,d,gain,AU.sfx,pan);
+    // 一組車輪或三角鐵的短回彈，只有這次按下才敲出來。
+    if(tap==='rail'&&AU.S&&AU.Sj.foot1){
+      phrase(AU.S,w+delay,AU.Sj.foot1[0],.095,.42*gain,AU.sfx,-.56);
+      phrase(AU.S,w+delay+Math.min(.115,step*.21),AU.Sj.foot0[0],.058,.35*gain,AU.sfx,.56)
+    }
     game.lastFoley=when+delay;
     game.foley={tap,t:when+delay,side:Math.sign(pan)}
   }
   if(!key||!AU.vol.vo||w<(MU.speechEnd??0))return;
   const [id,text,start,end,pan,gain=1]=words[key],line=AU.V?.L[id];
-  const bank=line&&AU['v_'+line.f];
-  if(!bank||line.f!==String(song))return;
-  const length=Math.min(line.d,end)-start;
+  if(!line)return;
+  const guest=line.f!==String(song),sample=guest&&visitors[id];
+  const bank=guest?MU.guests:AU['v_'+line.f];
+  if(!bank||guest&&(!sample||song!==MU.n))return;
+  const offset=guest?sample[0]+start-sample[2]:line.o+start;
+  const length=Math.min(line.d,end,guest?sample[1]+sample[2]:Infinity)-start;
   if(length<.04)return;
   const previous=game.aside;
   if(previous&&when<previous.t+previous.d){
-    if(when-previous.t<.29)return;
+    if(when-previous.t<.16)return;
     cut(previous.s,.028)
   }
   const amount=Math.min(1,AU.vol.vo*AU.vol.scene);
-  const weight=song===3||song===8?1.07:song===5||song===7?1.35:1.24;
-  const s=phrase(bank,w,line.o+start,length,gain*weight*AU.vol.vo*AU.vol.scene,AU.vo,pan);
+  const weight=song===3?1.07:song===8?(key==='attention'?1.07:1.24):song===5||song===7?1.35:1.24;
+  const husky=song===7&&key==='sleepless';
+  const volume=gain*weight*AU.vol.vo*AU.vol.scene*(husky?1.18:1);
+  const s=phrase(bank,w,offset,length,volume,AU.vo,pan);
+  // 電影院半拍後的「我沒」是同一次擊中的短回聲，不排下一句。
+  if(key==='iNo'){
+    const wait=Math.min(.46,(game.bm.T(b+1)-n.t)*.86);
+    if(b===158||b===178)s.echo=phrase(bank,w+wait,offset,length,.83*volume,AU.vo,-.57)
+  }
   // 只在字頭進來時讓出空間，不動節拍和語音速度。說話音量為零時完全不衰減。
   const env=AU.sn.gain;
   env.cancelScheduledValues(w);
-  env.setTargetAtTime(1-amount*(song===8?.16:.31),w,.016);
+  env.setTargetAtTime(1-amount*(husky?.52:song===8?.16:.31),w,.016);
   env.setTargetAtTime(1,w+length-.055,.045);
   const who=id.split('_')[0];
-  game.aside={key,text,t:when,d:length,s,who};
+  game.aside={key,text,t:when,d:length,s,who,guest};
+  n.spoken=key;
   MU.aside=game.aside;
   const p=game.st.S?.by[who];
   // 口型取原錄音相同的時段，不改頭部朝向或可點的範圍。
@@ -376,9 +414,13 @@ export const loadSong=async n=>{
   for(let i=1;i<9;i++)if(i!==n){drop('curtain'+i+'.mp3');drop('pulse'+i+'.mp3')}
   MU.buf=[];
   const room=noises[n];
-  const [pulse,curtain,raw,map,noise]=await Promise.all([get('pulse'+n+'.mp3'),
+  if(n!==7&&n!==8)drop('visitors.mp3');
+  const [pulse,curtain,raw,map,noise,objects,guests]=await Promise.all([get('pulse'+n+'.mp3'),
     get('curtain'+n+'.mp3').catch(()=>null),get('runaway.mp3'),json('runaway.json'),
-    room&&get('amb_'+room[0]+'.mp3').catch(()=>null)]);
+    room&&get('amb_'+room[0]+'.mp3').catch(()=>null),
+    get('props.mp3').catch(()=>null),
+    (n===7||n===8)&&get('visitors.mp3').catch(()=>null)]);
+  MU.objects=objects;MU.guests=guests;
   MU.noise=noise;
   MU.buf=[pulse];MU.curtain=curtain;MU.n=n;AU.rogue=raw;AU.strays=map;
   AU.mus.gain.cancelScheduledValues(now());AU.mus.gain.value=mg();
@@ -426,7 +468,7 @@ export function voice(id,{g=1,pan=0,when=0,inPlay=false,maxDuration=Infinity}={}
   const b=AU['v_'+v.f];if(!b)return{d:v.d,id,t0:now(),v};const s=AU.mute?null:src(b,when||now(),v.o,v.d,1,g*AU.vol.vo,AU.vo,pan);
   if(s&&MU.on){
     // 原本的夢話、班長和叫號永遠優先。
-    if(MU.aside&&MU.aside.s.w+MU.aside.d>s.w)cut(MU.aside.s,.024);
+    if(MU.aside&&MU.aside.s.w+MU.aside.d+(MU.aside.s.echo?.46:0)>s.w)cut(MU.aside.s,.024);
     MU.aside=null;MU.speechEnd=s.w+v.d+.10;track(s)
   }
   return{s,d:v.d,id,t0:(s?s.w:now()),v}}
