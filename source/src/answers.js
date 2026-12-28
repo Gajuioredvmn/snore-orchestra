@@ -236,9 +236,22 @@ const duets = [
   ['gan', 'liu', 'cai', 'fan', .46],
 ];
 
+// 先示範、再模仿、最後搶同一個尾音。每組四小句，長短由該關速度決定。
+const bouts=[null,
+  [66,4,'fan','xia','zhen'],[56,4,'lai','ke','du'],
+  [86,4,'hu','meng','fang'],[152,8,'ba','ma','dog'],
+  [168,6,'hu','xia','ba'],[30,3,'bao','tong','jing'],
+  [112,5,'yu','lei','mi'],[146,6,'gan','liu','mian']
+];
+export function roundAt(n,b){
+  const [start,beats]=bouts[n];
+  const turn=Math.floor((b-start)/beats);
+  return turn<0||turn>3?-1:turn
+}
 export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
   const {n,j,b:bank}=tune, last=q.b>=finish[n];
-  if((!last&&combo<20)||span<.075||key.leadOnly||au.solo==='leads')return;
+  const bout=roundAt(n,q.b);
+  if((!last&&combo<20&&bout<0&&!key.rise)||span<.075||key.leadOnly||au.solo==='leads')return;
   // 多人齊奏已逐人發聲，只讓首席加一次和聲。班長的四個重音仍由 shade 負責。
   if((key.ty==='co'||key.ty==='ges')&&lane!==0||key.partner===lane)return;
   const h=j.harmony.findLast(a=>a[0]<=q.b+.001);
@@ -249,7 +262,10 @@ export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
   const reverse=Math.floor(q.b)%2, down=Math.abs(q.b-h[0])<.001;
   const sr=bank.b.sampleRate, pcm=bank.b.getChannelData(0);
   // 全員入場時讓出主音。圖書館的悄聲與教召最後四拍留給館員和班長。
-  const level=strength*(au.focus?1:.68)*(n===3&&q.b>=188?.58:n===6?.76:1);
+  // 最後二十秒先讓低聲部站到前排，再加高聲和齊奏。留一拍收小，下一鍵才爆發。
+  const rise=key.rise||0;
+  const dynamics=key.hush?.14:key.golden?1:rise?.45+.66*rise:bout>=0?.76:1;
+  const level=strength*dynamics*(au.focus?1:.68)*(n===3&&q.b>=188?.58:n===6?.76:1);
   // 爸爸及其他獨立低音鍵僅疊原低音的八度，和弦鍵只用這一組和弦。
   const clear=m=>{const gap=Math.abs(m-pitch)%12;return gap>1&&gap<11};
   const inner=key.voice==='bass'?root+12:chord.find(clear)??(!key.voice&&clear(root)?root:pitch);
@@ -276,12 +292,61 @@ export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
     }
   }
   const next=k=>(lane+k)%seats;
+  const mix=mixer(sr,begin,span,level,left,right);
+  if(bout>=0&&!key.voice){
+    const [start,beats,first,second,third]=bouts[n];
+    const roles=[first,second,third],role=roles[bout%3];
+    const stage=[-.74,.58,.15],step=(q.b-start)%beats;
+    const imitation=inflection(au,role,pitch,bout===1||bout===2,bout===2);
+    // 每人都學同一種「長、短短」口氣。最後錯開三個聲線，用同音疊出吵架的效果。
+    const chop=step>=beats*.48,when=.031;
+    if(bout<3){
+      mix(imitation,.98,when,chop?.11:.42,stage[bout]);
+      if(chop&&span>.19)mix(imitation,.84,Math.min(.184,span*.51),.125,stage[bout]*.65);
+      if(bout===2&&span>.39)mix(inflection(au,first,pitch,false),.85,.25,.235,-.76)
+    }else{
+      for(const [i,k] of roles.entries()){
+        const at=.026+Math.min(.10,span*.20)*i;
+        mix(inflection(au,k,pitch,i>0,i===2),i===step%3?.96:.62,at,i===2?.102:.23,stage[i]);
+      }
+    }
+    if(combo<20)return
+  }
+  // 回到主題前齊齊吸氣。只有這一次擊中的主音會穿過假收尾。
+  if(key.hush)return;
+  if(rise&& !key.voice){
+    const [bass,top,nasal]=duets[n];
+    const lowVoice=inflection(au,bass,low,false);
+    const highVoice=inflection(au,top,high,true);
+    mix(lowVoice,.63,.033,.34,-.6);
+    if(rise>.28)mix(highVoice,.55,Math.min(.10,span*.37),.31,.73);
+    if(rise>.59&&span>.16){
+      mix(inflection(au,nasal,pitch,true,true),.52,span*.49,.146,.13);
+    }
+    if(key.golden){
+      // 金色長音只堆同名音。分批換氣，沒有後續的定時器，放手會一併淡出。
+      const roles=cast[n].filter(k=>k!=='yan');
+      const group=wild?roles:roles.slice(0,3);
+      const stretch=Math.min(.156,(span-.075)/(group.length+1));
+      for(const [i,k] of group.entries()){
+        const voice=inflection(au,k,pitch,i%2===1,wild&&i%3===2);
+        mix(voice,wild?.63:.48,.035+stretch*i,.50,(i%2?1:-1)*(.88-.08*i));
+      }
+      if(span>.55){
+        // 在長音內把重心從低聲移到高聲，再合上。主唱持續一口氣。
+        for(let j=0,at=.32;at<span-.10;j++,at+=.194){
+          const role=group[j%group.length];
+          mix(inflection(au,role,pitch,j%2===1),.66+.22*at/span,at,.43,j%2?.58:-.58);
+          if(wild&&at>span*.48)add(next(1+j),pitch,at+.043,.48,.39,.48)
+        }
+      }
+    }
+  }
   add(next(1),inner,.026,all?.26:.36,.36,ornament?.39:0);
   if(!last&&combo<50)return;
 
   // 低聲與高聲輪流領答。夠長才在同一口內互答，快板隔一顆再輪到另一人。
   const [bass,soprano,nose,accent,spacing]=duets[n];
-  const mix=mixer(sr,begin,span,level,left,right);
   const side=reverse?.82:-.82;
   const call=(upper,delay,gain,pan)=>{
     const m=upper?high:low;

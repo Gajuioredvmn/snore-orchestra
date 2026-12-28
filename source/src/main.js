@@ -1,5 +1,6 @@
+import {roundAt} from './answers.js';
 import {setControls,thumbHUD} from './thumb.js';
-import {passages} from './practice.js';
+import {passages,passageNotes} from './practice.js';
 import {demonstration,collectScene} from './program.js';
 import {stageBusiness} from './business.js';
 import {reactions,respond,depth,record,playback,startCurtain} from './ovation.js';
@@ -72,9 +73,11 @@ function hud(g,t){
   if(adlib.textContent!==part)adlib.textContent=part;
   const level=A.tier(g.blend);
   const meter=$('#blend');
-  if(meter.dataset.level!==String(level)){
+  const bout=g.mini?-1:roundAt(g.st.song,g.bt);
+  const label=g.goldenHit?'金色合奏':bout>=0?['領唱','模仿','搶唱','鬥鼾'][bout]:['獨唱','和聲','對唱','顫音','全團','狂奏'][level];
+  if(meter.dataset.level!==String(level)||meter.firstElementChild.textContent!==label){
     meter.dataset.level=level;
-    meter.firstElementChild.textContent=['獨唱','和聲','對唱','顫音','全團','狂奏'][level];
+    meter.firstElementChild.textContent=label;
     meter.style.setProperty('--fill',level*20+'%')
   }
   if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}
@@ -111,17 +114,27 @@ export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand){
   return G.g=reactions(setControls(duo?new Duo(d,c[k],J,hard,ui,c.o[k]):new Game(d,notes,J,hard,ui),G.sv,hand));
 }
 // 練習用原來的音庫、換邊規則和時間軸，開頭四拍對準第一隻羊。
-export function newPractice(n,hard,duo,section,ui){
-  const [first,last]=passages[n][section],c=ch[n],d=DEF[n];
+export function newPractice(n,hard,duo,section,ui,range=passages[n][section]){
+  const [first,stop]=range,c=ch[n],d=DEF[n];
   const key=duo?(hard?'X':'D'):(hard?'H':'E');
-  const notes=c[key].filter(([b])=>first<=b&&b<last),mel=AU.J['m'+n+'.json'];
+  const {notes,until:last}=passageNotes(c[key],first,stop),mel=AU.J['m'+n+'.json'];
   const g=duo?new Duo(d,notes,mel,hard,ui,c.o[key],last):new Game(d,notes,mel,hard,ui,last);
   g.firstBeat=g.N[0].b;
   g.start=g.N[0].t;
   g.end=g.bm.T(last);
   g.t1=g.end+2;
   g.ev=g.ev.filter(e=>e.t>=g.start&&e.t<g.end);
-  if(n===5)d.lv0=3;
+  // 從中途進場時只還原場所狀態。前面拍點的台詞和音效不重播。
+  if(n===2){
+    d.tun=+(g.firstBeat>=76&&g.firstBeat<104);
+    d.bell=+(g.firstBeat>=72&&g.firstBeat<76);
+    d.stop=+(g.firstBeat>=152);
+    if(d.tun)G.lt=[.10,.10,0]
+  }
+  if(n===3&&g.firstBeat>=188){
+    d.sleep=1;Object.assign(d.yan,{lidT:0,sT:.4,mood:0,wT:0,wake:0,look:[0,0]})
+  }
+  if(n===5)d.lv0=g.firstBeat<36?0:g.firstBeat<68?1:g.firstBeat<132?2:3;
   return G.g=setControls(g,G.sv)
 }
 export const newRelay=ui=>newPractice(4,false,false,0,ui);

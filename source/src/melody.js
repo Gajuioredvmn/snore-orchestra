@@ -13,6 +13,7 @@ const beats=4;
 
 export function sung(game,n,t){
   if(game.mini)return;
+  if(n.golden)game.goldenHit=true;
   const unison=n.ty==='co'||n.ty==='ges';
   const notes=game.notesPlayed??=[];
   const brief=shortAttack(n,n.boundary-t);

@@ -9,6 +9,22 @@ import {timing,lead,clearTimbres} from './phrases.js';
 import {marchBuffer} from './march.js';
 import {phrasing} from './timbre.mjs';
 export const AU={ctx:null,ok:false,focus:true,off:0,vol:{mus:1,sn:1,vo:1,scene:1},b:{},J:{},V:null};
+// 外放時移走難以重現的次低頻，稍提低鼾的泛音與說話的子音。切換不重開音訊。
+const filters=[];
+export function speakerMix(on){
+  AU.speaker=!!on;
+  for(const [node,gain] of filters)
+    node.gain.setTargetAtTime(on?gain:0,AU.ctx.currentTime,.024)
+}
+function equalizer(c,dest,spec){
+  for(const [type,hz,q,db] of spec){
+    const node=c.createBiquadFilter();
+    node.type=type;node.frequency.value=hz;node.Q.value=q;
+    node.gain.value=AU.speaker?db:0;
+    node.connect(dest);filters.push([node,db]);dest=node
+  }
+  return dest
+}
 const base='a/';let el;
 export function boot(){if(AU.ctx)return AU.ctx;const C=window.AudioContext||window.webkitAudioContext,c=AU.ctx=new C({latencyHint:'interactive'});
   const g=(v,to)=>{const n=c.createGain();n.gain.value=v;n.connect(to);return n};const lim=c.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=5;lim.ratio.value=9;lim.attack.value=.003;lim.release.value=.16;// 強拍多人同時進來，壓縮器反應前幾毫秒會有突峰。僅收掉最外側峰值。
@@ -20,7 +36,9 @@ export function boot(){if(AU.ctx)return AU.ctx;const C=window.AudioContext||wind
   }
   guard.curve=table;guard.connect(c.destination);
   AU.master=g(.94,g(.5,guard));lim.connect(AU.master);AU.lim=lim;
-  AU.mus=g(.9,lim);AU.sn=g(1,lim);AU.loose=g(1,lim);AU.sfx=g(.95,lim);AU.vo=g(1.25,lim);AU.amb=g(1,lim);
+  const sn=equalizer(c,lim,[['lowshelf',116,.7,-4],['peaking',328,1,2.4],['peaking',1950,.82,-1.6]]);
+  const vo=equalizer(c,lim,[['peaking',2160,.85,2.2]]);
+  AU.mus=g(.9,lim);AU.sn=g(1,sn);AU.loose=g(1,sn);AU.sfx=g(.95,lim);AU.vo=g(1.25,vo);AU.amb=g(1,lim);
   // 房間殘響：程式算的脈衝，睡夢越深空間越大
   const ir=(d,k,lp)=>{const n=c.sampleRate*d|0,b=c.createBuffer(2,n,c.sampleRate);for(let h=0;h<2;h++){const x=b.getChannelData(h);let y=0;for(let i=0;i<n;i++){const t=i/c.sampleRate,r=(Math.random()*2-1)*Math.exp(-t*k);y+=(r-y)*lp;x[i]=y*(i<200?i/200:1)}}return b};
   AU.hall=c.createConvolver();AU.hall.buffer=ir(2.6,2.4,.35);AU.hs=g(.0,AU.hall);const hg=g(.9,lim);AU.hall.connect(hg);AU.room=c.createConvolver();AU.room.buffer=ir(.45,11,.5);AU.rs=g(.25,AU.room);AU.room.connect(g(.8,lim));AU.sn.connect(AU.hs);AU.sn.connect(AU.rs);AU.vs=g(.16,AU.room);AU.vo.connect(AU.vs);
@@ -167,9 +185,11 @@ function trill(n,list,gap,dur,lane,combo){
     if(voices)lead(left,data,rate,bank.o,clip,at,d,written,v*.70,release,false,s,lane,q,AU.focus,right);
     if(quiet)continue;
     const gain=v*depth*(n.ty==='co'||n.ty==='ges'?.45:n.pair?.72:1);
-    shade(AU,TU,q,lane,at,d,gain,left,right);
+    if(n.hush)continue;
+    const backing=gain*(n.rise&&!n.golden?.48+.52*n.rise:1);
+    shade(AU,TU,q,lane,at,d,backing,left,right);
     rally(AU,TU,combo,n,q,lane,at,d,gain,left,right);
-    chorus(s,TU.j,lane,q,d,gain,(sample,delay,len,g,side)=>{
+    chorus(s,TU.j,lane,q,d,backing,(sample,delay,len,g,side)=>{
       const dt=delay+(i?.014:0),pos=Math.round((at+dt)*rate);
       const start=Math.round((bank.o+sample[0])*rate);
       const count=Math.min(left.length-pos,Math.round(Math.min(d-dt,len,sample[1])*rate));
@@ -358,7 +378,9 @@ export function answerRoom(game,n,level){
   const amount=Math.min(1,AU.vol.vo*AU.vol.scene);
   const weight=song===3?1.07:song===8?(key==='attention'?1.07:1.24):song===5||song===7?1.35:1.24;
   const husky=song===7&&key==='sleepless';
-  const volume=gain*weight*AU.vol.vo*AU.vol.scene*(husky?1.18:1);
+  const clinic=song===8&&['nextPlease','doctor','dreaming','cured','callWho','mo','mister'].includes(key);
+  const whispers=song===3&&['him','sir','youSir','meSir'].includes(key);
+  const volume=gain*weight*(whispers?1.46:1)*AU.vol.vo*AU.vol.scene*(husky?1.18:1);
   const s=phrase(bank,w,offset,length,volume,AU.vo,pan);
   // 電影院半拍後的「我沒」是同一次擊中的短回聲，不排下一句。
   if(key==='iNo'){
@@ -368,7 +390,7 @@ export function answerRoom(game,n,level){
   // 只在字頭進來時讓出空間，不動節拍和語音速度。說話音量為零時完全不衰減。
   const env=AU.sn.gain;
   env.cancelScheduledValues(w);
-  env.setTargetAtTime(1-amount*(husky?.52:song===8?.16:.31),w,.016);
+  env.setTargetAtTime(1-amount*(clinic?.50:whispers?.66:key==='whoSnored'?.52:husky?.52:song===8?.16:.31),w,.016);
   env.setTargetAtTime(1,w+length-.055,.045);
   const who=id.split('_')[0];
   game.aside={key,text,t:when,d:length,s,who,guest};
@@ -415,11 +437,13 @@ export const loadSong=async n=>{
   MU.buf=[];
   const room=noises[n];
   if(n!==7&&n!==8)drop('visitors.mp3');
+  const news=n===4||n===5;
+  if(!news)drop('reporters.mp3');
   const [pulse,curtain,raw,map,noise,objects,guests]=await Promise.all([get('pulse'+n+'.mp3'),
     get('curtain'+n+'.mp3').catch(()=>null),get('runaway.mp3'),json('runaway.json'),
     room&&get('amb_'+room[0]+'.mp3').catch(()=>null),
     get('props.mp3').catch(()=>null),
-    (n===7||n===8)&&get('visitors.mp3').catch(()=>null)]);
+    news?get('reporters.mp3').catch(()=>null):(n===7||n===8)&&get('visitors.mp3').catch(()=>null)]);
   MU.objects=objects;MU.guests=guests;
   MU.noise=noise;
   MU.buf=[pulse];MU.curtain=curtain;MU.n=n;AU.rogue=raw;AU.strays=map;

@@ -1,10 +1,17 @@
 # 打呼交響樂團
 
-**[直接玩《打呼交響樂團》](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1)**
+**[直接玩《打呼交響樂團》](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1)**
 
 把打呼的人指揮成一支交響樂團。手機網頁節奏遊戲，直式玩，建議戴耳機。
 
 莫眠三年沒睡。睡不著的他發現，隔壁床的呼嚕聲，剛好是莫札特。
+
+## 這次怎麼玩
+
+- 八關都有一段鬥鼾，從「領唱」「模仿」「搶唱」一路到全員上場。試試[第四關](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#play-4)，聽爸爸拉長音、媽媽學他，狗狗再用短鼾搶答。每個樂句跟著命中的那顆羊進來，沒接到的拍子只會亂鼾。
+- 尾段約二十秒，低鼾、高聲和鼻音陸續加入。伴唱會先收一下，看到金色小羊時照原本的方式點或按住，就能帶出金色合奏。電視、餐具和觀眾席都不用點。
+- 「設定」可以分開調「落速」「提示」和「音場」。落速只改變小羊飛來的速度，音樂和判定時間不變。連點的 ×2 包含眼前這一下，短虛線箭頭提示下一個要點的人，看到粉紅羊才需要滑。
+- 觸控裝置預設「手機喇叭」，把低鼾的泛音和說話的子音襯出來。用耳機也可以切回「原音」。莫眠、班長和大家說夢話的錄音都保留。
 
 ## 手機與離線遊玩
 
@@ -59,26 +66,28 @@
 
 ## 分段練習與稱號
 
-選好人數和難度後，按「分段練習」選兩個難點之一。從四拍倒數開始，失手也能練到這段結束。正式演出和練習都會列出「太早」「太晚」「點錯人」。沒按的音符記在漏拍，提早按後及時補中不扣分。練習和試玩都不覆寫正式進度。
+選好人數和難度後，按「分段練習」選兩個難點之一，或在「自由選段」拖動起訖拍，最短四拍。遇到跨段的長按或滑音，遊戲會自動保留完整手勢。從四拍倒數開始，失手也能練到這段結束。正式演出和練習都會列出「太早」「太晚」「點錯人」。沒按的音符記在漏拍，提早按後及時補中不扣分。練習和試玩都不覆寫正式進度。
 
 | 試練連結 | 第一段 | 第二段 |
 |---|---|---|
-| [山屋](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-1) | 長短換氣 | 三床接力 |
-| [區間車](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-2) | 過彎四連滑 | 進站長音 |
-| [教召](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-3) | 夜哨磨牙 | 班長打盹 |
-| [客廳](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-4) | 中段接唱 | 全家收尾 |
-| [音樂廳](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-5) | 第一次指揮 | 快板齊奏 |
-| [圖書館](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-6) | 輕撥書頁 | 連翻八頁 |
-| [電影院](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-7) | 爆米花連打 | 雙手長音 |
-| [診所](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#practice-8) | 連號滑音 | 急診叫號 |
+| [山屋](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-1) | 長短換氣 | 三床接力 |
+| [區間車](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-2) | 過彎四連滑 | 進站長音 |
+| [教召](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-3) | 夜哨磨牙 | 班長打盹 |
+| [客廳](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-4) | 中段接唱 | 全家收尾 |
+| [音樂廳](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-5) | 第一次指揮 | 快板齊奏 |
+| [圖書館](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-6) | 輕撥書頁 | 連翻八頁 |
+| [電影院](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-7) | 爆米花連打 | 雙手長音 |
+| [診所](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#practice-8) | 連號滑音 | 急診叫號 |
 
 正式過關可以收集 11 個隱藏稱號。在結算單或「設定」裡的「稱號收藏」可看已解鎖的稱號和提示。
 
 ## 夢境羊的八場戲
 
+這次留意前排的手機。第一關說好只拍一小段，卻開起直播。上了火車開始賣票，進營區成立班長後援會，接著排隊買雞排，沒買到的還跑去婚禮喊反對。新郎睡過親吻新娘的時間，婚禮實錄居然在電影院上映。最後一關，夢境羊娛樂準備上市。謝幕後記得看是誰去敲鐘。
+
 連鼾時紅椅上的羊會逐排加入拍手，兩側有羊拿出三角鐵和爆米花桶。從音樂廳起，莫眠和班長的應援團輪流舉牌。婚禮的新人會跟拍跳舞，診所最後幾拍連觀眾也睡著了。連續失誤時，牠們會舉票要求退費。圖書館婚禮的新郎在典禮上睡著，最後的安可連觀眾都睡倒，剩莫眠一人清醒。
 
-[看八張謝幕照，選關試玩](https://gajuioredvmn.github.io/snore-orchestra/ovation.html)　[直接到圖書館參加婚禮](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#play-6)
+[看八張謝幕照，選關試玩](https://gajuioredvmn.github.io/snore-orchestra/ovation.html)　[直接到圖書館參加婚禮](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#play-6)
 
 在紅椅子上找戴禮帽和繫粉紅蝴蝶結的兩隻羊。山屋只剩一個位子，牠們擠著坐。上了末班車，兩邊家族都來了，伸手想牽對方還牽到阿嬤。到了教召寢室，班長一轉身，全場裝睡，等他自己睡著才敢牽手。
 
@@ -97,7 +106,7 @@
 - 新的八集短劇跟著青帽小羊和墨鏡舅舅，從前排擋住視線到開公司，與求婚、婚宴等故事穿插。每關另有舞台笑點。點錯時角色短暫皺眉，漏拍會冒出失控的鼾聲。連續漏拍的紀錄留在圖鑑，接回旋律時大家鬆一口氣。操作區不會增加道具或新任務。
 - 「搞笑事件」收錄八集觀眾席短劇、八個台上笑點與六項演奏紀錄。演到對應段落就能解鎖。前十六段可用熟睡譜重新演出。「十秒精華」和「完整演奏」會重播你的操作。
 - 每次過關都會自動挑選十秒精華，優先保留完整長音、碎念和多人合奏，盡量避開漏拍。想保留這一場，請在結算時按「☆ 收藏這場」。操作和判定時間記錄在本機瀏覽器的 IndexedDB，不能跨裝置。清除網站資料會一併移除收藏。若瀏覽器限制寫入，請留意按鈕下方的提示。
-- [八關試映](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#theatre)可單獨看各幕。最後一關謝幕後會進入[片尾彩蛋](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#finale)。試映不改主遊戲進度。
+- [八關試映](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#theatre)可單獨看各幕。最後一關謝幕後會進入[片尾彩蛋](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#finale)。試映不改主遊戲進度。
 - `program.js` 管理場次和手勢。`library.js` 負責獨立收藏與放映室。`expression.js` 控制各聲部表情。`interludes.js`、`business.js` 和 `epilogue.js` 分別處理台上笑點、謝幕表情和最後的安可。
 
 觀眾席會跟著實際唱出的低音整排彈起來。高音一多，前排戴上耳塞，還有羊趁機擺攤。連擊時有黃牛票，連續漏拍時有觀眾拿手機查下一場。第六關看新娘怎麼叫醒新郎，安可別急著走，清潔羊也有戲。
@@ -106,15 +115,15 @@
 
 - 本機測試時，從專案根目錄啟動 `python -m http.server 8000 --bind 127.0.0.1`，在瀏覽器開啟[主選單](http://127.0.0.1:8000/)。
 - 在網址尾端加上 `#play-1` 到 `#play-8` 可以直接試玩對應關卡，預設略過劇情。`#family` 會勾選第四關劇情。試玩時不會覆寫主遊戲存檔。
-- [直接進入教召寢室](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#play-3)可選單人或雙人。[班長巡房](https://gajuioredvmn.github.io/snore-orchestra/patrol.html#chorus)收錄班長、磨牙和全寢合奏三段新舊版對照。點波形切換，點圖可以看大圖。
-- [第四樂章](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#play-4)開頭，媽媽和狗狗第一次同時出現時，只按 F，放過 K，就能聽到狗狗跑調。
-- [練習第四關的接唱](https://gajuioredvmn.github.io/snore-orchestra/?v=refrain1#relay)可從熟睡單人譜的第 216 拍開始。按住姊姊（J），另一手點爸爸（D），右手鬆開後點狗狗（K）。這段約 7.5 秒，可以反覆試，不寫入成績。第四關選單中的「分段練習」也能開啟同一段。
+- [直接進入教召寢室](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#play-3)可選單人或雙人。[班長巡房](https://gajuioredvmn.github.io/snore-orchestra/patrol.html#chorus)收錄班長、磨牙和全寢合奏三段新舊版對照。點波形切換，點圖可以看大圖。
+- [第四樂章](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#play-4)開頭，媽媽和狗狗第一次同時出現時，只按 F，放過 K，就能聽到狗狗跑調。
+- [練習第四關的接唱](https://gajuioredvmn.github.io/snore-orchestra/?v=crescendo1#relay)可從熟睡單人譜的第 216 拍開始。按住姊姊（J），另一手點爸爸（D），右手鬆開後點狗狗（K）。這段約 7.5 秒，可以反覆試，不寫入成績。第四關選單中的「分段練習」也能開啟同一段。
 - [第四樂章連音試聽](https://gajuioredvmn.github.io/snore-orchestra/flow.html)可在同一拍切換兩版的全中錄音，聽短音接力、長短交替和低音接唱。
 - [漏拍對照](https://gajuioredvmn.github.io/snore-orchestra/relay.html)提供三段同步錄音。舊版和新版各故意漏掉第 225 拍的長音，另一段是新版全中。時間軸標出每個角色的按鍵位置。
 - [全家變奏曲](https://gajuioredvmn.github.io/snore-orchestra/march.html)可以在同一拍切換合奏、主旋律、低音與和弦。主題第一次由低鼾踏拍，後面依序換成和弦接力、低音跳進、反拍和全家合奏。
 - [樂句對照](https://gajuioredvmn.github.io/snore-orchestra/compare.html)可以在同一段旋律切換遊戲原本的管弦樂、上一版打呼和新版打呼。第七關可切換暴風雨和疾馳兩段。疾馳段的舊分軌只含伴奏，故以遊戲原譜重奏弦樂作對照。
 - [深夜音樂會](https://gajuioredvmn.github.io/snore-orchestra/concert.html)可以單獨開啟。每首都有按鈕可以跳到一段合奏，也能比較熟睡單人譜的全中實錄、單獨播放的節拍音軌，以及漏掉一拍的實錄。第四關漏掉的是狗狗，其他關卡漏掉第一拍。所有示範都略過劇情、前奏和倒數。
-- 離線單檔 `snore-refrain.html` 可用支援 WebGL 2、Web Audio 和 DecompressionStream 的近期桌面瀏覽器開啟。選「進入遊戲」可走劇情，或點關卡名稱直接試玩。手機建議使用網頁版。
+- 離線單檔 `snore-crescendo.html` 可用支援 WebGL 2、Web Audio 和 DecompressionStream 的近期桌面瀏覽器開啟。選「進入遊戲」可走劇情，或點關卡名稱直接試玩。手機建議使用網頁版。
 
 ## 專案與音檔
 
@@ -130,16 +139,16 @@
 
 | 關卡 | 聽聽看 |
 | --- | --- |
-| 山屋 | 「幾點了？」「吃飯了？」搭配床架聲和蒸氣聲。 |
-| 區間車 | 車輪、車門和煞車的氣聲中，乘客一直追問到哪了。 |
-| 教召寢室 | 鐵櫃和餐具敲出答數的重音，原班長巡房照舊。 |
-| 老家客廳 | 「誰關、誰關、誰關我電視！」狗和寶寶輪流唱，遙控器在空隙裡喀一聲。 |
-| 音樂廳 | 指揮棒敲兩下，觀眾咳嗽，莫眠喊「全部的人，一起睡！」 |
-| 圖書館 | 鍵盤、翻頁和蓋章配著「我看、我看、我看完了！第一頁。」 |
-| 電影院 | 「你是不是睡著了？」「我沒、我沒、我沒睡！」還有飲料吸管、手機震動和爆米花。 |
-| 安眠診所 | 血壓計放氣，心跳和鈴聲入拍。前七關的聲音輪流客串，班長點名，士兵答數，莫眠接「八十八」。 |
+| 山屋 | 床架和蒸氣聲打拍子，「老闆！滷肉飯！加飯！加飯！」 |
+| 區間車 | 車輪和煞車聲中，廣播請乘客叫醒鄰居，結果有人三站前就該下車。 |
+| 教召寢室 | 鐵櫃和餐具敲出重音。班長問「誰在打呼？」士兵接「報告班長，是您！」 |
+| 老家客廳 | 爸爸喊「我有在看！」電視報「全場睡著」，媽媽惦記著碗洗了沒。 |
+| 音樂廳 | 評審嫌中間有點悶，聽著聽著也跟著唱。 |
+| 圖書館 | 鍵盤、翻頁和蓋章穿插「存檔、存檔、存檔！」館員忍不住噓了出來。 |
+| 電影院 | 有人問兇手是誰，鄰座急著搶答，後排跟著抗議。 |
+| 安眠診所 | 血壓計、心跳和鈴聲入拍。病人都好了，醫生還能叫誰？ |
 
-`a/props.mp3` 是用 Sound 製作後剪輯的物件音效。第七、八關才載入 `a/visitors.mp3`，裡頭是原配音的短句。兩個檔案的起點和長度在 `source/src/effects.js`，拍點在 `source/src/room.js`。
+`a/props.mp3` 是用 Sound 製作後剪輯的物件音效。第四、五關載入的 `a/reporters.mp3` 從原錄音 `v_1.mp3` 和 `v_7.mp3` 節錄主播與評審的台詞。第七、八關才載入 `a/visitors.mp3`，裡頭是原配音的短句。起點和長度在 `source/src/effects.js`，拍點在 `source/src/room.js`。
 
 ### 聲部和節拍
 
@@ -176,13 +185,13 @@
 - `python t/botd.py --check-all` 以模擬輸入測試 32 張譜面。`python t/timbre.py` 檢查 Web Audio 的實際音源、漏拍與命中的對應關係、暫停和重玩。
 - `python t/calibration.py` 檢查四拍校準、離群值與取消。`python t/prepared.py` 比對八關即時和預先混合的各聲道取樣。
 - `python t/heads.py` 檢查八關頭部投影與雙指觸控。`python t/judgement.py` 檢查太早、太晚、補按、誤觸及中斷接回。
-- `python t/practice.py` 完整演奏 64 種練習組合。`python t/chorus.py` 比對連鼾各階段的實際取樣。`python t/room.py` 檢查各關場景音、碎念與安可的密拍延遲。`python t/pack.py` 檢查離線下載、網路錯誤後重試及離線重開八關。
+- `python t/practice.py` 完整演奏 64 種練習組合。`python t/ranges.py` 檢查 128 種自由選段與落速組合。`python t/chorus.py` 比對連鼾各階段的實際取樣。`python t/room.py` 檢查各關場景音、碎念與安可的密拍延遲。`python t/pack.py` 檢查離線下載、網路錯誤後重試及離線重開八關。
 - `python t/thumb.py` 以單指測試八關的左右手和兩種難度。`node t/highlight.mjs` 檢查精華片段的選擇和時間邊界。
 - `python t/touch.py` 檢查各關羊和泡泡的位置、同拍雙指、連奏及延遲送達的觸控事件。
 - `python t/show.py` 測試八關欣賞模式。`node t/expression.mjs` 檢查強弱及角色音色。
 - `python t/inputs.py` 與 `python t/fairness.py` 驗證跨幀滑奏、雙人鍵盤、暫停續按、巡房和最後長音。
 - `node t/answers.mjs` 檢查八關的應答聲部和班長加入的四拍。`python t/replay.py` 以不同更新率演奏與重播 32 張譜，核對結算和每一顆音符。`python t/pause.py` 檢查重播暫停期間的誤觸。
-- `python tools/offline.py ../snore-refrain.html` 把根目錄的遊戲和執行所需素材封裝成單一 HTML。
+- `python tools/offline.py ../snore-crescendo.html` 把根目錄的遊戲和執行所需素材封裝成單一 HTML。
 
 要重新製作試聽頁，執行以下指令。
 

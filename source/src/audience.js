@@ -295,7 +295,107 @@ const propNames = [
   'crown',
   'hot',
 ];
-const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet', 'rec', 'fanMo', 'fanYan', 'souvenir', 'tri', 'mallet', 'tub'];
+// 從第一排的手機開始，這群觀眾把整個夜晚拍成一門生意。
+const sideShow=[null,
+  [56,69,'只拍一小段喔。','你開直播了啦！'],
+  [108,121,'前排票！最後一張！','那是我的回程票！'],
+  [152,161,'班長後援會集合！','手電筒照我這邊！'],
+  [259,286,'雞排排這邊！','現在叫到八十八號！'],
+  [239,257,'有人反對嗎？','我反對！沒吃到雞排！'],
+  [89,97,'新郎，請吻新娘。','新郎，請先起床。'],
+  [156,174,'今晚首映，婚禮實錄！','怎麼整部都拍到舅舅！'],
+  [128,151,'一張票換一張股票！','夢境羊娛樂，明天上市！']
+];
+for(const [, , ...lines] of sideShow.slice(1))texts.push(...lines);
+
+function matinee(st){
+  const {n,b,motion,hit}=st;
+  const [start,end,first,last]=sideShow[n];
+  const t=(b-start)/(end-start),x=sm(.32,.58,t),lift=arc(x)*motion;
+  const y=n===5?.25:.322,scale=Math.min(1,.54/V.a);
+  const bob=motion*.008*sin(PI*b);
+  const sheepAt=(id,h,k,size,tag='',r=0,sleep=0,a=1)=>{
+    actor(st,id,h,y+k,size*scale,r,a,tag,sleep)
+  };
+  const card=(k,x,h,w,r=0,a=1)=>prop(k,x,y+h,w*scale,r,a,w*scale*.28);
+  const glow=(x,h,w,a)=>prop('snap',x,y+h,w,0,a,w,1.55);
+  prop('shade',.5,y,1.32,0,.96,n===5?.63:1.04);
+  if(n===1){
+    sheepAt(1,.26,.016,.235,'phone',-.13);
+    sheepAt(0,.49,.028,.24,'wave',.12);
+    sheepAt(3,.77,.023,.22,'camera',-.10);
+    card('rec',.67,-.054,.23,.03,x);
+    for(let j=0;j<5;j++){
+      const f=(t*2+j*.21)%1;
+      prop('heart',.76+.096*sin(3*j+f),y+.07-.18*f,.069,j*.45,arc(f)*x)
+    }
+    glow(.76,.023,.38,lift*.8)
+  }else if(n===2){
+    sheepAt(1,.72-.10*x,.021,.23,'wave',.19);
+    sheepAt(2,.31+.06*x,.019,.24,'uncle',-.14);
+    const ticket=.458+.034*x;
+    chain(.37,y+.018,ticket,y-.034-.024*lift,.027);
+    card('resale',ticket,-.06-lift*.02,.32,-.18+.4*x);
+    for(let i=0;i<4;i++)card('souvenir',.20+i*.067,.065-i*.002,.172,-.45+i*.26,x)
+  }else if(n===3){
+    for(let i=0;i<5;i++){
+      const h=.152+i*.175,jump=hit*motion*(i%2?.014:.007)-.029*st.hush;
+      sheepAt(i%4,h,.025-jump,.184,'wave',.09*sin(b+i));
+      card('fanYan',h,-.029-jump+(i%2?.008:-.022),.213,.12*sin(b+i),1-.73*st.hush);
+      prop('heart',h,y-.072-jump,.06,.2,x)
+    }
+    for(const side of [-1,1])glow(.5+side*.26,0,.30,.52*x*(.6+hit*.4))
+  }else if(n===4){
+    prop('stand',.25,y,.39,0,1,.35);
+    sheepAt(0,.24,0,.179);
+    prop('chef',.24,y-.049,.136,-.04);
+    for(let i=0;i<4;i++){
+      const h=.492+i*.133-x*.055,k=.002+i*.012;
+      sheepAt((i+1)%4,h,k,.16,'',-.10+.04*i);
+      if(i<2)prop('chicken',h+.029,y+k+.024,.089,-.51+bob*7)
+    }
+    prop('table',.245,y+.056,.37,0,1,.128);
+    for(let j=0;j<3;j++)prop('chicken',.15+j*.085,y+.027-.029*lift,.112,.18+j*.26);
+    card('order88',.59,-.065,.334,-.04,x)
+  }else if(n===5){
+    prop('arch',.405,y-.027,.44,0,1,.295);
+    sheepAt(0,.308,.011,.18,'groom',.05);
+    sheepAt(1,.49,.011,.19,'bride',-.043);
+    sheepAt(2,.82-x*.105,.024-lift*.039,.207,'uncle',-.25*x);
+    prop('chicken',.82-x*.096,y-.05-.039*lift,.135,.35,x);
+    prop('heart',.395,y-.045,.106,.19,1-x)
+  }else if(n===6){
+    prop('arch',.5,y-.01,.61,0,1,.405);
+    sheepAt(1,.63,.027,.23,'bride',-.03+.13*x);
+    sheepAt(0,.37,.022+.026*x,.235,'groom',-.63*x,x);
+    prop('heart',.5,y-.044,.113,0,1-x);
+    for(const side of [-1,1])sheepAt(2,.5+side*.364,.044,.17,'camera',-.23*side,0,x);
+    glow(.15,.044,.22,lift*.6)
+  }else if(n===7){
+    prop('filmFrame',.50,y,.68,0,1,.371);
+    prop('arch',.50,y-.02,.37,0,.93,.276);
+    sheepAt(0,.422,.012,.143,'groom',.12);
+    sheepAt(1,.578,.012,.143,'bride',-.12);
+    sheepAt(2,.84-.34*x,.03-lift*.03,.126+x*.195,'uncle',bob*8);
+    for(const side of [-1,1]){
+      sheepAt(3,.5+side*.36,.065,.181,'',-.2*side);
+      prop('popcorn',.5+side*.30,y+.085,.14,side*.18)
+    }
+  }else{
+    for(let i=0;i<4;i++){
+      const h=.202+i*.194;
+      sheepAt((i+2)%4,h,.035,.204,i%2?'groom':'uncle',-.12+.062*i);
+      card(i%2?'souvenir':'resale',h,.064+bob,.20,.15*sin(3*i+b),1-x)
+    }
+    card('stocks',.50,-.064-.015*lift,.53,-.048,x);
+    for(let i=0;i<7;i++)card('shares',.14+i*.121,.064-.117*lift+.009*cos(i*4),.157,.25*sin(i+b),x);
+    prop('crown',.206,y-.023,.138,-.23,x)
+  }
+  const firstHalf=t<.465;
+  talk(st,firstHalf?first:last,firstHalf?sm(.46,.37,t):sm(.465,.55,t))
+}
+
+const extras = ['filmFrame','order88','stocks','shares','shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet', 'rec', 'fanMo', 'fanYan', 'souvenir', 'tri', 'mallet', 'tub'];
 const tile = Object.fromEntries([...propNames, ...texts, ...extras].map((name, i) => [name, i]));
 const textRows = Math.ceil((texts.length + extras.length) / 4);
 const QUADS = 1024;
@@ -398,6 +498,14 @@ function lettering() {
         panel(-74, -7, 102, 11, 5, '#14b4ce');
         panel(-74, 14, 64, 11, 5, '#14b4ce');
         oval(129, 0, 6, 6, '#ffffce');
+      } else if(name==='filmFrame'){
+        panel(-248,-61,496,122,10,'#20162a','#e89861',4);
+        panel(-230,-46,460,92,4,'#ffc56c');
+        for(let i=-7;i<=7;i++)for(const s of [-1,1])panel(i*30-8,s*53-4,16,8,2,'#ffecd3')
+      } else if(['order88','stocks','shares'].includes(name)){
+        panel(-220,-55,440,110,12,name==='order88'?'#a13236':'#125351','#ffdf82',8);
+        p.font='bold 83px Huninn, sans-serif';p.fillStyle='#fff8cd';p.textAlign='center';p.textBaseline='middle';
+        p.fillText(name==='order88'?'取餐  88':name==='shares'?'股票':'夢境羊娛樂',0,4,392)
       } else if (name==='tri') {
         p.scale(4,1);
         p.lineJoin=p.lineCap='round';
@@ -1746,7 +1854,9 @@ export function audience(g, u, level, strength, hit, motion) {
     else {
       const full = group,
         serial = role(st);
-      group *= 1 - 0.77 * serial;
+      const [a,e]=sideShow[n];
+      const show=windowAt(b,a,e,.12*(e-a));
+      group *= (1 - 0.77 * serial)*(1-show*.94);
       crowd(st);
       if (n < 4) invite(st);
       else if (n === 4) dinner(st);
@@ -1770,9 +1880,15 @@ export function audience(g, u, level, strength, hit, motion) {
         series(st);
         group = full;
       }
-      sale(st);
-      aisleReaction(st);
-      say(st);
+      if(show>.001){
+        group=full*show;
+        matinee(st);
+        group=full
+      }else{
+        sale(st);
+        aisleReaction(st);
+        say(st)
+      }
     }
   }
   meshData.instanceCount = used;

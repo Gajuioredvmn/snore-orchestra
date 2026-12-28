@@ -16,7 +16,7 @@ export const accidents = {
   chairs:['連椅子都舉起來','連續命中六十次。'], full:['一隻都沒漏','花束、彩紙，全場起立。']
 };
 export function noteEvent(g, key, weight, time=g.t) {
-  if (!g.recorded || g.watch || g.firstBeat || g.mini || g.dead || time<0) return;
+  if (!g.recorded || g.watch || g.firstBeat!=null || g.mini || g.dead || time<0) return;
   const events = g.moments ||= {};
   if (!events[key]) events[key] = {key, time, weight};
 }

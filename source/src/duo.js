@@ -8,7 +8,7 @@ import {Game} from './play.js';
 export const WHO=['me','ao'],WN=['莫眠','敖葉'];const PC=[[.42,.72,1.25],[1.3,.62,.26]],PL=[[.55,.82,1],[1,.70,.42]];
 export class Duo extends Game{
   constructor(st,ch,mel,hard,ui,own,until=null){super(st,ch,mel,hard,ui,until);this.own=(own||[[0,2,0]]).map(o=>({t:this.bm.T(o[0]),d:o[1],s:o[2]}));if(this.own[0].t<=0)this.own[0].t=-99;
-    this.D=[0,1].map(()=>({got:0,tot:0,combo:0,max:0,P:0,G:0,M:0,W:0,C:0}));const L_=this.N[this.N.length-1];this.last=st.set==='s5'&&L_&&L_.ty==='hold'?L_:null;
+    this.D=[0,1].map(()=>({got:0,tot:0,combo:0,max:0,P:0,G:0,M:0,W:0,C:0}));const L_=this.N[this.N.length-1];this.last=st.set==='s5'&&L_&&L_.ty==='hold'&&L_.b===312?L_:null;
     for(const n of this.N){n.c=[0,0];n.sd=n.l===9?2:this.who(n.l,n.t);if(n===this.last)n.sd=2;for(const i of n.sd===2?[0,1]:[n.sd])this.D[i].tot+=this.w[n.ty]}
     this.lx=null;this.mi=0;this.oi=0;this.hint_=0;
     // 換邊：先喊、再換
@@ -59,5 +59,6 @@ export class Duo extends Game{
       im({k:'dash',x,y:C[1],s:.118,r:t*.9,a:k*.9});for(const i of[0,1]){const s=(i^flip)?1:-1,on=n.c[i];im({k:'half',x,y:C[1],s:.128,r:s>0?0:Math.PI,a:k*(on?1:.62),c:on?[1,1,1]:PL[i]});if(!on)im({k:'arrow',x:x+s*(.205+.012*Math.sin(t*10)),y:C[1],s:.026,r:s>0?Math.PI/2:-Math.PI/2,a:k*.9,c:PL[i]})}
       if(r<.75)im({k:'ring',x,y:C[1],s:.118*(1+cl(r/.75)*1.3),a:sm(.75,.45,r),c:Math.abs(r)<.07?[1,1,1]:[1,.9,.6]});
       im({k:'dot',x,y:y+z*.8,s:z*2.7,a:al*.5,c:[.03,.02,.08]});const op=.45+.55*sm(-.02,.13,r);for(const s of[-1,1])im({k:s<0?'pa4':'pa5',x:x+s*z*.80+Math.sin(sw)*z,y:y+z*(.25+1.05*op),s:z*1.0*op,r:-sw*.8-s*.16,a:al*(op>.5?1:0)});
+      if(n.golden)im({k:'dash',x,y,s:z*1.29,r:-t*.88,c:[1,.79,.2],a:al});
       im({k:'sh2',x,y,s:z*1.12,r:sw*.6+(r<=0?Math.sin(t*26)*.05:0),a:al,c:[1.3,1.18,.82]});if(r<1.25)im({k:'both',x,y:C[1]-.185,s:.050*(1+.05*Math.sin(t*14)),a:sm(1.25,1.0,r)})}}
 }

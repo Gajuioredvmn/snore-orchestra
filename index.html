@@ -358,6 +358,29 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 #thumbs img{border-radius:21%}
 #thumbs i.release:after,#thumbs i.flick:after{position:absolute;z-index:2;top:-12px;left:10%;right:10%;bottom:auto;text-align:center;content:"放！";border-radius:8px;background:#ffdb7d;color:#3e283a;font:16px/22px Huninn,sans-serif}
 #thumbs i.flick:after{content:attr(data-dir);background:#e3c8ff;font:bold 21px/22px system-ui}
+#beat-range{background:#e9daba;padding:4px 12px;border-radius:14px;margin:0 0 10px}
+#beat-range label{display:grid;grid-template-columns:20px 1fr 55px;gap:6px;align-items:center;font-size:15px;color:#342e50}
+#beat-range input{accent-color:#a8432f;touch-action:none;height:42px;width:100%;margin:0;min-width:0}
+#beat-range output{text-align:right}
+#passages button{min-height:42px;font-size:clamp(13px,4vw,15px);padding:8px 2px}
+#set .sheet{overscroll-behavior:contain}
+#s-l .seg button{padding:4px 0;font-size:clamp(13px,4vw,15px)}
+@media(max-height:900px){
+ #set .sheet{padding:14px 16px}
+ #s-l{gap:6px 9px;margin:7px 0 8px}
+ #set .s-links{margin:4px 0 10px}
+}
+@media(max-height:780px){
+ #set .sheet h3{font-size:20px;min-height:42px;display:grid;place-items:center}
+ #set .rw{position:absolute;top:14px;left:16px;right:16px;justify-content:space-between;pointer-events:none}
+ #set .rw button{min-width:74px;min-height:41px;padding:5px 9px;font-size:15px;pointer-events:auto}
+}
+@media(max-height:660px){
+ #s-l{gap:4px 8px}
+ #relay .sheet{width:94%;padding:13px}
+ #relay .sheet h3{font-size:22px}
+ #relay .ds{font-size:16px!important;margin-bottom:6px!important}
+}
 
 </style></head><body><canvas id="c"></canvas>
 <div class="lay" id="lay">
@@ -371,6 +394,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div class="scr" id="relay"><div class="sheet">
   <div class="tape"></div><h3>分段練習</h3>
   <div id="passages"></div>
+  <div id="beat-range" hidden>
+   <label>從<input type="range" min="1" aria-label="起始拍"><output></output></label>
+   <label>到<input type="range" min="4" aria-label="結束拍"><output></output></label>
+  </div>
   <p class="tu" id="relay-result"></p>
   <div class="relay-keys"><span>媽媽<b>F</b></span><span>姊姊<b>J</b></span><span>爸爸<b>D</b></span><span>狗狗<b>K</b></span></div>
   <p class="ds" id="practice-hint"></p><p id="practice-report"></p>
@@ -436,4 +463,4 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div id="load"><div class="z"><span>Z</span><span>z</span><span>z</span></div><p>正在鋪床　<u></u></p></div>
 </div>
 <script>(function(){var g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}if(g){var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}else{var p=document.querySelector('#load p');p.style.cssText='text-align:center;line-height:1.8';p.innerHTML='這個瀏覽器開不了 3D 畫面<br>換成 Chrome 或 Safari 再打開一次'}})()</script>
-<script src="g.js?v=refrain1"></script></body></html>
+<script src="g.js?v=crescendo1"></script></body></html>

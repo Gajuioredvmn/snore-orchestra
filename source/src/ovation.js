@@ -37,7 +37,7 @@ function relax(g) {
 }
 export function respond(g) {
   const o = g.ovation;
-  if (!o || g.mini || g.firstBeat || o.finale) return;
+  if (!o || g.mini || g.firstBeat!=null || o.finale) return;
   const t = g.t;
   const lost = Math.max(g.cM, g.D ? g.D[0].M + g.D[1].M : 0);
   const missed = lost > o.lastMissed;

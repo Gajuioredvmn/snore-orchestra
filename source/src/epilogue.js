@@ -168,6 +168,68 @@ function paint(c,flock,t,H){
       words(awake?'清醒人數　２ ／ 莫眠、清潔羊':'清醒人數　１ ／ 莫眠',210,H*.686,21,'#ffebbb')
     }
   }
+  // 上市那天。銅鐘落在指揮的右側，鏡頭中央留給原來的莫眠。
+  function listing(u){
+    const move=quiet.matches?0:1,h=cy+Math.min(115,H*.148);
+    const rise=ease(2.72,3.50,u),strike=ease(3.56,3.92,u),back=ease(3.92,4.32,u);
+    const g=c.createLinearGradient(0,0,0,H*.42);
+    g.addColorStop(0,'#150c27');g.addColorStop(1,'#170d2800');box(0,0,420,H*.42,g);
+    const sign=H*.193;
+    box(34,sign-65,352,115,'#221634',18);box(38,sign-61,344,107,'#fcce79',15);
+    box(41,sign-58,338,101,'#2d203c',14);
+    words('夢 境 羊 娛 樂',cx,sign-30,26,'#fff1be','DelaGothicOne');
+    box(56,sign-5,308,34,'#104044',7);
+    const prices=u<1.55?'羊市開盤　｜　掛牌典禮':u<3.92?'出席  88 羊　　清醒  0 羊':'成交  0 張　　睡倒  88 羊';
+    words(prices,cx,sign+13,19,'#abf4cd');
+    for(const d of [-1,1])for(let i=0;i<3;i++){
+      const z=80-6*i,x=cx+d*(126+32*i);
+      const sleep=ease(.46+i*.23+d*.09,1.1+i*.23+d*.09,u);
+      const y=h-108+37*i+sleep*15;
+      c.save();c.translate(x,y);
+      c.rotate(d*(.05+.39*sleep)+Math.sin(u*3+i)*.05*move);
+      if(flock.naturalWidth)c.drawImage(flock,(sleep>.53?2:3)*220,0,220,220,-z/2,-z/2,z,z);
+      path('M-25 16 L25 16 L29 35 L-29 35Z','#281d34');
+      path('M-12 16 L12 16 L0 35Z','#ffefd2');path('M-11 14 L11 23 L11 14 L-11 23Z','#e55755');
+      c.restore();
+      if(i===0&&sleep>.5)snooze(x,y-13,(u-.88)%2.2,d)
+    }
+    box(0,h+40,420,H-h,'#231635');
+    for(let i=0;i<17;i++)box(i*26,h+40,12,H-h,'#442245');
+    box(0,h+34,420,19,'#b94e49');box(0,h+34,420,5,'#ffde86');
+    const swing=move*strike*Math.sin((u-3.92)*24)*Math.exp(-5*Math.abs(u-3.92));
+    c.save();c.translate(307,h-15);c.rotate(swing*.14);
+    dot(0,49,52,'#30173877',8);
+    box(-52,36,104,11,'#8e4134',4);box(-46,32,92,8,'#fead36',4);
+    dot(0,-27,10,'#d57c2c');dot(0,-30,7,'#ffdd70');
+    path('M-39 23 Q-29 14 -29 2 Q-28 -23 0 -24 Q28 -23 29 2 Q29 14 39 23Z','#c96b21');
+    path('M-35 19 Q-27 11 -27 0 Q-22 -26 5 -21 Q17 -16 17 -2 Q18 14 26 19Z','#ffbc32');
+    dot(-15,-4,6,'#ffef9c',13);
+    box(-42,17,84,12,'#f18424',6);box(-42,15,84,8,'#ffdd5f',4);
+    c.restore();
+    // 手腕帶動槌頭，落點與原本的短鈴音共用同一個時間。
+    const a=-.34-.91*rise+1.28*strike-.59*back;
+    const x=196+12*strike,y=h+23-39*rise+8*strike;
+    line('M136 '+(h+22)+' Q162 '+(h+55)+' '+x+' '+y,'#331933',34);
+    line('M136 '+(h+22)+' Q162 '+(h+55)+' '+x+' '+y,'#5585a1',27);
+    c.save();c.translate(x,y);c.rotate(a);
+    box(-21,-5,96,10,'#73352d',5);box(-17,-4,87,4,'#e89853',2);
+    box(51,-20,25,40,'#773136',6);box(54,-16,19,33,'#da5135',4);
+    box(50,-18,27,5,'#ffbd76',2);box(50,12,27,5,'#ffbd76',2);
+    dot(-1,0,16,'#472534');dot(-2,-2,14,'#f7bb8b');dot(4,-8,9,'#ffcf9e',6);
+    c.restore();
+    if(u>=3.92&&u<4.6){
+      const spread=(u-3.92)/.68;
+      for(let i=0;i<11;i++){
+        const angle=Math.PI+i*.54;
+        star(304+Math.cos(angle)*(50+50*spread),h-15+Math.sin(angle)*(50+50*spread),13*(1-spread))
+      }
+    }
+    const joke=u<1.65?'請董事長敲鐘！':u<3.92?'……還是我來吧。':'莫眠，加班第一天。';
+    box(62,h+65,296,52,'#190f26',13);
+    words(joke,cx,h+91,22,'#ffe6b6');
+    seats(22.6,false);
+    if(u<.38||u>6.35)box(0,0,420,H,'rgba(8,6,17,'+Math.max(1-ease(0,.38,u),ease(6.35,6.86,u))+')')
+  }
   c.clearRect(0,0,420,H);
   if(t<8){
     const k=ease(2.35,4.3,t),y=cy+H*(.165+.74*k);
@@ -218,10 +280,10 @@ function paint(c,flock,t,H){
         if(u>.42){words('夢 境 羊 娛 樂 股 份 有 限 公 司',cx,cy-134,14,'#edb488');words('安 可　完',cx,cy+23,27,'#fff1d8');star(123,cy+20,9);star(297,cy+20,9)}
       }
     }
-  }else{
+  }else if(t<21.61){
     seats(19.06,true);
     if(t>21.15)box(0,0,420,H,'rgba(8,6,17,'+ease(21.15,21.6,t)+')')
-  }
+  }else listing(t-21.61)
 }
 const cues=[
   [.63,'mian',41,.32,-.39,.93],[1.58,'ao',67,.31,.42,1.02],
@@ -230,7 +292,9 @@ const cues=[
   [15.13,'baa1',.54,1.03],[15.94,'baa0',.36,1.17],
   [16.65,'clap1',.86,1.04],[16.72,'clap1',.58,1.16,-.36],
   [16.81,'baa3',.32,1.23,-.71],[17.09,'baa2',.36,.89,.58],
-  [17.57,'baa0',.22,1.17,-.4],[18.56,'baa3',.28,.87,.39]
+  [17.57,'baa0',.22,1.17,-.4],[18.56,'baa3',.28,.87,.39],
+  [22.05,'clap1',.54,1.13],[22.45,'baa1',.32,1.07,-.46],
+  [23.2,'mian',41,.34,.31,1.02],[25.53,'bell2',.75,1,.36]
 ];
 export async function epilogue(){
   A.stop(.08);A.bgm(false);A.amb(null);G.g=null;G.on.length=0;G.stop=false;
@@ -268,6 +332,12 @@ export async function epilogue(){
     mo.look[1]=-.28*ease(8,8.3,t)*ease(10.5,10,t)+.22*last;
     mo.mood=.04+.29*ease(10.65,11.4,t)+.49*last;
     mo.lidT-=.33*last;
+    if(t>=21.61){
+      const look=ease(23.17,23.58,t)-ease(25.74,26.25,t);
+      mo.look[0]=.65*look;mo.look[1]=-.31*look;
+      mo.lidT=.81-.59*ease(25.4,25.53,t)*ease(25.72,25.56,t);
+      mo.mood=.22+.69*ease(25.7,26.42,t)
+    }
     if(t>=11&&t<14.49)mo.say({d:length,t0:A.AU.ctx.currentTime-(t-11),v:{m:mouth}});
   }
   let raf;
@@ -289,7 +359,7 @@ export async function epilogue(){
       const loop=()=>{
         const t=A.AU.ctx.currentTime-start;
         draw(t);
-        if(t>=21.65)resolve();else raf=requestAnimationFrame(loop)
+        if(t>=28.5)resolve();else raf=requestAnimationFrame(loop)
       };
       if(window.__dev&&G.still){G.codaFrame=draw;draw(0)}
       else loop();

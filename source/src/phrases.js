@@ -4,7 +4,12 @@ const breaths=[0,.14,.14,.12,.20,.18,.095,.105,.13];
 
 export function groupNotes(g,until){
   const song=g.st.song,notes=g.N,finish=until==null?Infinity:g.bm.T(until);
+  const finale=g.bm.T(g.st.end??g.mel.beats);
+  const gold=[0,190,156,198,354,312,104,208,260][song];
   for(const [i,n] of notes.entries()){
+    n.golden=n.b===gold&&!n.voice;
+    n.rise=Math.min(1,Math.max(0,1-(finale-n.t)/20));
+    n.hush=n.b===[0,188,152,180,346,304,101.5,198,252][song];
     if(n.T==null)continue;
     if(notes[i-1]?.t===n.t||notes[i+1]?.t===n.t)n.pair=true;
     const next=notes.find((x,k)=>k>i&&x.t>n.t+.002);
@@ -13,7 +18,11 @@ export function groupNotes(g,until){
     const hold=n.ty==='hold';
     const keyEnd=hold?Math.min(n.boundary,n.e):n.boundary;
     // 長按遇到另一個鍵就維持單音。單獨長按時可以順著原譜轉音。
-    if(hold&&keyEnd<n.e-.001)continue;
+    if(hold&&keyEnd<n.e-.001){
+      // 最後的長音跨過狗狗的伴奏鍵。這裡只把媽媽同一個音延續到放手。
+      if(n.golden&&song===4)n.line={span:Math.min(n.md,n.e-n.t),linked:false};
+      continue
+    }
     if(hold&&n.next>=n.e-.004){
       // 長按獨唱原本只送出單聲道乾聲。讓低音與和聲在手指壓住時回應。
       if(song!==4)n.line={span:Math.min(n.md,keyEnd-n.t),linked:false};

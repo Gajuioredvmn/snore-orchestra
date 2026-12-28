@@ -111,6 +111,21 @@ function base(){if(flk)for(let i=0;i<5;i++)slot('sh'+i,176,176,x=>x.drawImage(fl
     shape();x.strokeStyle='#241531';x.lineWidth=13;x.stroke();x.save();shape();x.clip();for(let k=0;k<5;k++){const a=-W+k*W*.4,b=a+W*.4;x.fillStyle=q[k%2?1:0];x.beginPath();x.moveTo(0,T-4);x.quadraticCurveTo(a*1.06,T*.62,a,B+4);x.lineTo(b,B+4);x.quadraticCurveTo(b*1.06,T*.62,0,T-4);x.fill()}
     x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(-26,-46,26,9,-.45,0,7);x.fill();x.fillStyle='rgba(60,20,60,.16)';x.fillRect(-W,B-17,W*2,20);x.restore()}));
   slot('bow',96,72,x=>{x.lineJoin='round';for(const s of[-1,1]){x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(s*22,-30,s*40,-20);x.quadraticCurveTo(s*34,0,s*40,20);x.quadraticCurveTo(s*22,30,0,0);x.closePath();x.strokeStyle='#241531';x.lineWidth=9;x.stroke();x.fillStyle='#ffb43a';x.fill()}x.beginPath();x.arc(0,0,11,0,7);x.strokeStyle='#241531';x.lineWidth=9;x.stroke();x.fillStyle='#ffe08a';x.fill()});
+  // 連點小牌和換人虛線只進一次圖集，不在每一格重畫文字。
+  for(let i=2;i<=8;i++)slot('repeat'+i,108,64,x=>{
+    x.beginPath();x.roundRect(-49,-27,98,54,25);
+    x.fillStyle='#241a3e';x.fill();x.strokeStyle='#94f2df';x.lineWidth=5;x.stroke();
+    x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff8d1';
+    x.font='bold 42px sans-serif';x.fillText('×'+i,0,2)
+  });
+  slot('route',256,48,x=>{
+    x.lineCap='round';x.lineJoin='round';
+    for(const [color,width] of [['#221639',13],['#87eed7',6]]){
+      x.strokeStyle=color;x.lineWidth=width;x.setLineDash([12,16]);
+      x.beginPath();x.moveTo(-118,8);x.quadraticCurveTo(-8,-20,97,3);x.stroke();
+      x.setLineDash([]);x.beginPath();x.moveTo(97,-14);x.lineTo(117,7);x.lineTo(90,16);x.stroke()
+    }
+  });
   slot('star',96,96,x=>{x.fillStyle='#fff';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?9:44;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.fill()});
   slot('dot',64,64,x=>{const g=x.createRadialGradient(0,0,0,0,0,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-32,-32,64,64)});
   slot('drop',48,64,x=>{x.fillStyle='rgba(205,238,255,.85)';x.beginPath();x.moveTo(0,-28);x.bezierCurveTo(6,-8,18,2,18,12);x.arc(0,12,18,0,Math.PI);x.bezierCurveTo(-18,2,-6,-8,0,-28);x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(-6,10,4,8,.3,0,7);x.fill()});

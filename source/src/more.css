@@ -302,3 +302,26 @@
 #thumbs img{border-radius:21%}
 #thumbs i.release:after,#thumbs i.flick:after{position:absolute;z-index:2;top:-12px;left:10%;right:10%;bottom:auto;text-align:center;content:"放！";border-radius:8px;background:#ffdb7d;color:#3e283a;font:16px/22px Huninn,sans-serif}
 #thumbs i.flick:after{content:attr(data-dir);background:#e3c8ff;font:bold 21px/22px system-ui}
+#beat-range{background:#e9daba;padding:4px 12px;border-radius:14px;margin:0 0 10px}
+#beat-range label{display:grid;grid-template-columns:20px 1fr 55px;gap:6px;align-items:center;font-size:15px;color:#342e50}
+#beat-range input{accent-color:#a8432f;touch-action:none;height:42px;width:100%;margin:0;min-width:0}
+#beat-range output{text-align:right}
+#passages button{min-height:42px;font-size:clamp(13px,4vw,15px);padding:8px 2px}
+#set .sheet{overscroll-behavior:contain}
+#s-l .seg button{padding:4px 0;font-size:clamp(13px,4vw,15px)}
+@media(max-height:900px){
+ #set .sheet{padding:14px 16px}
+ #s-l{gap:6px 9px;margin:7px 0 8px}
+ #set .s-links{margin:4px 0 10px}
+}
+@media(max-height:780px){
+ #set .sheet h3{font-size:20px;min-height:42px;display:grid;place-items:center}
+ #set .rw{position:absolute;top:14px;left:16px;right:16px;justify-content:space-between;pointer-events:none}
+ #set .rw button{min-width:74px;min-height:41px;padding:5px 9px;font-size:15px;pointer-events:auto}
+}
+@media(max-height:660px){
+ #s-l{gap:4px 8px}
+ #relay .sheet{width:94%;padding:13px}
+ #relay .sheet h3{font-size:22px}
+ #relay .ds{font-size:16px!important;margin-bottom:6px!important}
+}

@@ -3,6 +3,9 @@ import {V} from './gl.js';
 const strip=document.getElementById('thumbs');
 let last=null;
 export function setControls(g,sv,hand=sv.hand){
+  g.baseAP=g.AP;
+  if([.85,1.2].includes(sv.speed))g.AP/=sv.speed;
+  g.guides=sv.guides!==0;
   g.vibrate=sv.vibrate!==0;
   g.hand=!g.D&&!g.mini?Number(hand)||0:0;
   if(g.hand&&g.st.song===4){

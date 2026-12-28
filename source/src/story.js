@@ -1,6 +1,6 @@
 import {metronome} from './metronome.js';
 import {halo} from './feedback.js';
-import {passages} from './practice.js';
+import {passages,lengths} from './practice.js';
 import {initTitles,details,report,award} from './honours.js';
 import {initPack} from './install.js';
 import {demonstration,highlight} from './program.js';
@@ -21,7 +21,7 @@ import TX from './tx.json';import {prefetch} from './net.js';
 // 依網址直接試玩指定關卡，成績和解鎖只保留在這次試玩裡。
 const screenings=location.hash==='#theatre'||location.hash==='#finale';
 const previewLevel=screenings?8:['#family','#relay'].includes(location.hash)?4:Number(location.hash.match(/^#(?:play|practice)-([1-8])$/)?.[1]||0);
-if(previewLevel)G.sv={seen:1,u:5,pg:previewLevel>=6?1:0,hand:G.sv.hand,vibrate:G.sv.vibrate,v:{mus:1,sn:1,vo:1,scene:1,...G.sv.v},off:G.sv.off,man:G.sv.man,q:G.sv.q,focus:G.sv.focus,t1:1};
+if(previewLevel)G.sv={seen:1,u:5,pg:previewLevel>=6?1:0,hand:G.sv.hand,speed:G.sv.speed,speaker:G.sv.speaker,guides:G.sv.guides,vibrate:G.sv.vibrate,v:{mus:1,sn:1,vo:1,scene:1,...G.sv.v},off:G.sv.off,man:G.sv.man,q:G.sv.q,focus:G.sv.focus,t1:1};
 const Q=new T.Vector3(),sv=G.sv;sv.r=sv.r||{};sv.u=sv.u||1;sv.v=sv.v||{mus:1,sn:1,vo:1};sv.g=sv.g||{};const save=()=>{G.sv=sv;if(!previewLevel&&!spectating)store.set(sv);document.body.classList.toggle('saved',!!sv.seen)};
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+(b-a)*Math.random();
 // ---- 可跳過的演出 ----
@@ -419,7 +419,21 @@ async function relayPractice(){
 function relayMenu(result=null){
   const {n,h,d}=pk,parts=passages[n],buttons=$('#passages');
   const hand=sv.hand&&!d;
-  const hint=hand&&n===4?'白羊和青羊同拍點一人。下一拍換人時，記得再點一下。':
+  const custom=section===2;
+  const picker=$('#beat-range');picker.hidden=!custom;
+  if(custom){
+    const [a,b]=picker.querySelectorAll('input'),span=parts[2],end=lengths[n];
+    a.max=end-3;b.max=end;a.value=span[0]+1;b.value=span[1];
+    const update=source=>{
+      if(source===a&&+b.value<+a.value+3)b.value=+a.value+3;
+      if(source===b&&+a.value>+b.value-3)a.value=+b.value-3;
+      span[0]=+a.value-1;span[1]=+b.value;
+      for(const r of [a,b])r.nextElementSibling.textContent=r.value+' 拍';
+      if(source){$('#practice-report').textContent='';$('#relay-go').textContent='開始練習'}
+    };
+    a.oninput=()=>update(a);b.oninput=()=>update(b);update()
+  }
+  const hint=custom?parts[2][3]:hand&&n===4?'白羊和青羊同拍點一人。下一拍換人時，記得再點一下。':
     hand&&n===7&&section?'兩隻橘羊一起落下，按住其中一人，看到「放！」再放手。':parts[section][3];
   $('#relay h3').textContent=DEF[n].name+'練習';
   buttons.replaceChildren();
@@ -472,12 +486,15 @@ function keys(){const K=$('#keys');for(let i=0;i<8;i++){const e=el('i');K.append
 function settings(){const B=$('#s-l');B.innerHTML='';const row=(n,k,a,b,s,f,fmt)=>{B.append(el('span','',n));const i=el('input');i.setAttribute('aria-label',n);i.type='range';i.min=a;i.max=b;i.step=s;i.value=k();const o=el('output','',fmt(k()));i.oninput=()=>{f(+i.value);o.textContent=fmt(k());save()};B.append(i,o)};const pc=v=>Math.round(v*100)+'%';row('節拍',()=>sv.v.mus,0,1.3,.05,v=>{sv.v.mus=v;AU.vol.mus=v;A.vols()},pc);row('打呼',()=>sv.v.sn,0,1.3,.05,v=>{sv.v.sn=v;AU.vol.sn=v},pc);row('說話',()=>sv.v.vo,0,1.3,.05,v=>{sv.v.vo=v;AU.vol.vo=v},pc);row('場景',()=>sv.v.scene??1,0,1.3,.05,v=>{sv.v.scene=v;AU.vol.scene=v},pc);row('對拍',()=>AU.off*1000,-150,420,5,v=>{AU.off=v/1000;sv.off=AU.off;sv.man=1},v=>(v>0?'+':'')+Math.round(v)+'ms');
   const sg=(n,a,g,s)=>{B.append(el('span','',n));const d=el('div','seg');a.forEach(([t,v])=>{const b=el('button',g()===v?'on':'',t);b.onclick=()=>{s(v);sfx('ui');save();[...d.children].forEach(x=>x.classList.toggle('on',x===b))};d.append(b)});B.append(d)};sg('漏拍',[['奔放打呼',1],['輕聲打呼',0]],()=>+AU.focus,v=>{sv.focus=v;AU.focus=!!v});sg('校準',[['自動',0],['手動',1]],()=>sv.man?1:0,v=>{sv.man=v});
 
+  sg('落速',[['慢',.85],['標準',1],['快',1.2]],()=>sv.speed||1,v=>{sv.speed=v});
+  sg('提示',[['連點與換人',1],['關',0]],()=>sv.guides===0?0:1,v=>{sv.guides=v});
+  sg('音場',[['手機喇叭',1],['原音',0]],()=>+AU.speaker,v=>{sv.speaker=v;A.speakerMix(v)});
   sg('單手',[['關',0],['左手',1],['右手',2]],()=>sv.hand||0,v=>{sv.hand=v});
   if(typeof navigator.vibrate==='function')sg('震動',[['開',1],['關',0]],()=>sv.vibrate===0?0:1,v=>{sv.vibrate=v;if(!v)navigator.vibrate(0)});
   sg('畫質',[['細緻',1],['省電',.7]],()=>sv.q||1,v=>{sv.q=v;V.q=v;resize()});sg('劇情',[['看過就跳',0],['每次都看',1]],()=>sv.sty?1:0,v=>{sv.sty=v})}
 // ---- 開場 ----
 async function title(){await black(true,.3);for(const q of['#desk','#res','#fail','#gal','#hud'])hide(q);G.stop=false;A.stop&&MU.L.length&&A.stop(.2);const st=await enter(1);G.def=null;G.bpm=50;camSet({z:1.05,y:.02});G.lt=[1,.7,0];G.li=[1,.7,0];G.on.length=0;let t0=0;doze(['fan','zhen','xia'],{every:1.5,g:AU.ok?.18:0});show('#title');await black(false,.5)}
-export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,preview:!!previewLevel,save,play:screenTake,playEnd:playEnding});AU.focus=sv.focus!==0;AU.off=sv.off||0;Object.assign(AU.vol,sv.v);V.q=sv.q||1;if(sv.q)resize();save();keys();initTitles(sv);initPack();
+export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,preview:!!previewLevel,save,play:screenTake,playEnd:playEnding});A.speakerMix(sv.speaker??matchMedia('(pointer:coarse)').matches);AU.focus=sv.focus!==0;AU.off=sv.off||0;Object.assign(AU.vol,sv.v);V.q=sv.q||1;if(sv.q)resize();save();keys();initTitles(sv);initPack();
   metronome(offset=>{sv.man=1;sv.off=AU.off=offset;save();settings()});
   const F=['DelaGothicOne','Huninn','RampartOne','YujiBoku','LXGWMarkerGothic','Iansui','NSerif'];await Promise.all(F.map(f=>document.fonts.load(`40px ${f}`,'打呼嚕Z').catch(()=>{})));
   AU.lost=()=>{if(G.g?.run&&!G.paused)G.interrupt()};const un=()=>{if(!G.paused&&!document.hidden)A.unlock()};for(const e of['pointerdown','touchend','click'])addEventListener(e,un,{capture:true});

@@ -609,7 +609,7 @@ export class Game{
     if(AU.hs)AU.hs.gain.value=.01+.025*this.dream;
     this.kick=(this.kick||0)*Math.exp(-dt*9);if(this.swap)this.swap(t,dt);
     if(!this.dead)this.calibrate(t);
-    if(!this.dead&&t>this.end+(this.firstBeat ? .15 : 1.2)&&!this.fin){this.fin=true;this.ui.done()}}
+    if(!this.dead&&t>this.end+(this.firstBeat!=null ? .15 : 1.2)&&!this.fin){this.fin=true;this.ui.done()}}
   // 小羊撐著手帕降落傘從畫面上方飄下來，落到鼻涕泡泡上的那一刻就是正拍
   get top(){return V.B+1/(V.s||1)+.07}
   blind(n){return this.hard&&!this.D&&isN(n)}
@@ -622,7 +622,7 @@ export class Game{
           if(p.pad||typeof p.id!=='number')continue;
           const px=pxUnit(),x=V.w*.5+(o.x-V.X)*px,y=V.h*.5-(o.y-V.Y)*px;
           if(Math.abs(x-p.x)>42||Math.abs(y-p.y)>55)continue;
-          const above=V.Y+(V.h*.5-p.y+72)/px;
+          const above=V.Y+(V.h*.5-p.y+(this.guides?108:78))/px;
           im({k:'ring',x:o.x,y:above,s:.034,a:.86,c:ST[c]});
           im({k:'quaver',x:o.x,y:above,s:.026,c:ST[c]});
           break
@@ -637,7 +637,11 @@ export class Game{
         im({k:'dot',x:x+z*.70,y:y+z*.40,s:z*.49,a:al*.83,c:[.09,.05,.14]});
         im({k:'quaver',x:x+z*.70,y:y+z*.40,s:z*.40,a:al,c:[1,.86,.37]})
       }
-      im({k:'sh2',x,y,s:z,r:sw*.7+(r<=0?Math.sin(t*26)*.06:0),a:al,c:n.voice?[.42,1,.86]:ST[c]});
+      if(n.golden){
+        im({k:'dash',x,y,s:z*1.14,r:-t*.88,c:[1,.79,.20],a:al*.91});
+        for(const u of [-1,1])im({k:'star',x:x+u*z*.96,y:y+u*z*.53,s:z*.30,a:al,c:[1,.9,.48]})
+      }
+      im({k:'sh2',x,y,s:z,r:sw*.7+(r<=0?Math.sin(t*26)*.06:0),a:al,c:n.golden?[1.24,.94,.43]:n.voice?[.42,1,.86]:ST[c]});
       if(n.voice){
         const bx=x+z*.67,by=y+z*.55;
         im({k:'dot',x:bx,y:by,s:z*.65,a:al,c:[.04,.10,.19]});
@@ -648,7 +652,41 @@ export class Game{
   // 被彈飛去數羊／摔下來
   launch(n,ok){if(this.watch)return;const P=this.st.P[n.l];if(!P)return;const b=this.ball(P,{},ok?1:.6),c=ST[n.ty==='hold'?1:n.ty==='sw'?2:n.ty==='rub'?3:n.ty==='fl'?4:0],x=b.x,y=b.y+b.r+.02;{const c_=n.ty==='hold'?1:n.ty==='sw'?2:n.ty==='rub'?3:n.ty==='fl'?6:0,s_=Math.random()<.5?-1:1;if(ok&&n.ty!=='hold')emit({k:'pa'+c_,x,y:y+.05,vx:s_*(.28+Math.random()*.1),vy:-.02,s:.040,s1:.026,r:s_*-.3,vr:s_*-2.2,life:.42,a:.85})}if(ok){if(Math.random()<.13)sfx('baa'+(Math.random()*4|0),.11,1.15+Math.random()*.35,this.pan(n.l));const V_=V,u=(34/V_.w*2-1)*V_.a/V_.S+V_.X,v=(1-34/V_.h*2)/V_.S+V_.Y;emit({k:'sh3',x,y,tx:u,ty:v,arc:.08,s:.046,s1:.022,a:.85,vr:(x<0?1:-1)*1.2,life:.50,fo:.16,c})}else emit({k:'sh4',x,y,vx:(Math.random()-.5)*.3,vy:.22,g:1.1,s:.048,vr:(Math.random()-.5)*7,life:.85,c})}
   // 看得懂的提示：滑的箭頭、搓的左右箭頭、雙押連線
+  route(t){
+    // 同拍、合擊、手勢和叫號都有各自的提示，不在另一人的螢幕上指路。
+    if(!this.guides||this.mini||this.hide>.15||this.st.us||this.dead)return;
+    const a=this.N;
+    let i=this.routeIndex??0;
+    while(i<a.length&&(a[i].s||t>this.deadline(a[i])))i++;
+    this.routeIndex=i;
+    const n=a[i],next=a[i+1];
+    const simple=q=>q?.ty==='tap'&&!q.s&&!q.pair&&!isN(q)&&q.partner==null;
+    if(!simple(n)||!simple(next)||n.t-t>.66||next.t-t>this.AP*.94||
+       next.t-n.t>.65||this.D&&n.sd!==next.sd||this.lit(n.t,n.l)||this.lit(next.t,next.l))return;
+    const p=this.ball(this.st.P[n.l],{},1),px=pxUnit();
+    const alpha=.94*sm(.66,.39,n.t-t);
+    const y=q=>Math.max(q.y+q.r+.112,q.y+73/px);
+    if(next.l===n.l){
+      let count=2;
+      for(let j=i+2;j<a.length&&count<8;j++){
+        const h=a[j];
+        if(!simple(h)||h.l!==n.l||h.t-a[j-1].t>.65||this.D&&h.sd!==n.sd)break;
+        count++
+      }
+      const dir=p.x>0?-1:1;
+      im({k:'repeat'+count,x:p.x+dir*23/px,y:y(p)+.029,s:11.5/px,a:alpha});
+    }else{
+      if(next.t-n.t>.46||n.t-t>.42)return;
+      const q=this.ball(this.st.P[next.l],{},1),d=q.x-p.x;
+      const span=Math.min(128/px,Math.abs(d)-.094);
+      if(span<35/px)return;
+      // 用旋轉保留正面。負寬度會讓 WebGL 把往左的提示當成背面剔除。
+      im({k:'route',x:p.x+d*.5,y:Math.max(y(p),y(q)),s:7.8/px,
+          r:d<0?Math.PI:0,sx:span*px/(7.8*2*256/48),a:alpha*.87})
+    }
+  }
   cues(t){const st=this.st,a={},b={};
+    this.route(t);
     // 每次只畫一組方向，過了最後一格才提示反向。
     const g=this.SW.find(group=>group.t-t<=1.1&&group.a.at(-1).t>=t-.018&&group.a.some(q=>!q.s));
     if(g){const r=g.t-t;const A=st.P[g.a[0].l],B=st.P[g.a[3].l];plate(A.nose(Q),a);plate(B.nose(Q),b);const k=sm(1.1,.76,r),d=g.dir,y=(a.y+b.y)/2-.108;for(let i=0;i<7;i++){const u=((t*1.5+i/7)%1+1)%1,x=mix(a.x-d*.05,b.x+d*.05,u);im({k:'arrow',x,y,s:.030,r:d>0?-Math.PI/2:Math.PI/2,a:k*.8*Math.sin(u*Math.PI),c:[1,.62,.86]})}im({k:this.D?'relay':'slide',x:0,y:y-.089,s:.040*(1+.05*Math.sin(t*16)),r:-d*.05,a:k})}

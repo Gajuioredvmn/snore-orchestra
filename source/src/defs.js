@@ -38,7 +38,7 @@ export const DEF={
  // ---------------- 教召 ----------------
  3:{set:'s3',song:3,spr:()=>gagArt(3),lanes:['hu','meng','fang','yao'],tx:[-.37,-.125,.125,.37],co:[0,.05],ly:-.08,name:'教召寢室',mv:'第三樂章',tune:'葛利格〈山大王的宮殿〉',amb:'barrack',ambG:1,moonAt:[-.157,.799,.045],o:{safe:[-.462,.462,-.93,.88],amp0:.16,wid:.32,lw:1.7,own:(k,C)=>k==='yan'?[]:[C['quilt_'+k]],side:[1,-1,1,-1,1],rm:.54,fab:n=>n==='bust_yan'?1:1},light:[1.05,.5,0],bpm:52,g0:48,
   singer:(b,m,h)=>m<47?0:m<59?(b%8<4?0:1):1,tr:[0,0,0,0],
-  dreamRamp:b=>sm(145,185,b),
+  dreamRamp:b=>sm(136,164,b),
   init(st,set){basic(st,set);initPatrol(st,set)},
   haz(h,N,B){ // 找沒有音符的床來照
     const o=[],n=N.filter(n=>n.ty!=='foot'),free=(a,b)=>[0,1,2,3].filter(l=>!n.some(x=>x.l===l&&x.b+x.d>a-.6&&x.b<b+.6));let last=-1;for(const[a,b]of h?[[20,27],[28,35],[36,51],[52,59],[60,67],[68,75],[76,83],[84,91],[92,99],[100,107],[108,115],[116,123],[124,131],[132,139],[140,147]]:[[20,35],[36,51],[52,67],[68,83],[84,99],[100,115],[116,131],[132,147]]){const f=free(a,b);if(!f.length)continue;const l=f.find(x=>x!==last&&x!==3)??f[0];last=l;o.push([a,b,l])}for(const a of[150,154,166,170,182,186])o.push([a+.30,a+1.72,9]);return o},
@@ -178,7 +178,7 @@ export const DEF={
       let nx=null;
       for(const L_ of g.lanes)for(let j=L_.h;j<L_.a.length;j++){
         const q=L_.a[j];
-        if(q.t-t>g.AP)break;
+        if(q.t-t>(g.baseAP??g.AP))break;
         if(q.g!==1||(q.ty!=='tap'&&q.ty!=='hold'))continue;
         if((!q.s||q.s===3)&&q.t>t-.1&&(!nx||q.t<nx.t))nx=q;
       }

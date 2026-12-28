@@ -105,7 +105,7 @@ function seats(n,answer){
 
 export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
   const rate=bank.b.sampleRate,pcm=bank.b.getChannelData(0);
-  const answer=n.leadOnly||solo==='leads'?[]:replies(n,lane,Math.min(.74,n.boundary-n.t));
+  const answer=n.leadOnly||n.hush&&!n.voice||solo==='leads'?[]:replies(n,lane,Math.min(.74,n.boundary-n.t));
   const stereo=seats(n,answer);
   const depth=n.voice?1:distance(4,n.b);
   const voices=n.voice||solo==='parts'?[]:[n,...(n.turns||[])];
@@ -156,7 +156,7 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
     // 新增的聲線歸這顆羊，沿用它的原始時長與結束邊界。
     const span=Math.min(parts,n.voice?parts:n.md*scale),gain=depth*(n.pair?.72:1);
     shade(au,tune,n,lane,0,span,gain,out,right);
-    rally(au,tune,combo,n,n,lane,0,span,gain,out,right);
+    rally(au,tune,combo,n,n,lane,0,n.golden?end:span,gain,out,right);
   }
   return {buffer,length}
 }
