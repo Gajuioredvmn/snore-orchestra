@@ -1,5 +1,5 @@
 // 看得見的合奏。跟著演奏時鐘，提早點也要等到音響起才發亮。
-import {timing} from './phrases.js';
+import {timing,shortAttack} from './phrases.js';
 import {T,V} from './gl.js';
 import {L} from './people.js';
 import {im} from './fx.js';
@@ -15,10 +15,11 @@ export function sung(game,n,t){
   if(game.mini)return;
   const unison=n.ty==='co'||n.ty==='ges';
   const notes=game.notesPlayed??=[];
-  const dur=n.ty==='hold'&&!n.turns?n.e-t:n.md??.32;
+  const brief=shortAttack(n,n.boundary-t);
+  const dur=brief?.142:n.ty==='hold'&&!n.turns?n.e-t:n.md??.32;
   const b=game.bm.B(t),short=game.bm.B(t+dur)-b<.7;
   notes.push({n,t,dur,b,short,unison});
-  if(n.turns){
+  if(n.turns&&!brief){
     const {scale:ratio}=timing(n,Math.max(0,(n.ty==='hold'?n.e:n.boundary)-t));
     for(const q of n.turns){
       const onset=t+(q.t-n.t)*ratio;

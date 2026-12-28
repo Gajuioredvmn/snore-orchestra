@@ -109,6 +109,19 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
        check(w.N[n.i].s===2,mode+' old replay changed');
      }
    }
+   // Late in a hold, changing fingers must not retrigger or lose the tail.
+   if(stage!==3)for(const overlap of [true,false]){
+     const g=setup(),n=g.last||g.N.find(a=>a.ty==='hold'&&a.e-a.t>.4);
+     only(g,n);draw(g,n.t);send('down',...at(g,n),16);
+     const lifted=n.t+(n.e-n.t)*.68;
+     if(overlap){draw(g,lifted-.03);send('down',...at(g,n),17)}
+     draw(g,lifted);send('up',...at(g,n),16);
+     if(overlap)check(n.p===17&&n.s===3&&g.got===1,mode+' overlap');
+     else{draw(g,lifted+.08);send('down',...at(g,n),17)}
+     draw(g,n.e);send('up',...at(g,n),17);draw(g,n.e+.25);
+     check(n.s===1&&!g.cW&&!g.cM&&g.combo===2&&g.got<=2&&g.got>=1.62,mode+' hold transfer');
+     verifyReplay(g,[n])
+   }
    for(const kind of duo?['co','tap']:['tap'])for(const delay of [.045,.055]){
      const g=setup(),a=kind==='co'?g.other.find(n=>n.ty==='co'):
        g.N.find((n,i)=>n.ty==='tap'&&n.t===g.N[i+1]?.t);
@@ -156,7 +169,7 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
    for(const q of g.N)if(q!==n)q.s=1;
    A.play(.3,n.t);
    proto.start=function(t,off,len){
-     if(this.buffer!==AU.S.b)events.push([this,t,off,len]);
+     if(this.buffer!==AU.S.b&&this.buffer!==A.MU.noise?.b&&this.buffer!==AU['v_'+stage]?.b)events.push([this,t,off,len]);
      return start.apply(this,arguments)
    };
    draw(g,n.t-.125);

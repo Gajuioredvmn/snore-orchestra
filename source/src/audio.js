@@ -1,3 +1,4 @@
+import {cue,accent,words,noises} from './room.js';
 import {arc,distance} from './expression.js';
 // 標題卡的前奏、節拍、玩家定音與失控鼾聲分開。演奏時只讓節拍常駐。
 import {pull,pullJ} from './net.js';
@@ -6,7 +7,7 @@ import {chorus} from './ensemble.js';
 import {timing,lead,clearTimbres} from './phrases.js';
 import {marchBuffer} from './march.js';
 import {phrasing} from './timbre.mjs';
-export const AU={ctx:null,ok:false,focus:true,off:0,vol:{mus:1,sn:1,vo:1},b:{},J:{},V:null};
+export const AU={ctx:null,ok:false,focus:true,off:0,vol:{mus:1,sn:1,vo:1,scene:1},b:{},J:{},V:null};
 const base='a/';let el;
 export function boot(){if(AU.ctx)return AU.ctx;const C=window.AudioContext||window.webkitAudioContext,c=AU.ctx=new C({latencyHint:'interactive'});
   const g=(v,to)=>{const n=c.createGain();n.gain.value=v;n.connect(to);return n};const lim=c.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=5;lim.ratio.value=9;lim.attack.value=.003;lim.release.value=.16;// 強拍多人同時進來，壓縮器反應前幾毫秒會有突峰。僅收掉最外側峰值。
@@ -202,7 +203,7 @@ export function resumeHold(original,elapsed){
 
 // 只預算眼前的一小段。時間被壓縮、連擊分段改變或換模式時改用即時混音。
 const rack=new Map();
-const tier=c=>c>=150?5:c>=100?4:c>=80?3:c>=50?2:c>=20?1:0;
+export const tier=c=>c>=150?5:c>=100?4:c>=80?3:c>=50?2:c>=20?1:0;
 function lookup(n,l,gap,combo){
   const a=rack.get(n)?.get(l);
   if(!a||a.bank!==TU.b||a.ctx!==AU.ctx||a.grade!==tier(combo)||a.focus!==AU.focus||AU.solo)return;
@@ -216,11 +217,12 @@ export function preparePart(g){
   if(!g?.run||g.mini||g.watch||AU.mute||AU.solo||!TU.b||!TU.j?.res||TU.n!==g.st.song||!AU.vol.sn)return false;
   const t=g.t;
   for(const n of rack.keys())if(n.s||n.t<t-.34)rack.delete(n);
-  let combo=g.combo;
+  let ahead=0;
   for(const n of g.N){
     if(n.t>t+1.55)break;
     if(n.s||n.t<t-.25)continue;
-    combo++;
+    ahead++;
+    const combo=g.musicLevel?.(ahead,n.b)??g.combo+ahead;
     if(n.T==null||!(n.line||n.harmony||n.voice==='bass'))continue;
     const gap=(n.ty==='hold'?n.e:n.boundary)-n.t;
     if(!(gap>=.035))continue;
@@ -274,6 +276,73 @@ export function livingRoom(key,t){
   const g=AU.vol.vo*(baby?.70:news?.65:.86);
   return track(src(TU.b,at(t),clip[0],clip[1],1,g,AU.vo,baby?.08:-.53))
 }
+// 只由已經判定成功的輸入進來。旁邊的物件是短打擊樂，碎念是原演員的一小句。
+// 它們走原本「節拍」及「說話」的音量，跟長按、重播、暫停共用音訊時鐘。
+const taps={
+  knock:[0,.17,.76],stir:[.025,.23,.58],foot0:[0,.06,.41],foot1:[0,.12,.47],
+  tock:[0,.115,.40],torch:[0,.075,.33],boots:[.037,.24,.83],snap:[0,.05,.42],
+  stamp:[0,.12,.43],flip2:[0,.16,.81],paper:[0,.22,.64],reel:[0,.21,.55],
+  corn0:[0,.05,.36],corn1:[0,.05,.37],corn2:[0,.05,.39],corn3:[0,.05,.36],crunch:[.01,.23,.63]
+};
+function phrase(bank,when,offset,length,gain,bus,pan){
+  const s=track(src(bank,when,offset,length,1,0,bus,pan)),v=s.n.gain;
+  v.setValueAtTime(0,s.w);v.linearRampToValueAtTime(gain,s.w+.003);
+  v.setValueAtTime(gain,s.w+length-Math.min(.035,length*.24));
+  v.linearRampToValueAtTime(0,s.w+length);
+  return s
+}
+export function answerRoom(game,n,level){
+  if(!MU.on||AU.solo||AU.mute||!AU.vol.scene||game.mini||game.seeking||!game.run||game.dead||
+     game.N[n.i]!==n||n.s!==1&&n.s!==3||game.roomBeats?.has(n.b))return;
+  const song=game.st.song,b=n.b;
+  const key=cue(song,b),tap=accent(song,b,level);
+  if(!key&&!tap)return;
+  // 同一拍的兩個頭可以前後錯開，中間甚至可能先碰到下一拍。
+  (game.roomBeats??=new Set()).add(b);
+  const w=Math.max(now(),at(n.t));
+  const when=w-MU.t0;
+  const room=tap==='room'&&MU.noise&&MU.n===song;
+  if(tap&&(room||AU.S&&AU.Sj[tap])&&AU.vol.mus&&when-(game.lastFoley??-9)>.125){
+    const [start,d,v]=room?noises[song].slice(1):taps[tap];
+    // 弱拍錯開一個短分拍，保留鼾聲的起音。很晚才接到則直接落在手上。
+    const step=game.bm.T(b+1)-n.t;
+    const offset=b%4===0?.023:Math.min(.136,step*.25);
+    const delay=Math.max(0,Math.min(offset+(n.t-when), (n.boundary??n.e)-when-.04));
+    const pan=(b%4<2?-1:1)*.32;
+    phrase(room?MU.noise:AU.S,w+delay,room?start:AU.Sj[tap][0]+start,d,
+           v*AU.vol.scene*AU.vol.mus*(key?.7:1.13),AU.sfx,pan);
+    game.lastFoley=when+delay;
+    game.foley={tap,t:when+delay,side:Math.sign(pan)}
+  }
+  if(!key||!AU.vol.vo||w<(MU.speechEnd??0))return;
+  const [id,text,start,end,pan,gain=1]=words[key],line=AU.V?.L[id];
+  const bank=line&&AU['v_'+line.f];
+  if(!bank||line.f!==String(song))return;
+  const length=Math.min(line.d,end)-start;
+  if(length<.04)return;
+  const previous=game.aside;
+  if(previous&&when<previous.t+previous.d){
+    if(when-previous.t<.29)return;
+    cut(previous.s,.028)
+  }
+  const amount=Math.min(1,AU.vol.vo*AU.vol.scene);
+  const weight=song===3||song===8?1.07:song===5||song===7?1.35:1.24;
+  const s=phrase(bank,w,line.o+start,length,gain*weight*AU.vol.vo*AU.vol.scene,AU.vo,pan);
+  // 只在字頭進來時讓出空間，不動節拍和語音速度。說話音量為零時完全不衰減。
+  const env=AU.sn.gain;
+  env.cancelScheduledValues(w);
+  env.setTargetAtTime(1-amount*(song===8?.16:.31),w,.016);
+  env.setTargetAtTime(1,w+length-.055,.045);
+  const who=id.split('_')[0];
+  game.aside={key,text,t:when,d:length,s,who};
+  MU.aside=game.aside;
+  const p=game.st.S?.by[who];
+  // 口型取原錄音相同的時段，不改頭部朝向或可點的範圍。
+  if(p&&line.m){
+    const from=Math.round(start*25)*2;
+    p.say({t0:w,d:length,v:{m:line.m.slice(from,from+Math.ceil(length*25)*2)}})
+  }
+}
 // 失控聲只接受角色名稱和方位。播放真人與狗的原始呼吸，不傳入旋律音高。
 export function runaway(k,pan=0,streak=1,roll=Math.random){
   const role=AU.strays?.[k];if(!role||!AU.rogue||AU.mute)return;
@@ -306,8 +375,11 @@ const mg=()=>AU.vol.mus;
 export const loadSong=async n=>{
   for(let i=1;i<9;i++)if(i!==n){drop('curtain'+i+'.mp3');drop('pulse'+i+'.mp3')}
   MU.buf=[];
-  const [pulse,curtain,raw,map]=await Promise.all([get('pulse'+n+'.mp3'),
-    get('curtain'+n+'.mp3').catch(()=>null),get('runaway.mp3'),json('runaway.json')]);
+  const room=noises[n];
+  const [pulse,curtain,raw,map,noise]=await Promise.all([get('pulse'+n+'.mp3'),
+    get('curtain'+n+'.mp3').catch(()=>null),get('runaway.mp3'),json('runaway.json'),
+    room&&get('amb_'+room[0]+'.mp3').catch(()=>null)]);
+  MU.noise=noise;
   MU.buf=[pulse];MU.curtain=curtain;MU.n=n;AU.rogue=raw;AU.strays=map;
   AU.mus.gain.cancelScheduledValues(now());AU.mus.gain.value=mg();
 };
@@ -332,7 +404,8 @@ export function stop(f=.05){
   for(const s of MU.ticks||[])cut(s,.01);
   for(const s of MU.L)cut(s,f);
   for(const s of active)cut(s,.025);
-  active.clear();MU.ticks=null;MU.L=[];MU.on=false
+  if(AU.sn){AU.sn.gain.cancelScheduledValues(now());AU.sn.gain.setValueAtTime(1,now())}
+  active.clear();MU.speechEnd=0;MU.aside=null;MU.ticks=null;MU.L=[];MU.on=false
 }
 // 平滑時鐘：音訊時間一格一格跳，用效能時鐘內插
 let k0=0,kp=0;
@@ -351,7 +424,11 @@ export function voice(id,{g=1,pan=0,when=0,inPlay=false,maxDuration=Infinity}={}
   let v=AU.V&&AU.V.L[id];if(!v||!AU.ctx)return null;if(!AU['v_'+v.f]&&AU.V.L[id+'@5'])v=AU.V.L[id+'@5'];// 可以只播放原錄音的完整首句，不改其他角色共用的語音庫。
   if(v.d>maxDuration)v={...v,d:maxDuration};
   const b=AU['v_'+v.f];if(!b)return{d:v.d,id,t0:now(),v};const s=AU.mute?null:src(b,when||now(),v.o,v.d,1,g*AU.vol.vo,AU.vo,pan);
-  if(s&&MU.on)track(s);
+  if(s&&MU.on){
+    // 原本的夢話、班長和叫號永遠優先。
+    if(MU.aside&&MU.aside.s.w+MU.aside.d>s.w)cut(MU.aside.s,.024);
+    MU.aside=null;MU.speechEnd=s.w+v.d+.10;track(s)
+  }
   return{s,d:v.d,id,t0:(s?s.w:now()),v}}
 // 選單用的輕音樂
 let bm=null;export async function bgm(on,g=.42){if(!on){if(bm&&bm.s)cut(bm.s,.8);bm=null;return}if(bm)return;const q=bm={};const b=await get('credits.mp3').catch(()=>null);if(bm!==q||!b)return;q.s=src(b,now()+.05,.1,0,1,0,AU.lim,0,[.1,b.b.duration-b.o-.3]);q.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),.9)}

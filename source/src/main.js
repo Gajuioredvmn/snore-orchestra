@@ -17,15 +17,23 @@ let last=0,ch=null;
 export const camTo=(c,t=1.2,e='io')=>new Promise(r=>{G.tw={a:{...G.cam},b:{...G.cam,o:G.tw?G.tw.b.o:G.cam.o,...c},t:0,d:t,e,r}});
 export const camSet=c=>{G.tw=null;Object.assign(G.cam,{z:1,x:0,y:0,r:0,o:0},c)} // o：0 劇情的視角，1 演奏的視角（人在下面）;
 const ez={io:x=>x*x*(3-2*x),o:x=>1-(1-x)**3,i:x=>x*x*x,l:x=>x};
-export function step(ts){let dt=Math.max(0,Math.min(.05,(ts-last)/1000||.016));last=ts;if(G.paused&&G.g?.run)return;if(G.paused)dt=0;const T0=L.time.value=ts/1000;post.time.value=T0;
+export function step(ts,intermediate=false){let dt=Math.max(0,Math.min(.05,(ts-last)/1000||.016));last=ts;if(G.paused&&G.g?.run)return;if(G.paused)dt=0;const T0=L.time.value=ts/1000;post.time.value=T0;
   if(G.tw){const w=G.tw;w.t+=dt;const k=ez[w.e](Math.min(1,w.t/w.d));for(const q of['z','x','y','r','o'])G.cam[q]=mix(w.a[q],w.b[q],k);if(w.t>=w.d){G.tw=null;w.r()}}
   const st=G.st,g=G.g;let t=T0,bt;
-  if(g&&g.run){A.sync();if(!G.paused){g.update(dt);if(!g.recorded)respond(g)}t=g.t;bt=g.bt;if(!g.watch)hud(g,t)}
+  if(g&&g.run){
+    // 同一音訊時刻只更新一次判定和計分。掉格時補算場景動作即可。
+    if(!intermediate){
+      A.sync();
+      if(!G.paused){g.update(dt);if(!g.recorded)respond(g)}
+      if(!g.watch)hud(g,g.t)
+    }
+    t=g.t;bt=g.bt
+  }
   else if(g?.ovation?.finale){t=g.end+g.ovation.elapsed;bt=g.bt}
   else{G.free+=dt*G.bpm/60;bt=G.free}G.bt=bt;
   if(st){for(let i=0;i<3;i++)G.li[i]+=(G.lt[i]-G.li[i])*(1-Math.exp(-dt*2.2));G.dim+=(G.dT-G.dim)*(1-Math.exp(-dt*1.6));const d=G.drT??depth(g,g&&g.run?g.dream*(g.st.dreamRamp?.(bt)??1):0);G.dr+=(d-G.dr)*(1-Math.exp(-dt*(G.drT!=null?1.4:5)));
     {const f=G.def&&G.def.fm;st.light(G.li[0]*G.dim*(f?f[0]:1),G.li[1]*mix(1,G.dim,1-G.dw)*(f?f[1]:1),G.li[2]*(f?f[2]:1),G.dr,1)}const u=bg.u;const dm=Math.abs(G.dr-(G.pr??G.dr))/(dt||.016);G.pr=G.dr;u.egk.value+=(.30+Math.min(1.1,dm*4)-u.egk.value)*(1-Math.exp(-dt*5));u.beat.value=bt;u.bob.value=sm(.3,.8,G.dr);u.herd.value=g?.ovation?.finale?1:g?g.herd:G.herd||0;
-    st.update(t,dt,bt,AU.ctx?AU.ctx.currentTime:0);if(G.def&&G.def.tick)G.def.tick(G.def,t,dt,bt,g&&g.run?g:null);sightGags(g,dt);stageBusiness(g);for(const f of G.on)f(t,dt,bt)}
+    st.update(t,dt,bt,AU.ctx?AU.ctx.currentTime:0);if(G.def&&G.def.tick)G.def.tick(G.def,t,dt,bt,g&&g.run?g:null);if(!intermediate){sightGags(g,dt);stageBusiness(g)}for(const f of G.on)f(t,dt,bt)}
   const pu=Math.pow(Math.max(0,1-((bt%1)+1)%1*3.2),2)*(g&&g.run?1:0);V.z=G.cam.z*(1+.004*pu);V.x=G.cam.x;V.y=G.cam.y+(V.jolt||0);V.r=G.cam.r+(V.lean||0);V.o=G.cam.o;{const lo=(G.tw?G.tw.b.o:G.cam.o)>.5?1+(G.def&&G.def.nc?2:0):0;if(lo!==G.lo){G.lo=lo;const q=document.body.classList;q.toggle('lo',lo>0);q.toggle('nt',lo>2)}}G.kick=(G.kick||0)*Math.exp(-dt*6);V.kick=Math.max((g&&g.kick)||0,G.kick);
   cam.updateMatrixWorld();applyView();updateVP();sprites(dt);luna(dt,g&&g.run);if(G.nd)return;if(window.__nd&&g&&g.run&&(G.fc=(G.fc||0)+1)%window.__nd)return;const sky=dreamStage(g,G.dr,bg.u);draw(sky?[bg.s,...sky]:[bg.s]);drawSprites();collectScene(g);if(g?.shot){const take=g.shot;g.shot=null;take(cv)}}
 let la=0,lr=null;addEventListener('resize',()=>lr=null);
@@ -55,6 +63,18 @@ let lg=-1,ls=-1,lc=-1,ld=[-1,-1,-1,-1];
 function hud(g,t){
   const start=g.start??0;
   if(g.D)hudDuo(g);
+  const aside=g.aside;
+  const line=aside&&!aside.s.cut&&t>=aside.t&&t<aside.t+Math.max(.5,aside.d+.10);
+  const part=line&&!$('#sub').classList.contains('on')&&!$('#tip').classList.contains('on')?aside.text:'';
+  const adlib=$('#adlib');
+  if(adlib.textContent!==part)adlib.textContent=part;
+  const level=A.tier(g.blend);
+  const meter=$('#blend');
+  if(meter.dataset.level!==String(level)){
+    meter.dataset.level=level;
+    meter.firstElementChild.textContent=['獨唱','和聲','對唱','顫音','全團','狂奏'][level];
+    meter.style.setProperty('--fill',level*20+'%')
+  }
   if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}
   const s=g.score;
   if(s!==ls){
@@ -66,8 +86,7 @@ function hud(g,t){
     const c=$('#cmb');
     c.classList.toggle('on',lc>=5);
     if(lc>=5){
-      const label=lc>=150?'狂奏':lc>=100?'全團':lc>=80?'顫音':lc>=50?'對唱':lc>=20?'和聲':'連鼾';
-      c.firstElementChild.textContent=label;
+      c.firstElementChild.textContent='連鼾';
       c.lastElementChild.textContent=lc;
       if(!g.D)popHud(c,true)
     }
@@ -105,7 +124,13 @@ export function newPractice(n,hard,duo,section,ui){
 }
 export const newRelay=ui=>newPractice(4,false,false,0,ui);
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原
-let fa=0,fn=0,fs=0,f0=0;function perf(d){if(G.sv.q||window.__nq||fs===9||G.paused||document.hidden||d>250||!G.st){fa=fn=0;return}fa+=d;if(++fn<150)return;const m=fa/fn;fa=fn=0;if(m<22){fs=fs?9:0;return}const q=x=>{V.q=x;resize()};if(fs===0){fs=1;f0=m;q(.8)}else if(fs===1){if(m>f0*.9){fs=9;q(1)}else{fs=2;q(.62)}}else fs=9}
+let fa=0,fn=0,fs=0,f0=0,load=0;
+function perf(d){
+  if(G.g?.run&&!G.paused&&!document.hidden&&d<250){
+    load=cl(load+(d>38?4:d<26?-1:-.3),0,36);
+    if(load>=18||load<=3)G.g.lightFX=load>=18
+  }
+  if(G.sv.q||window.__nq||fs===9||G.paused||document.hidden||d>250||!G.st){fa=fn=0;return}fa+=d;if(++fn<150)return;const m=fa/fn;fa=fn=0;if(m<22){fs=fs?9:0;return}const q=x=>{V.q=x;resize()};if(fs===0){fs=1;f0=m;q(.8)}else if(fs===1){if(m>f0*.9){fs=9;q(1)}else{fs=2;q(.62)}}else fs=9}
 let pendingMix=false,nextMix=0;
 function prepare(ts,g){
   if(pendingMix||!g?.run||g.watch||G.paused||document.hidden||ts<nextMix)return;
@@ -120,7 +145,7 @@ function prepare(ts,g){
   else setTimeout(run,1)
 }
 // 手機掉格時，中間補算幾小步（不畫），動作跟配音才不會脫節
-function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
+function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45,true)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
 // ---- 手指 ----
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);G.tap&&G.tap(...p);if(G.g?.run&&!G.g.watch&&!G.paused)G.g.down(e.pointerId,...p,e.timeStamp)},{passive:false});

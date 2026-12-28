@@ -295,6 +295,8 @@ SESSION = """async n => {
   };
   const tick=(g,t)=>{AU.fake=t;g.update(1/60)};
   try{
+    // 隔離場景打擊與切句。t/room.py 另驗證開啟場景時的聲道和時序。
+    AU.vol.scene=0;
     const g=game(),bm=g.bm;
     A.present();
     const card=clips.pop();
@@ -541,7 +543,7 @@ SESSION = """async n => {
     check(!MU.on&&!MU.L.length&&stopped.has(clips[0].source),'離場後仍有節拍');
     return roles
   }finally{
-    node.connect=connect;src.start=start;src.stop=stop;
+    AU.vol.scene=1;node.connect=connect;src.start=start;src.stop=stop;
     AU.fake=null;A.stop()
   }
 }"""

@@ -390,6 +390,35 @@ export function sightGags(g, dt) {
       break;
   }
   interlude(g, motion, show, coord);
+  // 物件收到自己的重拍才動，沿用原本位置。不在角色頭部或落點上加提示。
+  const f=g.foley;
+  if(f&&g.t>=f.t&&g.t<f.t+.36&&!g.lightFX){
+    const u=(g.t-f.t)/.36,k=arc(u)*motion,d=f.side;
+    const age=g.t-(g.aside?.t??-9);
+    switch(g.st.song){
+      case 1:
+        if(bg.u.mask.value<.34)show('shake',d*.32,.66,.062+.018*k,k,.2*d,d);
+        break;
+      case 2:
+        if(bg.u.mask.value<.34)show('dot',d*.34,1.002,.075,k*.72,0,1,[.96,.88,.55],1);
+        break;
+      case 4:
+        if(f.tap==='snap'&&g.st.march(g.bt))show('star',d*.26,-.58,.022+.013*k,k*.9,.4*d);
+        break;
+      case 5:
+        if(age>=0&&age<1.15)show('n2',d*.33,.73+u*.07,.041,k,.27*d);
+        break;
+      case 6:
+        if(f.tap==='flip2'||f.tap==='paper')show('leaf',d*(.41-u*.086),.46+.135*k,.049,k,d*(u*3-1));
+        break;
+      case 7:
+        if(f.tap!=='room'&&f.tap!=='reel')show('corn',-.20+d*.1*u,-.25+.17*k,.028,k,u*4);
+        break;
+      case 8:
+        if(confused(g))show('q',d*.336,.379+.071*k,.036,k,d*.15);
+        break;
+    }
+  }
   // 保留所有操作圖示與原本粒子的空間。
   if (frames.length && SP.im.length + frames.length + SP.L.length < SP.p.length / 16)
     SP.im.unshift(...frames);

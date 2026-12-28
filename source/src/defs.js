@@ -29,7 +29,9 @@ export const DEF={
   tick(st,t,dt,bt,g){ // 車廂：前進、過彎、隧道
     st.spd+=((st.stop?0:1)-st.spd)*(1-Math.exp(-dt*(st.stop?1.1:.8)));st.dist+=dt*st.spd*.55;const u=bg.u;u.ride.value.set(st.dist,st.tun>.5?1:0,.05+.03*Math.sin(st.dist*.05),Math.sin(t*1.3)*.002);u.win.value=(1-bg.u.mask.value)*(1-st.sta||0);
     let tg=0;if(g)for(const w of g.SW){const r=w.t-t;if(r<.42&&r>-.85)tg=-w.dir*sm(.42,.05,r)*sm(-.85,-.45,r)}st.lv+=((tg-st.lean)*60-st.lv*9)*dt;st.lean+=st.lv*dt;V.lean=st.lean*.055;const j=st.spd*(Math.pow(Math.max(0,Math.sin(st.dist*24)),18)*.0032);V.jolt=j;
-    if(st.straps){const k=1-sm(.10,.40,bg.u.mask.value);st.straps.forEach((p,i)=>{p.mesh.visible=k>.02;_m.makeRotationY(st.lean*.55+Math.sin(t*2.6+i*.8)*.05*st.spd);_m.scale(Q.set(k,k,k));_m.setPosition(p.x0,-.78,2.955);p.set(_m)})} // 進了夢，吊環就收起來
+    if(st.straps){const k=1-sm(.10,.40,bg.u.mask.value);st.straps.forEach((p,i)=>{p.mesh.visible=k>.02;const dt=t-(g?.foley?.t??-9)-.028*i;
+      const bounce=dt>0&&dt<.4?Math.sin(dt*17)*Math.exp(-dt*5)*.12:0;
+      _m.makeRotationY(st.lean*.55+Math.sin(t*2.6+i*.8)*.05*st.spd+bounce);_m.scale(Q.set(k,k,k));_m.setPosition(p.x0,-.78,2.955);p.set(_m)})} // 進了夢，吊環就收起來
     // 隧道燈一格一格掃過
     const S=L.spotC.value;if(st.tun>.01&&g){const f=(bt%1+1)%1;L.spot.value.set(mix(2.6,-2.6,f),-.2,1.35,.95);S.set(1.9,1.0,.36,2.1*st.tun*sm(0,.12,f)*sm(1,.86,f))}else if(st.bell&&g){const f=Math.floor(bt)%2;L.spot.value.set(f?1.3:-1.3,-.2,1.5,1.5);S.set(1.6,.10,.06,.9*(1-((bt%1+1)%1)))}else S.w*=.8},
   ev:g=>[[26,()=>g.ui.zz(0)],[32.2,()=>g.ui.say('car_s1')],[43.8,()=>{}],[58.5,()=>g.ui.zz(1)],[69.5,()=>g.ui.say('car_s2')],[72,()=>{g.st.bell=1;sfx('tick',.0)}],[76,()=>{g.st.bell=0;g.st.tun=1;g.ui.light([.10,.10,0]);g.ui.say('me_b4');sfx('swish',.9,.6)}],[104,()=>{g.st.tun=0;g.ui.light([.75,.78,0]);sfx('horn',.7)}],[120.5,()=>g.ui.zz(3)],[134.5,()=>g.ui.zz(2)],[152,()=>{g.st.stop=1}]]},

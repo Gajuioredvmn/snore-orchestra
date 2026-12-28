@@ -53,6 +53,7 @@ const reactions = {
   chairs: '椅子也舉起來！',
   search: '查一下…打呼會破音嗎？',
   route: '查一下…附近耳鼻喉科',
+  filming: '再來一次！沒按到錄影！',
   scalp: '黃牛票！賣三倍啦！',
   plugs: '耳塞！第二耳半價！',
 };
@@ -294,7 +295,7 @@ const propNames = [
   'crown',
   'hot',
 ];
-const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet'];
+const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet', 'rec', 'fanMo', 'fanYan', 'souvenir'];
 const tile = Object.fromEntries([...propNames, ...texts, ...extras].map((name, i) => [name, i]));
 const textRows = Math.ceil((texts.length + extras.length) / 4);
 const QUADS = 1024;
@@ -397,6 +398,14 @@ function lettering() {
         panel(-74, -7, 102, 11, 5, '#14b4ce');
         panel(-74, 14, 64, 11, 5, '#14b4ce');
         oval(129, 0, 6, 6, '#ffffce');
+      } else if (name === 'rec' || name === 'fanMo' || name === 'fanYan' || name === 'souvenir') {
+        const rec=name==='rec';
+        const pink=name==='fanMo';
+        panel(-204,-54,408,108,25,rec?'#141326':pink?'#a52c59':'#194254','#fff0b6',8);
+        if(rec)oval(-116,0,26,26,'#ff534b');
+        p.font='bold 92px Huninn, sans-serif';
+        p.textAlign='center';p.textBaseline='middle';p.fillStyle=pink?'#ffe4d8':'#fff7ca';
+        p.fillText(rec?'REC':pink?'莫眠 ♡':name==='fanYan'?'班長 ♡':'安可票',rec?38:0,5,rec?190:360);
       } else if (name === 'earplug') {
         panel(-204, -37, 347, 74, 34, '#ffb217', '#512137', 11);
         panel(-206, -22, 279, 23, 11, '#ffea79');
@@ -644,7 +653,9 @@ function aisleReaction(st) {
       prop('stare', x, y - size * V.a * 0.146, size * 0.64, 0.09, k);
       const px = x - size * 0.37, py = y + size * V.a * 0.14;
       prop('snap', px, py, size, 0, 0.55 * k, size);
-      prop('mobile', px, py, size * 1.17, 1.4, k, size * 0.39);
+      const film=st.search==='filming';
+      prop('mobile', px, py, size * 1.17, film?-.13:1.4, k, size * 0.39);
+      if(film)prop('rec',px,py,size*.82,-.13,k,size*.29);
       chain(x + size * 0.2, y + size * V.a * 0.23,
         px + size * 0.13, py + size * V.a * 0.083 * motion * sin(b * 9), size * 0.11, k);
     } else if (d === -1 && st.scalp) {
@@ -683,6 +694,7 @@ function accents(g, st) {
   const age = g.t - range.saleAt;
   st.lift = arc(cl((g.t - range.bounceAt) / 0.4));
   st.plugs = windowAt(age, 0, 2.62, 0.22) * free;
+  st.splash=age>0&&age<.85?age/.85:0;
   st.sale = st.plugs * sm(0.44, 0.75, age);
 }
 
@@ -723,7 +735,8 @@ function seatWave(st) {
       const regular = 1 - (o[6] ? 1 : 0),
         safe = regular * sm(0.04, 0.1, y0) * sm(0.665, 0.51, y0);
       const side = j % 2 ? 1 : -1;
-      const join = st.combo >= 8 + ((i + j) % 3) * 8 && safe > 0.6 && !hush && !away && pulse < 0.05;
+      const far=st.light&&y0<.31;
+      const join = !far && st.combo >= 8 + ((i + j) % 3) * 8 && safe > 0.6 && !hush && !away && pulse < 0.05;
       const hop = join ? st.beat ** 2 : Math.max(0, cos(wave * PI - 3.4 * x0 - 1.36 * i)) ** 4;
       const jump = st.lift * (i % 2 ? 0.38 : 0.48);
       const laugh = sin(b * PI * 0.85 + j * 1.77 + i),
@@ -742,6 +755,11 @@ function seatWave(st) {
         (1 - 0.48 * stack) *
         (o === st.caller ? 1 - sm(0.28, 0.8, st.strength) * sm(0.07, 0.18, q) : 1);
       const sideOut = x0 > 0.5 ? 1 : -1;
+      // 低音把羊連同坐墊往走道推，六點鐘方向的操作區維持原位。
+      if(!far&&reach&&st.lift>.01&&regular){
+        const shove=reach*st.lift*sideOut*(.13+.03*(i%3));
+        x+=w*shove;r+=shove*.48;
+      }
       const go = away * safe * (id % 4 !== 0 ? 1 : 0);
       const emph = pulse * safe * (1 - hush);
       if (go > 0.01) {
@@ -761,13 +779,34 @@ function seatWave(st) {
         const toy = n === 4 ? 'invite' : n >= 7 ? 'camera' : 'heart';
         prop(toy, x + w * 0.29, y - w * V.a * (0.49 + 0.14 * hop), w * 0.47, r + 0.22, a * cheer);
       }
-      if (safe > 0.5) prop('shadow', x, y + w * V.a * 0.49, w * 1.35, 0, a * 0.57, w * 0.39);
+      if (!far && safe > 0.5) prop('shadow', x, y + w * V.a * 0.49, w * 1.35, 0, a * 0.57, w * 0.39);
       sheep(o, x, y, w * scale, r, a, 0.74 + 0.2 * hop + 0.16 * hit, 1 - 0.51 * dive);
+      if(far)continue;
       if (st.plugs > 0.01 && safe > 0.5 && (i + j) % 2 === 1)
         earplugs(x, y - V.a * w * (kind === 1 ? 0.08 : 0.18), w * scale, a * st.plugs);
       if (emph > 0.02 || go > 0.02) {
         react(st, x, y, w * scale, kind, a * Math.max(go, emph), i + j, side);
         if (emph > 0.3 || go > 0.02) continue;
+      }
+      if (safe>.68 && w>.066 && !hush && !st.light && pulse<.1 && !away) {
+        // 高音初到，還來不及戴耳塞的羊先噴一口飲料。
+        if (st.splash && id%5===1 && st.plugs>.05) {
+          const u=st.splash,d=-sideOut,v=w*V.a,alpha=a*st.plugs;
+          prop('toast',x-d*w*.33,y+v*.17,w*.51,r-d*.28,alpha);
+          for(let m=0;m<3;m++) {
+            const z=cl(u*1.32-m*.139);
+            prop('bubble',x+d*w*(.09+z*.87),y-v*(.1+arc(z)*(.28+m*.145)),
+              w*(.125-.014*m),0,alpha*arc(z)*motion,w*.114)
+          }
+          continue
+        }
+        if (n>=5 && st.cheering && id%7===3 && story>.26) {
+          const flag=n===8&&id%2?'souvenir':(id%3?'fanMo':'fanYan');
+          const h=y-V.a*w*(.55+.13*hop);
+          prop(flag,x,h,1.49*w,r*.56,a,w*.45);
+          for(const d of [-1,1])prop('hoof',x+d*w*.45,h+w*V.a*.17,w*.16,r,a,w*.16);
+          continue
+        }
       }
       // 拍照和打電話的觀眾仍保留原來的動作，小羊也繼續從椅子後探頭。
       if (join && !(n === 1 && id % 3 === 1 && q > 0.31 && q < 0.85) &&
@@ -905,7 +944,7 @@ function say(st) {
 }
 function roseRain(st, amount) {
   const { motion, b } = st;
-  for (let j = 0; j < 24; j++) {
+  for (let j = 0; j < 24; j+=st.light?2:1) {
     const f = (j * 0.61803 + b * 0.042 * motion) % 1;
     const w = 0.016 + 0.024 * (0.5 + 0.5 * sin(j * 8.13));
     prop(
@@ -1601,7 +1640,9 @@ export function audience(g, u, level, strength, hit, motion) {
     end,
     hit,
     strength,
-    search: event === 'miss' && g.searchAt === g.ovation.at ? (n % 2 ? 'search' : 'route') : '',
+    light: !!g.lightFX,
+    cheering: g.blend>=100 && b%16>=8,
+    search: event === 'miss' && g.searchAt === g.ovation.at ? (n>=4?'filming':n%2?'search':'route') : '',
     scalp: event === 'chairs' || (event === 'perfect' && g.combo >= 24 && g.combo < 60),
     lift: 0,
     plugs: 0,

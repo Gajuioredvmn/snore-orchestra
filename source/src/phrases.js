@@ -43,6 +43,11 @@ export function groupNotes(g,until){
 }
 
 // 遲按時只縮短這一口的間隔，取樣本身永遠等速。譜面顯示也用同一比例。
+export function shortAttack(n,gap){
+  // 密拍遲按時保住本音的起音。只縮去裝飾音，不把下一顆預先唱出來。
+  const limit=n.turns?.length ? .035 : .116;
+  return n.ty!=='hold'&&n.T!=null&&gap<limit&&gap<n.boundary-n.t-.005
+}
 export function timing(n,gap){
   const step=(n.ty==='hold'?n.e:n.boundary)-n.t,span=n.line?.span||0;
   const window=n.harmony?Math.min(.74,step):span;

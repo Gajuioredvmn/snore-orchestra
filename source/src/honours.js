@@ -28,12 +28,13 @@ export function award(n,r,sv){
     if(!owned[key]&&check(n,r)){owned[key]=1;fresh.push(name)}
   }
   const count=titles.filter(([key])=>owned[key]).length;
-  const label='稱號收藏　'+count+' / '+titles.length+'　›';
+  const label=titleCount(count);
   $('#open-titles').textContent=label;
   $('#r-titles').textContent=fresh.length?'新稱號　'+fresh[0]+(fresh.length>1?' 等 '+fresh.length+' 個':'')+'　›':label;
   $('#r-timing').textContent=report(r.feedback);
   return fresh
 }
+const titleCount=count=>'稱號收藏 '+count+'/'+titles.length+' ›';
 export function initTitles(sv){
   const open=()=>{
     const list=$('#title-list');
@@ -48,5 +49,5 @@ export function initTitles(sv){
   };
   $('#r-titles').onclick=$('#open-titles').onclick=open;
   $('#close-titles').onclick=()=>hide('#titles');
-  $('#open-titles').textContent='稱號收藏　'+titles.filter(([k])=>sv.titles?.[k]).length+' / '+titles.length+'　›'
+  $('#open-titles').textContent=titleCount(titles.filter(([k])=>sv.titles?.[k]).length)
 }

@@ -11,7 +11,7 @@ const cast = [
   ['yu', 'lei', 'mi'],
   ['gan', 'liu', 'mian', 'fan', 'cai', 'meng', 'jie', 'tong', 'mi'],
 ];
-const finish = [0, 160, 132, 148, 304, 276, 83, 171, 223];
+export const finish = [0, 160, 132, 148, 304, 276, 83, 171, 223];
 
 export async function responseBank(song, load) {
   const roles = cast[song] ?? [];
