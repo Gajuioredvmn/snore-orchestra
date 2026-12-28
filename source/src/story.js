@@ -209,7 +209,7 @@ async function credits(final){await black(true,.6);const c=$('#cr');c.innerHTML=
   if(final){await play(async s=>{ // 彩蛋：垃圾車
       await shot('c6',[1,.10,0],{cam:{z:1.45,y:0}});const st=G.st,mo=P('mo');for(const k of['yan','fan','zhen','xia','cai']){P(k).h.mesh.visible=st.C['walk_'+k].mesh.visible=false}zz(mo,1.2);await s.sleep(1.2);const b=await A.get('truck.mp3').catch(()=>null);let m;if(b){const x=AU.ctx.createBufferSource();x.buffer=b.b;const g=AU.ctx.createGain();g.gain.setValueAtTime(.05,AU.ctx.currentTime);g.gain.linearRampToValueAtTime(.8*AU.vol.mus,AU.ctx.currentTime+5);x.connect(g);g.connect(AU.lim);x.start();m={s:x,n:g}}sub('','♪ 垃圾車來了',2.6);await s.sleep(4.2);mo.lidT=.5;mo.wT=.2;mo.mood=.5;await s.sleep(.7);camTo({z:1.0,y:0},.35,'o');for(const[k,x,dy]of[['yan',0,0],['fan',-.44,.34],['zhen',.45,.34],['cai',-.86,.62],['xia',.86,.62]]){const p=P(k);walk(st,k,x,0,0,-x*.55,dy);up(p,.7);p.mood=.8;p.puff(.6)}if(m)A.cut(m,.12);shout('噓——！');G.kick=1;voice('fan_o2',{g:1.3});sfx('swish',.9,.7);await s.sleep(1.6);mo.lidT=0;mo.sT=1;mo.mood=0;await s.sleep(1.4);sub('nar',TX.nar_end[1],3);voice('nar_end');await s.sleep(2.6);await black(true,1.4)},{skip:true})}}
 // ---- 遊戲中的對外介面 ----
-// 只在有人演奏時才讓角色插話。雙人換邊會留幾秒沒有按鍵的空白。
+// 只在有人演奏時才讓角色插話。舊收藏的雙人換邊仍保留原本的停頓。
 function performing(){
   const g=G.g;
   return !!g?.run&&!g.dead&&(g.t-g.lastPlayed<(g.D?3:1.25)||
@@ -488,7 +488,7 @@ const seg=()=>{
     (pk.n===4?'點頭就能唱，同拍用兩指，長音按住':'橘羊一起按到「放！」，大羊爆開再連點'):
     (pk.n===7?'同拍點一人，大羊爆開再連點':'同拍點一人，橘羊按到「放！」');
   if(pk.n===5)$('#pick .ds small').textContent=pk.d?'左右一起揮，鍵盤用 WASD 和方向鍵':'箭頭進圈就揮，鍵盤用方向鍵';
-  document.querySelectorAll('.df button').forEach(b=>b.classList.toggle('on',+b.dataset.h===pk.h));document.querySelectorAll('.wh button').forEach(b=>b.classList.toggle('on',+b.dataset.w===pk.d));const s=document.querySelectorAll('.df span');s[0].innerHTML=pk.d?'一人管一半的床<br>大羊要一起點':'大家睡很沉<br>第一次玩選這個';s[1].innerHTML=pk.d?([4,7].includes(pk.n)?'固定左右<br>輪流接快音':'音很多<br>中途還會換邊'):'音很多<br>一碰就醒'};
+  document.querySelectorAll('.df button').forEach(b=>b.classList.toggle('on',+b.dataset.h===pk.h));document.querySelectorAll('.wh button').forEach(b=>b.classList.toggle('on',+b.dataset.w===pk.d));const s=document.querySelectorAll('.df span');s[0].innerHTML=pk.d?'一人管一半的床<br>大羊要一起點':'大家睡很沉<br>第一次玩選這個';s[1].innerHTML=pk.d?'固定左右<br>輪流接快音':'音很多<br>一碰就醒'};
 // ---- 圖鑑 ----
 const WH={fan:1,zhen:1,xia:1,lai:2,du:2,cai:2,ke:2,hu:3,meng:3,fang:3,yao:3,yan:3,ba:4,ma:4,jie:4,dog:4,baby:4,wen:6,bao:6,lun:6,tong:6,yu:7,mi:7,lei:7,bian:7,hou:8,gan:8,guo:8,liu:8};
 const GL=[['fan','范統','夢裡永遠在點餐。音域：低音號到地板。'],['zhen','甄會睡','髮捲是她的共鳴箱，買一送一。'],['xia','夏一跳','門牙缺縫，天生的短笛。被自己的鼾聲嚇醒過。'],['lai','賴床','鼾聲裡聽得出 KPI。'],['du','杜估','會在每一小節的第四拍點頭。'],['cai','蔡籃','八十歲，顫音是歲月給的。'],['ke','柯艾','身高一八八，打呼像小貓。請保密。'],['hu','胡嚕','有人以為是坦克車。'],['meng','孟華','睡著還在答數，節奏感全連最好。'],['fang','方琵','不是他。真的不是他。'],['yao','姚亞','用臼齒打沙鈴的工程師。'],['yan','嚴肅','站著也能睡的低音長號。他本人不知道。'],['ba','莫吵','唯一比電視大聲的東西。'],['ma','莫念','鼾聲是連音，中間不換氣。'],['jie','莫煩','高音一飆，連狗狗都想跟唱。'],['dog','莫吠','會跟著救護車唱二部。'],['baby','莫哭','奶嘴一吸一放，全團最準。'],['mo','莫眠','終於睡著的那天才錄到。'],['wen','溫書','讀到第一頁就睡著，三年都是第一頁。'],['bao','鮑旨','報紙是他的棉被，頭版最保暖。'],['lun','倫雯','夢裡也在按存檔。'],['tong','童樺','故事講到一半，換她講夢話。'],['yu','余告','看過的電影只剩片名，打呼倒是很完整。'],['mi','包米華','爆米花是他的枕頭，甜的那一邊比較軟。'],['bian','卞偉','每一部片，都從片尾開始看。'],['lei','雷翩','帶了三包面紙，睡到散場一張沒用。'],['hou','侯珍','早上五點來排隊。看診三分鐘，睡覺三小時。'],['gan','甘茂','他說他沒有感冒。鼻子說有。'],['guo','郭敏','對貓過敏，對花過敏，對早起最過敏。'],['liu','劉畢水','看到針筒會哭。看到醫生睡著，就不哭了。']].filter(g=>(WH[g[0]]||0)<6||OP[WH[g[0]]]);

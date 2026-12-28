@@ -86,7 +86,7 @@ function tone(song,lane,q,pcm,src,count,rate,focus){
 }
 
 // 主音保持原錄音的起音與喉音。連音短暫交疊，跳音在原譜收尾處開始退弱。
-export function lead(wave,pcm,rate,offset,clip,at,room,written,v,tail,light=false,song,lane,q,focus,right){
+export function lead(wave,pcm,rate,offset,clip,at,room,written,v,tail,light=false,song,lane,q,focus,right,fadeIn=0){
   const pos=Math.round(at*rate),src=Math.round((offset+clip[1])*rate);
   const count=Math.min(wave.length-pos,Math.round(Math.min(clip[2],room+tail)*rate));
   // 鼾聲的起音已有 9 毫秒吸氣。讓前一音在相接時仍保有氣流，
@@ -94,13 +94,15 @@ export function lead(wave,pcm,rate,offset,clip,at,room,written,v,tail,light=fals
   const voice=tone(song,lane,q,pcm,src,count,rate,focus);
   const fade=Math.min((tail?tail+.003:.052)*rate,count*.36);
   const start=Math.max(0,Math.min(room,written)*rate);
+  const attack=fadeIn*rate;
   const soft=light?.50:.32;
   const slope=soft/Math.max(1,room*rate-start);
   for(let k=0;k<count;k++){
     const a=k<=start?1:1-Math.min(soft,(k-start)*slope);
     const x=Math.min(1,(count-k)/fade);
     const release=tail?x*(2-x):x*x*(3-2*x);
-    const x0=(voice?voice[k]:pcm[src+k])*v*a*release;
+    const rise=k<attack?Math.sqrt(k/attack):1;
+    const x0=(voice?voice[k]:pcm[src+k])*v*a*release*rise;
     wave[pos+k]+=x0;
     if(right)right[pos+k]+=x0
   }

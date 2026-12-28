@@ -2,6 +2,7 @@ import {reportCard,mountStudy} from './review.js';
 import {cameo} from './cameo.js';
 import {roundAt} from './answers.js';
 import {setControls,thumbHUD} from './thumb.js';
+import {layout as latestLayout,relay} from './relay.js';
 import {cinemaPart} from './cinema-part.js';
 import {passages,passageNotes} from './practice.js';
 import {demonstration,collectScene} from './program.js';
@@ -121,12 +122,13 @@ function hud(g,t){
 export async function charts(){return ch||(ch=await pullJ('a/ch.json?v=touch1'))}
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();prepareAudience();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
 export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadSong(d.song),A.loadTune(d.song),[3,5].includes(n)&&A.loadGrit(),charts(),A.json(`m${d.song}.json`)])}
-function sheet(song,hard,duo,layout=7){
+function sheet(song,hard,duo,layout=latestLayout){
   const c=ch[song],score=AU.J['m'+song+'.json'],key=duo?(hard?'X':'D'):(hard?'H':'E');
   if(song===7&&layout>=7)return cinemaPart(c,score,key);
+  if(song!==4&&layout>=latestLayout)return relay(song,c,score,key);
   return {notes:c[key],score,own:c.o[key]}
 }
-export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand,layout=7){
+export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand,layout=latestLayout){
   const d=DEF[n],part=sheet(d.song,hard,duo,layout);
   let {notes}=part;
   // 舊收藏仍用當時三個獨立按鍵的譜，保留原來的輸入和演出。

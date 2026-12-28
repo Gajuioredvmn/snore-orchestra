@@ -185,7 +185,16 @@ function trill(n,list,gap,dur,lane,combo){
     const v=(i?.92:1)*(.73+.27*q.v/n.v);
     const release=next?Math.min(.014,d*.2):tail;
     // 原始主音保持在中間，雙耳的和聲分開。聲部只在這一顆音裡面發聲。
-    if(voices)lead(left,data,rate,bank.o,clip,at,d,written,v*.70,release,false,s,lane,q,AU.focus,right);
+    if(voices){
+      // 取樣短於按住時間時，讓另一人用同音接手。兩人都在同一個可截斷的緩衝區裡。
+      const partner=n.ty==='hold'&&d>clip[2]+.008?(lane+1)%Object.keys(TU.j.s).length:null;
+      const answer=partner!=null&&TU.j.s[partner].find(x=>x[0]===q.T);
+      if(answer){
+        const join=Math.min(clip[2]-.088,d*.55),overlap=.078;
+        lead(left,data,rate,bank.o,clip,at,join,written,v*.70,overlap,false,s,lane,q,AU.focus,right);
+        lead(left,data,rate,bank.o,answer,at+join,d-join,d-join,v*.68,release,false,s,partner,q,AU.focus,right,overlap)
+      }else lead(left,data,rate,bank.o,clip,at,d,written,v*.70,release,false,s,lane,q,AU.focus,right)
+    }
     if(quiet)continue;
     const gain=v*depth*(n.ty==='co'||n.ty==='ges'?.45:n.pair?.72:1);
     if(n.hush)continue;
@@ -278,7 +287,10 @@ export function cut(s,t=.04){
   s.cut=true;
   if(s.echo)cut(s.echo,t);
   const n=now(),g=s.n.gain;
-  if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(n);
+  // 合成的樂句本身已有收尾，增益是定值。明確標出放手的時刻，
+  // 避免瀏覽器把下方的淡出從上一個增益事件就開始算。
+  if(s.part?.fade===0)g.setValueAtTime(s.part.v,n);
+  else if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(n);
   else{const v=g.value;g.cancelScheduledValues(n);g.setValueAtTime(v,n)}
   g.linearRampToValueAtTime(0,n+t);
   try{s.s.stop(n+t+.002)}catch{}

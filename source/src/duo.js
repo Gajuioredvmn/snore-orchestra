@@ -1,4 +1,4 @@
-// 雙人：同一床人，一人指揮一半。各自算羊、共用一個月亮；大羊要兩個人一起點；中間的縫線會移動；淺眠會換邊
+// 雙人：同一床人，一人指揮一半。各自算羊、共用一個月亮；大羊要兩個人一起點；中間的縫線會移動；舊收藏的淺眠譜才換邊
 import {V} from './gl.js';
 import {emit,im,plate,AT} from './fx.js';
 import {sfx,songT} from './audio.js';

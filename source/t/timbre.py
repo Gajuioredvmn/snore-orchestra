@@ -30,6 +30,30 @@ CHECK_VOICE = """
       for(let i=0;i<out.length;i++)out[i]=(out[i]+r[i])*.5;
     }
     const tones=[q,...group],last=tones.at(-1);
+    if(q.reel!=null){
+      // 電影院追逐段疊了高八度。左右聲道的聲像已知，獨唱時消掉高音再對照原取樣。
+      const length=Math.min(q.line.span,end-q.t-late);
+      test(Math.abs(x.len-length)<1/sr,'追逐段音長');
+      const L=x.buffer.getChannelData(0),R=x.buffer.getChannelData(1);
+      for(const [i,tone] of tones.entries()){
+        const at=Math.round((tone.t-q.t)*sr*length/q.line.span);
+        const until=tones[i+1]?.t??(q.t+q.line.span);
+        const span=Math.min(until-tone.t,i?tone.e-tone.t:q.md)*length/q.line.span;
+        const count=Math.floor(span*(span>.30?.99:span<.139?.86:.81)*sr);
+        const clip=j.s[q.soloist??l].find(a=>a[0]===tone.T);
+        test(clip&&at>=0&&at<L.length,'缺少追逐段取樣 '+tone.b);
+        const ref=Math.round((bank.o+clip[1])*sr);
+        let dot=0,ref2=0,signal=0;
+        for(let k=0;k<Math.min(sr*.018,count)&&at+k<L.length;k++){
+          const env=Math.min(1,k/(sr*.004),(count-k)/Math.min(.38*count,.029*sr));
+          const a=L[at+k]*1.09-R[at+k]*.91,b=data[ref+k]*env*(.81+.34*(1-k/(sr*.07)));
+          dot+=a*b;ref2+=b*b;signal+=a*a
+        }
+        test(signal>.00001&&Number.isFinite(dot),'追逐段沒有出聲 '+tone.b);
+        if(AU.solo==='leads')test(dot/Math.sqrt(signal*ref2)>.998,'追逐段主音偏離原聲 '+tone.b)
+      }
+      return
+    }
     const room=end-q.t,span=q.line.span;
     const scale=Math.min(1,(room-late)/(q.harmony?Math.min(.74,room):span));
     const stop=span>room?span-late:span*scale;
@@ -100,9 +124,16 @@ SONG = """async n => {
       const test=(ok,msg,q)=>check(ok,mode+' '+msg+(q?' @'+q.b:''));
       const players=g.N.filter(x=>['tap','hold','sw','fl','ges','co'].includes(x.ty));
       const score=g.mel.mel.filter((q,i,a)=>!i||q[0]!==a[i-1][0]);
-      test(g.mt.length===score.length,'旋律長度');
-      for(const [i,q] of g.mt.entries()){
-        const [beat,d,m]=score[i],shift=j.tr.findLast(([x])=>x<=beat)[1];
+      // 電影院片頭與預告片借用本關快板，回查來源音高。其餘音仍比對位置及音長。
+      const cut=b=>n===7&&[[0,16],[24,40],[48,56],[64,72],[79.5,88],[129,130]].some(([a,z])=>b>=a&&b<z);
+      const local=g.mt.filter(q=>!cut(q.b)),written=score.filter(([b])=>!cut(b));
+      test(local.length===written.length,'旋律長度');
+      for(const q of g.mt.filter(q=>cut(q.b))){
+        const raw=score.find(([b])=>b===q.reel);
+        test(raw&&q.T===raw[2]&&q.m===raw[2]&&q.e>q.t,'引用快板的音高或音長',q)
+      }
+      for(const [i,q] of local.entries()){
+        const [beat,d,m]=written[i],shift=j.tr.findLast(([x])=>x<=beat)[1];
         test(q.b===beat&&q.m===m&&q.T===m+shift&&q.e===bm.T(beat+d),'音高或音長',q);
       }
       test(!g.auto?.length,'仍有自動接唱的音符');
@@ -136,7 +167,7 @@ SONG = """async n => {
           test(q.tones.every(m=>family[m]),'缺少伴奏音色',q);
           continue;
         }
-        const curr=q.mh?g.mt.find(x=>Math.abs(x.b-q.b)<.13&&q.m===x.m)
+        const curr=q.reel!=null?g.mt[q.source]:q.mh?g.mt.find(x=>Math.abs(x.b-q.b)<.13&&q.m===x.m)
                        :g.mt.findLast(x=>x.t<=q.t+.0001);
         const note=curr&&q.t<curr.e?curr:null;
         test(q.T===(note?.T??null),'額外拍點改變旋律或休止',q);
@@ -145,6 +176,11 @@ SONG = """async n => {
         const end=g.N.find(a=>a.t>q.t+.002)?.t??Infinity;
         test(q.boundary===end,'未依下一個不同時刻的操作收音',q);
         if(!q.turns)continue;
+        if(q.reel!=null){
+          const run=g.mt.filter(a=>a.t>q.t+.001&&a.t<Math.min(end,q.ty==='hold'?q.e:Infinity)-.001);
+          test(run.length===q.turns.length&&run.every((x,k)=>x===q.turns[k]),'追逐段漏音或越過下一拍',q);
+          continue
+        }
         test(q.mh&&(['tap','fl','ges','co','hold'].includes(q.ty)||q.ty==='sw'&&q.k===3&&[7,8].includes(n))&&
              q.turns.length<=(q.ty==='hold'?7:q.ty==='sw'?4:3),'不該帶裝飾音',q);
         const expected=g.mt.filter(a=>a.t>q.t+.003&&a.t<end-.004);
@@ -439,7 +475,10 @@ SESSION = """async n => {
         AU.fake=family.t=q.t;
         family.down(17,0,0,0);
         family.up(17,0);
-        const sung=clips.filter(c=>c.bus===AU.sn);
+        // 漏拍留下的失控鼾聲會在下一個成功鍵上被模仿一次。
+        const echo=clips.filter(c=>c.bus===AU.sn&&c.buffer===AU.rogue.b);
+        check(echo.length===(q===bass?1:0)&&echo.every(c=>c.len/c.rate<=.1851),'模仿聲次數或長度 @'+q.b);
+        const sung=clips.filter(c=>c.bus===AU.sn&&c.buffer!==AU.rogue.b);
         check(q.s===1&&sung.length===1&&sung[0].len>.12&&sung[0].len<=q.boundary-q.t+(q.voice?0:.036)+.0001,
               '接唱無聲或越過下一拍 @'+q.b);
       }

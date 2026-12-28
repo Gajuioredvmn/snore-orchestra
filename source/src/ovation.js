@@ -1,3 +1,4 @@
+import {layout} from './relay.js';
 import {noteEvent} from './program.js';
 // 每次演奏有自己的觀眾。沿用原判定，回饋完全由這一局已判定的音符決定。
 import { AU, songT } from './audio.js';
@@ -145,7 +146,7 @@ function choices(g, tape, playback) {
 }
 const actions = ['update', 'down', 'move', 'up'];
 export function record(g) {
-  const tape = { layout: g.st.song===7?7:6, hand:g.hand||0, stream: [], choices: [], previous: {}, off: AU.off };
+  const tape = { layout, hand:g.hand||0, stream: [], choices: [], previous: {}, off: AU.off };
   choices(g, tape, false);
   const pick = g.laneAt.bind(g);
   let entry;

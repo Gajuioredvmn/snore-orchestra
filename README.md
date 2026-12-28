@@ -1,27 +1,39 @@
 # 打呼交響樂團
 
-**[直接玩《打呼交響樂團》](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2)**
+**[直接玩《打呼交響樂團》](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1)**
 
 把打呼的人指揮成一支交響樂團。手機網頁節奏遊戲，直式玩，建議戴耳機。
 
 莫眠三年沒睡。睡不著的他發現，隔壁床的呼嚕聲，剛好是莫札特。
 
+## 接唱與長音
+
+[六關新舊版對照試聽](https://gajuioredvmn.github.io/snore-orchestra/carry.html)　[試玩音樂廳](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#play-5)　[從中段練接唱與指揮](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-5)
+
+試聽室的兩排短線代表新舊兩版的出手位置。播放時可隨時切換，同一首曲子會從同一拍接著唱。音樂廳收錄的是四個長音之前的 28 秒，從 24 次出手增加到 50 次。
+
+〈快樂頌〉的熟睡單人譜有 243 次出手。點人頭唱主旋律，遇到青羊就讓低鼾回一句。中段接力之後，四隻橘羊從左到右各唱兩拍，按到「放！」再換下一位。長音唱到一半，另一個人可能用同一個音高接手，按住原來那個人就好。
+
+- [區間車進站](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1&part=2#practice-2)時聽最後三個長音。山屋也加了低鼾，教召只在班長沒照到的床上加音符。
+- [圖書館連翻八頁](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1&part=2#practice-6)的熟睡單人譜在兩次撥頁間加了單點。[診所叫號](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1&part=2#practice-8)後有低聲部回話，點中對應的人才會唱。
+- 雙人淺眠各守一邊，原來給換邊的空檔改成兩邊接唱。山屋只有三張床，中間那張輪流照顧。已收藏的演出保留錄製時的譜面與換邊規則。
+
 ## 安可二・電影院
 
-[直接玩電影院](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#play-7)　羅西尼〈威廉・泰爾序曲〉
+[直接玩電影院](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#play-7)　羅西尼〈威廉・泰爾序曲〉
 
 第一拍就進入騎兵快板。聽低鼾踏馬蹄，高聲部唱出同一條旋律。開頭兩隻橘羊按住三拍，看到「放！」就鬆手，桶口一響，鼾聲把第四拍唱完。滑過整排時，聽誰在追查不見的爆米花。台詞會在畫面下緣跟著亮，照平常的方式點人頭就能接唱。
 
-[直接練中段接唱](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2&part=2#practice-7)　從第一拍算起約第 38 到 70 秒，熟睡單人版有 67 次出手。預告片左右接唱，橘羊按住一拍，看到「放！」鬆手唱出尾音。兩次長音之後，三聲短鼾先往下唱，第二次再往上。雙人淺眠版固定左右，舊收藏仍會照原來的安排換邊。
+[直接練中段接唱](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1&part=2#practice-7)　從第一拍算起約第 38 到 70 秒，熟睡單人版有 67 次出手。預告片左右接唱，橘羊按住一拍，看到「放！」鬆手唱出尾音。兩次長音之後，三聲短鼾先往下唱，第二次再往上。雙人淺眠版固定左右，舊收藏仍會照原來的安排換邊。
 
 ## 這次怎麼玩
 
 - 點到角色的頭，才會唱出那顆羊的旋律。每關有一段獨奏，接著讓全團進來。看到「學你打」時，另一張床會照前四拍的間隔和時差接唱。漏拍時那個人會亂打呼，接回來的第一聲還可能被隔壁學走。金色羊前一拍按對，全團一起吸氣，最後那一拍交給你。
 - 山屋的熊加入低音，末班車廣播開始跳針，士兵把班長打呼錄成鈴聲。回到客廳，電視剛好在轉播教召寢室。音樂廳的第一小提琴開始懷疑人生，圖書館用「噓」打節奏，電影院預告本片，最後診所連心電圖和醫師都在跟拍。只要照常演奏，道具和觀眾都不用按。
 - 結算或失敗時，選「失誤慢放」看四分之一速的落點圖。薄荷綠標出目標，粉紅標出實際觸控，提早和延後都用毫秒顯示。也能直接按「重練」練習這場失誤最集中的八拍。遇到跨界的手勢會保留整段，練習不計分。
-- [夢境放映室](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#finale)最上方按「看結局」，可直接看新碟發行和莫眠留下的評論。沿用原本的片尾問句，最後一則評價寫在手機畫面上。
+- [夢境放映室](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#finale)最上方按「看結局」，可直接看新碟發行和莫眠留下的評論。沿用原本的片尾問句，最後一則評價寫在手機畫面上。
 
-- 八關都有一段鬥鼾，從「領唱」「模仿」「搶唱」一路到全員上場。試試[第四關](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#play-4)，聽爸爸拉長音、媽媽學他，狗狗再用短鼾搶答。每個樂句跟著命中的那顆羊進來，沒接到的拍子只會亂鼾。
+- 八關都有一段鬥鼾，從「領唱」「模仿」「搶唱」一路到全員上場。試試[第四關](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#play-4)，聽爸爸拉長音、媽媽學他，狗狗再用短鼾搶答。每個樂句跟著命中的那顆羊進來，沒接到的拍子只會亂鼾。
 - 尾段約二十秒，低鼾、高聲和鼻音陸續加入。伴唱會先收一下，看到金色小羊時照原本的方式點或按住，就能帶出金色合奏。電視、餐具和觀眾席都不用點。
 - 「設定」可以分開調「落速」「提示」和「音場」。落速只改變小羊飛來的速度，音樂和判定時間不變。連點的 ×2 包含眼前這一下，短虛線箭頭提示下一個要點的人，看到粉紅羊才需要滑。
 - 觸控裝置預設「手機喇叭」，把低鼾的泛音和說話的子音襯出來。用耳機也可以切回「原音」。莫眠、班長和大家說夢話的錄音都保留。
@@ -60,9 +72,9 @@
 - 在設定中把「場景」拉到零可關掉新加的碎念和物件節奏，原有夢話和班長巡房仍保留。「說話」和「節拍」分別控制人聲與環境節奏的總音量。
 - 漏掉小羊，該角色就會失控亂鼾一聲。每次呼吸的速度、起伏和長短會變，連續漏掉同一人時會更大聲。再按準他，立刻收回旋律。空拍不會平白冒出鼾聲。
 - 「熟睡」的按鍵較少，「淺眠」需要自己打更多快音。帶 ♪ 的小羊點一下就能唱一小組音，最多四個音，下一隻羊到達前就會唱出這一組的最後一個音。漏掉這一下，整組旋律都不會出現。
-- 連續命中時，上一個音的尾巴會輕輕疊到下一個音的開頭。原譜的長休止保留。第三關巡房的班長和各關的夢話沿用原配音，可在設定裡調整「說話」音量。
+- 連續命中時，上一個音的尾巴會輕輕疊到下一個音的開頭。第三關巡房的班長和各關的夢話沿用原配音，可在設定裡調整「說話」音量。
 - 第三關看班長的手電筒。開場他先掃過床鋪，看到「噓！」才要避開那張床。尾段照向全寢時，聽腳步抓下一拍。姚亞磨牙時按住左右搓，鍵盤則按住 K，交替按 ← 和 →。每次換向會換一聲短擦或重咬，碰到旋律拍就有隊友接唱。按著不動不會連唱。
-- 第一、二、七關的單人譜也有青羊。主旋律歇一下的時候，照常點那個角色的頭，就會聽到低鼾。
+- 山屋、區間車、音樂廳、電影院和安眠診所也有青羊。主旋律歇一下的時候，照常點那個角色的頭，就會聽到低鼾。
 - 第四樂章裡，白羊唱主旋律，青色雙音符小羊唱低音或和弦。照常點頭、按住長音。標準操作時，兩隻羊同時到，就用兩根手指一起點。鍵盤從左到右是 D、F、J、K。家人跟著你的節奏踏腳。點中幾個特定拍子，電視會跟著報數、播新聞，寶寶莫哭也會哇一聲。這些插曲不需要另外操作，音量由設定裡的「說話」控制。
 - 遇到粉紅羊，照箭頭從第一人滑到最後一人。換向時再滑回來。暫停中如果放開長音，恢復後可以按回原位，看到「放！」再鬆手。
 - 終樂章的指揮段，單人可以用方向鍵。雙人要在左右兩側一起揮，鍵盤左側用 W、A、S、D，右側用方向鍵。單人淺眠的三聲齊奏只要兩指，右邊那隻羊會帶出第三聲。
@@ -86,14 +98,14 @@
 
 | 試練連結 | 第一段 | 第二段 |
 |---|---|---|
-| [山屋](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-1) | 長短換氣 | 三床接力 |
-| [區間車](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-2) | 過彎四連滑 | 進站長音 |
-| [教召](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-3) | 夜哨磨牙 | 班長打盹 |
-| [客廳](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-4) | 中段接唱 | 全家收尾 |
-| [音樂廳](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-5) | 第一次指揮 | 快板齊奏 |
-| [圖書館](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-6) | 輕撥書頁 | 連翻八頁 |
-| [電影院](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-7) | 爆米花連打 | 中段接唱 |
-| [診所](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#practice-8) | 連號滑音 | 急診叫號 |
+| [山屋](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-1) | 長短換氣 | 三床接力 |
+| [區間車](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-2) | 過彎四連滑 | 進站長音 |
+| [教召](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-3) | 夜哨磨牙 | 班長打盹 |
+| [客廳](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-4) | 中段接唱 | 全家收尾 |
+| [音樂廳](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-5) | 接唱與指揮 | 快板齊奏 |
+| [圖書館](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-6) | 輕撥書頁 | 連翻八頁 |
+| [電影院](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-7) | 爆米花連打 | 中段接唱 |
+| [診所](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#practice-8) | 連號滑音 | 急診叫號 |
 
 正式過關可以收集 11 個隱藏稱號。在結算單或「設定」裡的「稱號收藏」可看已解鎖的稱號和提示。
 
@@ -103,7 +115,7 @@
 
 連鼾時紅椅上的羊會逐排加入拍手，兩側有羊拿出三角鐵和爆米花桶。從音樂廳起，莫眠和班長的應援團輪流舉牌。婚禮的新人會跟拍跳舞，診所最後幾拍連觀眾也睡著了。連續失誤時，牠們會舉票要求退費。圖書館婚禮的新郎在典禮上睡著，最後的安可連觀眾都睡倒，剩莫眠一人清醒。
 
-[看八張謝幕照，選關試玩](https://gajuioredvmn.github.io/snore-orchestra/ovation.html)　[直接到圖書館參加婚禮](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#play-6)
+[看八張謝幕照，選關試玩](https://gajuioredvmn.github.io/snore-orchestra/ovation.html)　[直接到圖書館參加婚禮](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#play-6)
 
 在紅椅子上找戴禮帽和繫粉紅蝴蝶結的兩隻羊。山屋只剩一個位子，牠們擠著坐。上了末班車，兩邊家族都來了，伸手想牽對方還牽到阿嬤。到了教召寢室，班長一轉身，全場裝睡，等他自己睡著才敢牽手。
 
@@ -122,7 +134,7 @@
 - 新的八集短劇跟著青帽小羊和墨鏡舅舅，從前排擋住視線到開公司，與求婚、婚宴等故事穿插。每關另有舞台笑點。點錯時角色短暫皺眉，漏拍會冒出失控的鼾聲。連續漏拍的紀錄留在圖鑑，接回旋律時大家鬆一口氣。操作區不會增加道具或新任務。
 - 「搞笑事件」收錄八集觀眾席短劇、八個台上笑點與六項演奏紀錄。演到對應段落就能解鎖。前十六段可用熟睡譜重新演出。「十秒精華」和「完整演奏」會重播你的操作。
 - 每次過關都會自動挑選十秒精華，優先保留完整長音、碎念和多人合奏，盡量避開漏拍。想保留這一場，請在結算時按「☆ 收藏這場」。操作和判定時間記錄在本機瀏覽器的 IndexedDB，不能跨裝置。清除網站資料會一併移除收藏。若瀏覽器限制寫入，請留意按鈕下方的提示。
-- [八關試映](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#theatre)可單獨看各幕。最後一關謝幕後會進入[片尾彩蛋](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#finale)。試映不改主遊戲進度。
+- [八關試映](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#theatre)可單獨看各幕。最後一關謝幕後會進入[片尾彩蛋](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#finale)。試映不改主遊戲進度。
 - `program.js` 管理場次和手勢。`library.js` 負責獨立收藏與放映室。`expression.js` 控制各聲部表情。`interludes.js`、`business.js` 和 `epilogue.js` 分別處理台上笑點、謝幕表情和最後的安可。
 
 觀眾席會跟著實際唱出的低音整排彈起來。高音一多，前排戴上耳塞，還有羊趁機擺攤。連擊時有黃牛票，連續漏拍時有觀眾拿手機查下一場。第六關看新娘怎麼叫醒新郎，安可別急著走，清潔羊也有戲。
@@ -131,9 +143,9 @@
 
 - 本機測試時，從專案根目錄啟動 `python -m http.server 8000 --bind 127.0.0.1`，在瀏覽器開啟[主選單](http://127.0.0.1:8000/)。
 - 在網址尾端加上 `#play-1` 到 `#play-8` 可以直接試玩對應關卡，預設略過劇情。`#family` 會勾選第四關劇情。試玩時不會覆寫主遊戲存檔。
-- [直接進入教召寢室](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#play-3)可選單人或雙人。[班長巡房](https://gajuioredvmn.github.io/snore-orchestra/patrol.html#chorus)收錄班長、磨牙和全寢合奏三段新舊版對照。點波形切換，點圖可以看大圖。
-- [第四樂章](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#play-4)開頭，媽媽和狗狗第一次同時出現時，只按 F，放過 K，就能聽到狗狗跑調。
-- [練習第四關的接唱](https://gajuioredvmn.github.io/snore-orchestra/?v=cinema2#relay)可從熟睡單人譜的第 216 拍開始。按住姊姊（J），另一手點爸爸（D），右手鬆開後點狗狗（K）。這段約 7.5 秒，可以反覆試，不寫入成績。第四關選單中的「分段練習」也能開啟同一段。
+- [直接進入教召寢室](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#play-3)可選單人或雙人。[班長巡房](https://gajuioredvmn.github.io/snore-orchestra/patrol.html#chorus)收錄班長、磨牙和全寢合奏三段新舊版對照。點波形切換，點圖可以看大圖。
+- [第四樂章](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#play-4)開頭，媽媽和狗狗第一次同時出現時，只按 F，放過 K，就能聽到狗狗跑調。
+- [練習第四關的接唱](https://gajuioredvmn.github.io/snore-orchestra/?v=carry1#relay)可從熟睡單人譜的第 216 拍開始。按住姊姊（J），另一手點爸爸（D），右手鬆開後點狗狗（K）。這段約 7.5 秒，可以反覆試，不寫入成績。第四關選單中的「分段練習」也能開啟同一段。
 - [第四樂章連音試聽](https://gajuioredvmn.github.io/snore-orchestra/flow.html)可在同一拍切換兩版的全中錄音，聽短音接力、長短交替和低音接唱。
 - [漏拍對照](https://gajuioredvmn.github.io/snore-orchestra/relay.html)提供三段同步錄音。舊版和新版各故意漏掉第 225 拍的長音，另一段是新版全中。時間軸標出每個角色的按鍵位置。
 - [全家變奏曲](https://gajuioredvmn.github.io/snore-orchestra/march.html)可以在同一拍切換合奏、主旋律、低音與和弦。主題第一次由低鼾踏拍，後面依序換成和弦接力、低音跳進、反拍和全家合奏。
@@ -204,6 +216,7 @@
 - `python t/calibration.py` 檢查四拍校準、離群值與取消。`python t/prepared.py` 比對八關即時和預先混合的各聲道取樣。
 - `python t/heads.py` 檢查八關頭部投影與雙指觸控。`python t/judgement.py` 檢查太早、太晚、補按、誤觸及中斷接回。
 - `python t/exchanges.py` 在八關四種譜面驗證獨奏、客串、節奏模仿、漏拍怪聲和吸氣。`python t/review.py` 檢查八關左、右手的鍵縫判定、慢放位置與重練範圍。
+- `python t/relay.py` 比較八關新舊譜的出手間隔、巡房位置、長音尾端、漏拍聲與回放版本。
 - `python t/cinema.py` 驗證四種電影院譜面的旋律、接唱間隔、收音、碎念、漏拍與舊回放。
 - `python t/practice.py` 完整演奏 64 種練習組合。`python t/ranges.py` 檢查 128 種自由選段與落速組合。`python t/chorus.py` 比對連鼾各階段的實際取樣。`python t/room.py` 檢查各關場景音、碎念與安可的密拍延遲。`python t/pack.py` 檢查離線下載、網路錯誤後重試及離線重開八關。
 - `python t/thumb.py` 以單指測試八關的左右手和兩種難度。`node t/highlight.mjs` 檢查精華片段的選擇和時間邊界。
@@ -211,7 +224,7 @@
 - `python t/show.py` 測試八關欣賞模式。`node t/expression.mjs` 檢查強弱及角色音色。
 - `python t/inputs.py` 與 `python t/fairness.py` 驗證跨幀滑奏、雙人鍵盤、暫停續按、巡房和最後長音。
 - `node t/answers.mjs` 檢查八關的應答聲部和班長加入的四拍。`python t/replay.py` 以不同更新率演奏與重播 32 張譜，核對結算和每一顆音符。`python t/pause.py` 檢查重播暫停期間的誤觸。
-- `python tools/offline.py ../snore-cinema.html` 把根目錄的遊戲和執行所需素材封裝成單一 HTML。
+- `python tools/offline.py ../snore-carry.html` 把根目錄的遊戲和執行所需素材封裝成單一 HTML。
 
 要重新製作試聽頁，執行以下指令。
 
