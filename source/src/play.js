@@ -1,5 +1,5 @@
 // 節奏引擎：譜面 → 鼾團 → 泡泡 → 判定；長按、滑、搓、指揮手勢、手電筒
-import {T,V,M2} from './gl.js';
+import {T,V,M2,toScreen} from './gl.js';
 import {L,LC} from './people.js';
 import {groupNotes} from './phrases.js';
 import {arrange} from './march.js';
@@ -16,9 +16,10 @@ export class Beat{ // 拍 ↔ 秒（跟編曲程式同一條速度曲線）
 }
 export class Game{
   constructor(st,ch,mel,hard,ui,until=null){Object.assign(this,{st,hard,ui,roll:Math.random});this.bm=new Beat(mel.tempo,mel.beats);this.mel=mel;const T_=b=>this.bm.T(b);
-    this.W=hard?{p:.052,g:.105}:{p:.070,g:.140};this.hitWindow=this.W.g+.02;
+    this.W=hard?{p:.052,g:.105}:{p:.070,g:.140};this.hitWindow=this.W.g+.065; // 熟睡前後 205 ms，淺眠 170 ms。精準分數照舊。
     // 先讓瀏覽器送出已經按下的事件。仍依手指碰到螢幕的時間評分。
     this.queueGrace=.065;
+    this.feedback={early:0,late:0,wrong:0};
     this.AP=(hard?1.44:1.8)*(st.ap||1);
     let id=0;this.N=ch.map(a=>({i:id++,b:a[0],ty:a[1],l:a[2],d:a[3],m:a[4],v:a[5],k:a[6],g:a[7],mh:a[8],voice:a[1]==='tap'?a[9]:null,partner:a[10],t:T_(a[0]),e:T_(a[0]+a[3]),s:0}));
     this.mt=mel.mel.map(([b,d,m,v])=>({b,t:T_(b),e:T_(b+d),m,T:m+TU.tr(b),v}));
@@ -59,18 +60,54 @@ export class Game{
     this.g=st.g0??46;this.combo=0;this.max=0;this.cP=this.cG=this.cM=this.cW=0;this.er=[];this.dead=false;this.ptr=new Map();this.fxv=0;this.dream=0;this.dv=0;this.end=T_(st.end||mel.beats);this.t1=(this.N.length?this.N[0].t:0)+(hard?5:10);this.haz=(st.haz?st.haz(hard,this.N,this.bm):[]).map(h=>({b0:h[0],b1:h[1],l:h[2],t0:T_(h[0]),t1:T_(h[1]),c:0}));this.ev=(st.ev?st.ev(this,T_):[]).map(e=>({t:T_(e[0]),f:e[1]})).sort((a,b)=>a.t-b.t);this.eh=0;this.taps=0;this.caught=0;this.woke={};this.best={};this.swap=null;this.tm=-9;this.t=-9;this.bt=0}
   get score(){return Math.round(1000*this.got/this.tot)}
   get herd(){return cl((this.got/this.tot)**.62*1.03)}
-  // 以畫面上的羊和泡泡優先，點在角色身上則沿用場景的判定。
-  // 移動中的手指和鍵盤操作不吸附到隔壁的音符。
+  // 用頭部當下的姿勢和鏡頭投影到 CSS 像素。頭、頭髮和兩頰共用一個觸控區。
+  headAt(x,y,t){
+    let nearest=Infinity,selected=-1;
+    const center={},point={};
+    const test=(p,l)=>{
+      if(!p?.h.mesh.visible)return;
+      const h=p.h,{W,H,top}=p.P;
+      toScreen(h.pt(0,0,0,Q),center);
+      let w=0,r=0;
+      // 正面、側躺和仰頭都要算到下巴。在三個局部軸投影橢球，避免受裝置比例影響。
+      for(let axis=0;axis<3;axis++){
+        toScreen(h.pt(axis===0?W:0,axis===1?H:0,axis===2?1:0,Q),point);
+        w+=(point.x-center.x)**2;r+=(point.y-center.y)**2
+      }
+      const dx=Math.max(24,Math.sqrt(w)*1.1+5),dy=Math.max(24,Math.sqrt(r)*1.12+5);
+      const metric=(cx,cy)=>((x-cx)/dx)**2+((y-cy)/dy)**2;
+      let d=metric(center.x,center.y);
+      if(top>H){
+        toScreen(h.pt(0,top-H,0,Q),point);
+        d=Math.min(d,metric(point.x,point.y))
+      }
+      if(d>1)return;
+      // 兩張臉交界處，優先交給這拍有音符的角色。臉的中心不被相鄰聲部搶走。
+      const lane=this.lanes[l];
+      if(d>.40&&!lane.hold?.detached&&!this.near(lane.a,t,n=>!n.s))d+=.38;
+      if(d<nearest){nearest=d;selected=l}
+    };
+    this.lanes.forEach((lane,i)=>test(this.st.P[i],i));
+    if(selected<0&&this.st.song===5){
+      for(const [i,row] of this.st.grp.entries())for(const p of row)test(p,i)
+    }
+    return selected
+  }
+  // 仍可直接點羊、點圈或按以往的床位。鍵盤和滑動沿用原來的分區。
   laneAt(x,y,t){
     const fallback=this.st.pick(x,y,this);
-    if(t==null||this.lanes[fallback]?.hold?.detached)return fallback;
+    if(t==null||this.st.song===5&&!this.mini&&t>this.bm.T(311.5))return fallback;
+    const head=this.headAt(x,y,t);
+    if(this.lanes[head]?.hold?.detached)return head;
+    if(head<0&&this.lanes[fallback]?.hold?.detached)return fallback;
     const m=M2.elements,scale=V.S*V.h*.5;
-    let best=Infinity,lane=fallback;
+    let best=Infinity,lane=head<0?fallback:head;
     const test=(o,r,l)=>{
       const px=(1+m[0]*o.x+m[4]*o.y+m[12])*V.w*.5;
       const py=(1-m[1]*o.x-m[5]*o.y-m[13])*V.h*.5;
       const d=(x-px)**2+(y-py)**2;
-      if(d<=Math.max(22,r*scale)**2&&d<best){best=d;lane=l}
+      const radius=Math.max(22,r*scale);
+      if(d<=radius*radius&&d<best){best=d;lane=l}
     };
     for(const L of this.lanes){
       for(let i=L.h;i<L.a.length;i++){
@@ -85,6 +122,9 @@ export class Game{
         test(this.spot(n.l,w,z,{},n),z,n.l);
       }
     }
+    // 泡泡邊緣的寬容範圍不可搶走另一張臉的按鍵。
+    if(head>=0&&lane!==head&&best>Math.max(10,V.w*.035)**2&&
+       this.near(this.lanes[head].a,t,n=>!n.s))return head;
     return lane
   }
   sheepSize(n,w){return .058*(this.st.shs||1)*(n.ty==='hold'?1.2:1)*(.86+.14*w)}
@@ -92,7 +132,7 @@ export class Game{
   calibrate(t){
     const target=this.offsetTarget;
     if(target==null||this.ui.man||this.mini||this.watch||this.ptr.size)return;
-    if(this.N.some(n=>n.t<=t+this.hitWindow&&n.e>=t-this.hitWindow-this.queueGrace))return;
+    if(this.N.some(n=>n.t<=t+this.hitWindow&&n.e>=t-this.hitWindow-(!n.s?this.queueGrace:0)))return;
     const delta=target-AU.off;
     AU.off+=cl(delta,-.004,.004);
     if(Math.abs(delta)<=.004){this.offsetTarget=null;this.ui.off?.(AU.off)}
@@ -103,7 +143,7 @@ export class Game{
     this.lastPlayed=songT();
     const w=this.w[n.ty]*(n.part||1);this.got+=w*(q==='P'?1:.62);if(q==='P')this.cP++;else this.cG++;this.combo++;this.max=Math.max(this.max,this.combo);this.g=cl(this.g+(q==='P'?1.7:.8)*(this.hard?.8:1),0,100);if(Math.abs(e)<.14&&n.ty!=='sw'&&n.ty!=='rub'&&n.ty!=='ges')this.er.push(e);if(this.er.length>=(this.cal?10:6)&&!this.mini&&!this.ui.man){const s=this.er.splice(0,10).sort((a,b)=>a-b),k=s.length>>1,m=(s[k-1]+s[k])/2;this.offsetTarget=cl(AU.off+m*(this.cal?.35:.7),-.15,.42);this.cal=1}
     if(this.combo%25===0){this.ui.combo(this.combo);sfx('gold',.5)}if(!this.watch&&navigator.vibrate&&!AU.mute)navigator.vibrate(q==='P'?12:6)}
-  lose(n,l,v){this.cM++;this.combo=0;this.dn((this.hard?6.2:4.1)*v);const p=this.st.P[l];if(p){if(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')this.launch(n,false);this.woke[l]=(this.woke[l]||0)+1;const o=plate(p.mouth(Q),{});emit({k:'x'+(Math.random()*2|0),x:o.x,y:o.y-.06,vy:-.06,s:.028,life:.8,pop:1})}this.loose(n,l);if(this.g<=0)this.fail()}
+  lose(n,l,v){this.cM++;this.countTiming(n);this.combo=0;this.dn((this.hard?6.2:4.1)*v);const p=this.st.P[l];if(p){if(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')this.launch(n,false);this.woke[l]=(this.woke[l]||0)+1;const o=plate(p.mouth(Q),{});emit({k:'x'+(Math.random()*2|0),x:o.x,y:o.y-.06,vy:-.06,s:.028,life:.8,pop:1})}this.loose(n,l);if(this.g<=0)this.fail()}
   fail(){if(this.dead)return;this.dead=true;this.ui.fail()}
   pan(l){const n=this.lanes.length;return l===9?0:cl((this.st.px?this.st.px[l]:(l-(n-1)/2)/n)*1.1,-.8,.8)}
   sounding(t){
@@ -187,7 +227,10 @@ export class Game{
     const vol=g*(n.voice?.92:n.leadOnly?.93:n.pair?.70:1);
     const left=hold?gap:Math.min(.66,Math.max(.095,n.md));
     const d=Math.max(.06,Math.min(dur??.66,left));
-    return tune(l,n.T,{g:vol,when,pan,dur:d,gap,turn:n.line||n.voice?n:null})
+    // 點拍、滑奏與撥動先唱再記分。長按和指揮先記分，磨牙的代唱不加分。
+    const pending=n.s===1&&(n.ty==='tap'||n.ty==='sw'||n.ty==='fl');
+    const combo=this.combo+(pending?1:0);
+    return tune(l,n.T,{g:vol,when,pan,dur:d,gap,combo,turn:n.line||n.voice?n:null})
   }
   sing(n,g=1,q='s',dur){
     sung(this,n,Math.max(songT(),n.t));
@@ -214,40 +257,64 @@ export class Game{
   cross(l,t){
     if(l<0||!this.SW.length)return;
     for(const group of this.SW){
-      if(group.t>t+this.W.g+.05)break;
-      for(const q of group.a)if(!q.s&&q.l===l&&Math.abs(q.t-t)<this.W.g+.05)q.crossed=true;
+      if(group.t>t+this.hitWindow)break;
+      for(const q of group.a)if(!q.s&&q.l===l&&Math.abs(q.t-t)<=this.hitWindow)q.crossed=true;
     }
+  }
+  // 早點或晚點同一顆羊，留到確定漏拍才記原因。及時補按就完全不扣。
+  countTiming(n){
+    if(n.timing&&!n.counted){this.feedback[n.timing]++;n.counted=true}
+  }
+  outside(a,t,filter=pitched){
+    const n=this.near(a,t,q=>filter(q)&&(!q.s||q.s===2),this.hitWindow+.09);
+    if(!n||Math.abs(n.t-t)<=this.hitWindow)return false;
+    if(!n.timing){
+      n.timing=t<n.t?'early':'late';
+      if(n.s===2)this.countTiming(n);
+      if(!this.beforeOrAfter(t)&&n.l!==9)this.drift(n.l,t)
+    }
+    return true
+  }
+  gestureAt(t){
+    return this.other.some(q=>q.ty==='ges'&&!q.s&&Math.abs(q.t-t)<.5)||
+      this.SW.some(g=>t>=g.t-.55&&t<=g.a.at(-1).t+this.hitWindow&&g.a.some(q=>!q.s))
+  }
+  beforeOrAfter(t){
+    return !this.mini&&this.N.length&&(t<this.N[0].t-this.hitWindow||
+      (t>=this.N.at(-1).t&&this.N.every(q=>q.s===1||q.s===2)))
   }
   down(id,x,y,ts){const t=(this.judgeTime??songT(ts)),l=this.laneAt(x,y,typeof id==='number'?t:null);const p={id,x,y,x0:x,y0:y,l,t0:t,h:[[t,x,y,l]],used:false,rd:0,rx:x,rt:t,rn:0};if(this.dead||!this.run)return;
     // 試按和收尾空拍不參與扣分、自動校準或手勢辨識。教學使用臨時音符。
-    if(!this.mini&&this.N.length){
-      const last=this.N.at(-1);
-      if(t<this.N[0].t-this.hitWindow||(t>=last.t&&this.N.every(q=>q.s===1||q.s===2)))return;
+    const L_=this.lanes[l];
+    if(this.beforeOrAfter(t)){
+      if(L_)this.outside(L_.a,t);
+      return
     }
-    this.ptr.set(id,p);
-    const held=this.lanes[l]?.hold;
+    const held=L_?.hold;
     if(held?.detached&&held.s===3&&t<=held.e+this.W.g*1.25){
+      this.ptr.set(id,p);
       held.detached=false;held.p=id;p.used=true;
       if(held.ty==='rub'){p.rn=held.ln||0;held.tail=null}
       return
     }
-    this.taps++;
-    if(this.lit(t,l)){this.catch(l);return}
-    const L_=this.lanes[l];
-    const n=L_&&this.near(L_.a,t,n=>!n.s&&(pitched(n)||n.ty==='rub'));
+    // 同一人兩個密拍重疊時，靠近哪一顆就接哪一顆。近乎等距時先接畫面上較早的一顆。
+    const n=L_&&this.target(L_.a,t);
     const ms=this.other.find(n=>n.ty==='mash'&&t>n.t-.16&&t<n.e+.45);
+    // 同一路誤觸兩下不吃下一顆。真正的密拍、連點、換手與滑奏依原判定。
+    if(L_&&t>=L_.hit&&t-L_.hit<=.085&&(!n||n.t-t>this.W.p)&&!ms&&!this.gestureAt(t))return;
+    this.ptr.set(id,p);
+    this.taps++;
+    if(!n&&this.lit(t,l)){this.catch(l);return}
     // 滑奏預告和爆米花連點的保護時間不能吃掉上一顆普通音符。
     if(!n){
       if(ms&&!ms.s&&t<ms.e-.05){this.mashHit(ms,x,y,t);return}
       this.cross(l,t);
       if(!L_||ms||L_.hold?.ty==='rub')return;
-      if(this.other.some(q=>q.ty==='ges'&&!q.s&&Math.abs(q.t-t)<.5)||
-         this.SW.some(g=>t>=g.t-.55&&t<=g.a.at(-1).t+this.W.g+.05&&g.a.some(q=>!q.s)))return;
-      // 碰到剛逾時的同一隻羊只算該次漏拍，不另扣一次點錯。
-      const late=L_.a.find(q=>pitched(q)&&(q.s===2||!q.s)&&t>q.t+this.hitWindow&&t<=q.t+this.hitWindow+.09);
-      if(late){this.drift(l,t);return}
+      if(this.gestureAt(t)||this.outside(L_.a,t))return;
       this.wrong(l,p);return
     }
+    L_.hit=t;
+    n.timing=null;
     if(n.ty==='fl'){p.used=true;n.s=3;n.p=id;n.dn=t;const P=this.st.P[l];P.kv-=.6;sfx('tick2',.35);return}
     p.used=true;const e=t-n.t,q=Math.abs(e)<=this.W.p?'P':'G';
     if(n.ty==='tap'){n.s=1;this.sing(n,q==='P'?1:.86);
@@ -264,8 +331,18 @@ export class Game{
     const p=this.st.P[n.l],o=plate(p.mouth(Q),{});
     emit({k:'goodHit',x:o.x-p.side*.075,y:o.y-.03,vy:-.04,s:.022,life:.42,a:.95})
   }
-  near(a,t,f){
-    let best=null,distance=this.hitWindow;
+  target(notes,t){
+    let selected=null;
+    for(const n of notes){
+      if(n.t>t+this.hitWindow)break;
+      if(n.s||(!pitched(n)&&n.ty!=='rub')||n.t<t-this.hitWindow)continue;
+      if(Math.abs(n.t-t)<=this.W.p)return n;
+      if(!selected||Math.abs(n.t-t)+.030<Math.abs(selected.t-t))selected=n
+    }
+    return selected
+  }
+  near(a,t,f,distance=this.hitWindow){
+    let best=null;
     for(const n of a){
       if(n.t>t+distance)break;
       if(!f(n))continue;
@@ -276,7 +353,7 @@ export class Game{
   }
   // 藍牙耳機延遲太大時，每一下都會落在判定外：看「點錯」跟音符差多少，夠一致就直接對上
   drift(l,t){if(this.mini||this.ui.man)return;let b=9;for(const n of this.lanes[l].a){if(n.t>t+.5)break;if((n.ty!=='tap'&&n.ty!=='hold')||n.s===1)continue;const e=t-n.t;if(Math.abs(e)<Math.abs(b))b=e}if(Math.abs(b)>.42)return;const E=this.e2||(this.e2=[]);E.push(b);if(E.length>9)E.shift();if(E.length<5)return;const md=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]},m=md(E),d=md(E.map(x=>Math.abs(x-m)));if(Math.abs(m)>.10&&d<.055){this.offsetTarget=cl(AU.off+m,-.15,.42);this.e2=[];this.er=[];this.cal=1;this.ui.tip?.('正在<em>自動對拍</em>',1.4)}}
-  wrong(l,p){this.drift(l,p.t0);this.cW++;const P=this.st.P[l];this.combo=0;this.dn((this.hard?2.4:1.3));sfx('poke',.6,.9+Math.random()*.2,this.pan(l));if(P){P.frown(.48,this.t);const o=plate(P.mouth(Q),{});emit({k:'q',x:o.x+.03,y:o.y+.06,vy:.1,s:.02,life:.6,pop:1})}if(this.g<=0)this.fail()}
+  wrong(l,p){this.drift(l,p.t0);this.cW++;this.feedback.wrong++;const P=this.st.P[l];this.combo=0;this.dn((this.hard?2.4:1.3));sfx('poke',.6,.9+Math.random()*.2,this.pan(l));if(P){P.frown(.48,this.t);const o=plate(P.mouth(Q),{});emit({k:'q',x:o.x+.03,y:o.y+.06,vy:.1,s:.02,life:.6,pop:1})}if(this.g<=0)this.fail()}
   move(id,x,y,ts){const p=this.ptr.get(id);if(!p)return;const t=(this.judgeTime??songT(ts));
     const rub=this.lanes.find(a=>a.hold?.ty==='rub'&&a.hold.p===id);
     const l=rub?rub.i:this.laneAt(x,y);p.h.push([t,x,y,l]);if(p.h.length>40)p.h.shift();const dx=x-p.x;p.x=x;p.y=y;if(!this.run||this.dead)return;
@@ -284,7 +361,7 @@ export class Game{
     // 搓：方向反轉算一下
     const d=x-p.rx;if(Math.abs(d)>V.w*.028){const s=Math.sign(d);if(s!==p.rd){p.rd=s;p.rn++;p.rl=t;for(const L_ of this.lanes)if(L_.hold&&L_.hold.ty==='rub'&&L_.hold.p===id){this.lastPlayed=t;this.rubSound(L_.hold,L_.i,s,t);this.st.onRub&&this.st.onRub(this,L_.i,s)}}p.rx=x}
     // 翻頁：在自己那一道，往箭頭方向撥
-    for(const L_ of this.lanes)for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t>t+.2)break;if(n.ty!=='fl'||n.s===1||n.s===2||(n.s===3?n.p!==id:L_.i!==l||Math.abs(t-n.t)>this.hitWindow))continue;let i=p.h.length-1;while(i>0&&t-p.h[i][0]<.12)i--;const a=n.s===3?[0,p.x0,p.y0]:p.h[i],D=DR[n.k],vx=x-a[1],vy=y-a[2],pr=vx*D[0]+vy*D[1],or=Math.abs(vx*D[1])+Math.abs(vy*D[0]);if(pr>V.w*.05&&pr>or*.9){this.flick(n,(n.s===3?Math.min(t,n.dn+.06):t)-n.t-.02);break}}
+    for(const L_ of this.lanes)for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t>t+this.hitWindow)break;if(n.ty!=='fl'||n.s===1||n.s===2||(n.s===3?n.p!==id:L_.i!==l||Math.abs(t-n.t)>this.hitWindow))continue;let i=p.h.length-1;while(i>0&&t-p.h[i][0]<.12)i--;const a=n.s===3?[0,p.x0,p.y0]:p.h[i],D=DR[n.k],vx=x-a[1],vy=y-a[2],pr=vx*D[0]+vy*D[1],or=Math.abs(vx*D[1])+Math.abs(vy*D[0]);if(pr>V.w*.05&&pr>or*.9){this.flick(n,(n.s===3?Math.min(t,n.dn+.06):t)-n.t-.02);break}}
     // 指揮手勢
     for(const n of this.other)if(n.ty==='ges'&&!n.s&&Math.abs(n.t-t)<this.W.g+.09){let i=p.h.length-1;while(i>0&&t-p.h[i][0]<.13)i--;const a=p.h[i],vx=x-a[1],vy=y-a[2],m=V.w*.085,D=[[0,-1],[0,1],[-1,0],[1,0]][n.k],pr=vx*D[0]+vy*D[1],or=Math.abs(vx*D[1])+Math.abs(vy*D[0]);if(pr>m&&pr>or*1.05&&(p.gt==null||t-p.gt>.12)){p.gt=t;this.gesHit(n,p,t-n.t-.03,t)}}}
   flick(n,e){this.fl2=(this.fl2||0)+1;const q=Math.abs(e)<=this.W.p*1.45?'P':'G',l=n.l;n.s=1;this.sing(n,q==='P'?1:.86);this.gain(n,q,99);this.boom(n,q);const o=plate(this.st.P[l].nose(Q),{}),D=DR[n.k];for(let i=0;i<4;i++)emit({k:'leaf',x:o.x,y:o.y-.02,vx:D[0]*(.45+Math.random()*.35)+(Math.random()-.5)*.12,vy:-D[1]*.5+.12+Math.random()*.22,g:.35,dr:1.4,s:.030+Math.random()*.012,r:Math.random()*6,vr:D[0]*-6+(Math.random()-.5)*4,life:.75+Math.random()*.35});sfx('paper',.8,1.15+Math.random()*.2,this.pan(l));this.st.P[l].rT=D[0]*-.13;setTimeout(()=>{this.st.P[l].rT=0},240);this.st.onFlick&&this.st.onFlick(this,n,D);this.st.onHit&&this.st.onHit(this,n,q)}
@@ -359,7 +436,11 @@ export class Game{
         const u=(t-(n.t-this.AP))/(this.AP-INF),C=n.ty==='hold'?1:n.ty==='rub'?3:0;
         if(n.ty==='tap'||n.ty==='fl'){if(u>0&&u<1.03&&Lm.length<7)Lm.push({s:u,a:(.8+.3*n.v)*sm(0,.1,u)*(1-sm(.97,1.04,u)),c:C});const r=n.t-t;if(!n.s&&r<INF){const z=cl(1-r/INF);inh=Math.max(inh,z);bl=Math.max(bl,r>0?z**.75:1+Math.min(.22,-r*1.4));L_.nx=n}}
         else{const len=(n.e-n.t)/(this.AP-INF),hd=n.s===3?1:Math.min(1,u),tl=Math.max(0,u-len);if(u>0&&hd>tl+.004&&Lm.length<7)Lm.push({s:(hd+tl)/2,l:hd-tl,a:(C===3?.62+.25*Math.sin(t*40):.92)*sm(0,.1,u),c:C});const r=n.t-t;if(!n.s&&r<INF){const z=cl(1-r/INF);inh=Math.max(inh,z);if(C===1)bl=Math.max(bl,r>0?z**.75:1.1)}
-          if(n.s===3&&n.ty==='hold'){const p=cl((t-n.t)/(n.e-n.t));P.hp=p;if(!this.watch)this.holdFx(L_,n,p,t);if(t>n.e+this.W.g*1.25){n.auto=1;n.s=1;L_.hold=null;cut(n.snd);P.hold=0;this.gain(n,'G',99);this.burst(L_.i,n,'G')}else if(this.dead)P.hold=0}
+          if(n.s===3&&n.ty==='hold'){const p=cl((t-n.t)/(n.e-n.t));P.hp=p;if(!this.watch)this.holdFx(L_,n,p,t);if(t>n.e+this.W.g*1.25){
+            L_.hold=null;cut(n.snd);P.hold=0;
+            if(n.detached){n.s=2;this.lose(n,L_.i,.8)}
+            else{n.auto=1;n.s=1;this.gain(n,'G',99);this.burst(L_.i,n,'G')}
+          }else if(this.dead)P.hold=0}
           if(n.s===3&&n.ty==='rub')this.rubFx(L_,n,t,P);if(!n.s&&n.ty==='rub'&&r<INF)P_grit(st.rub||P,cl(1-r/INF)*.7)}}
       for(const x of Lm)if(x.s>ap)ap=x.s+(x.l||0)/2;P.inh=inh;P.bl=P.hold?0:mix(P.bl,bl,bl>P.bl?1:.5);if(bl===0&&!P.hold)P.bl=0;
       if(P.bub){const c=L_.nx;P.bub.u.tint.value.set(...(c?.voice?[.36,1,.87]:c&&c.ty==='hold'?LC[1]:LC[0]));P.bub.u.li.value=.55+.75*this.st.bli}
@@ -420,7 +501,7 @@ export class Game{
   }
   rubFx(L_,n,t,P){P=this.st.rub||P;const p=n.detached?null:n.tail||this.ptr.get(n.p)||[...this.ptr.values()].find(q=>q.l===L_.i);if(p)n.p=p.id;const st=this.hard?.5:1,b=this.bm.B(t),ticks=Math.max(1,Math.floor(n.d/st));P_grit(P,p&&p.rl&&t-p.rl<.35?1:.45);while(n.b+(n.tk+1)*st<=b+.001&&n.tk<ticks){n.tk++;const ok=p&&p.rn>(p.ln||0);if(p)p.ln=p.rn;const w=this.w.rub/ticks;if(ok){this.lastPlayed=t;n.ok++;this.got+=w;this.g=cl(this.g+.6,0,100);this.word(L_.i,true,.7)}else{this.dn(1.1)}}
     if(t>n.e){n.s=1;n.tail=null;L_.hold=null;const r=n.ok/ticks;P_grit(P,0);if(r>.6){this.cP++;this.combo++;this.max=Math.max(this.max,this.combo);sfx('gold',.4)}else if(r>.25){this.cG++;this.combo++}else{n.s=2;this.lose(n,L_.i,.7)}}}
-  swipe(n,t,P){const w=this.W.g+.05;if(n.crossed){n.s=1;this.sing(n,1);this.gain(n,'P',99);this.boom({...n,v:.6},'P');P.rT=n.G.dir*-.16;setTimeout(()=>P.rT=0,260);n.G.ok=(n.G.ok||0)+1;this.st.onSw&&this.st.onSw(this,n)}else if(t>n.t+w){n.s=2;this.loose(n,n.l);n.G.bad=(n.G.bad||0)+1;this.combo=0;this.cM++;this.dn(1.6);if(this.g<=0)this.fail()}}
+  swipe(n,t,P){const w=this.hitWindow;if(n.crossed){n.s=1;this.sing(n,1);this.gain(n,'P',99);this.boom({...n,v:.6},'P');P.rT=n.G.dir*-.16;setTimeout(()=>P.rT=0,260);n.G.ok=(n.G.ok||0)+1;this.st.onSw&&this.st.onSw(this,n)}else if(t>n.t+w){n.s=2;this.loose(n,n.l);n.G.bad=(n.G.bad||0)+1;this.combo=0;this.cM++;this.dn(1.6);if(this.g<=0)this.fail()}}
   others(t,dt){for(const n of this.other){if(n.s||n.t-t>this.AP+1.4)continue;if(n.e<t-3){n.s=2;continue}
       if(n.ty==='ges'){if(t>n.t+this.W.g+.1){n.s=2;this.looseGroup(n);if((this.gn=(this.gn||0)+1)<=4&&!this.gh)continue;this.combo=0;this.cM++;this.dn(2.4);if(this.g<=0)this.fail()}}
       else if(n.ty==='mash'){if(!this.watch)this.drawMash(n,t);if(t>n.e+.10){const r=(n.c0||0)/this.need(n);if(r>=.5){n.s=1;n.part=Math.min(1,r);this.gain(n,r>=1?'P':'G',99)}else{n.s=2;this.combo=0;this.cM++;this.dn(5);this.looseGroup(n);if(this.g<=0)this.fail()}this.st.onMashEnd&&this.st.onMashEnd(this,n,r)}}

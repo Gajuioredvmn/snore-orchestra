@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+ <defs>
+  <radialGradient id="night" cy=".4"><stop stop-color="#494072"/><stop offset="1" stop-color="#161939"/></radialGradient>
+  <linearGradient id="moon" x2=".5" y2="1"><stop stop-color="#fff6ad"/><stop offset="1" stop-color="#ffad49"/></linearGradient>
+ </defs>
+ <path fill="url(#night)" d="M0 0h512v512H0z"/>
+ <path fill="#ffd677" d="m81 248 5 16 17 5-17 6-5 16-6-16-17-6 17-5Zm248-181 5 15 15 5-15 5-5 15-5-15-15-5 15-5Zm86 234 6 19 19 6-19 6-6 19-6-19-19-6 19-6Z"/>
+ <path fill="url(#moon)" d="M252 80a172 172 0 1 0 184 205A151 151 0 0 1 252 80"/>
+ <g stroke="#201935" stroke-linejoin="round" stroke-width="10">
+  <path fill="#d59187" d="M183 308Q72 269 114 364q66 11 69-56M309 308q111-39 69 56-66 11-69-56"/>
+  <path fill="#aa646b" d="M154 319Q153 429 245 429T338 319"/>
+  <path fill="#fff4d8" d="M180 330c-48 15-76-37-36-65-9-33 11-58 53-51 17-34 62-39 84-6 42-14 66 14 60 42 45 23 28 85-18 78q-28 21-50-5-23 26-55 1-23 20-38 6Z"/>
+  <path d="M188 361q13 14 31-1m52 0q15 15 31 0" fill="none" stroke-linecap="round"/>
+  <ellipse cx="246" cy="392" rx="10" ry="13" fill="#ffc8a8"/>
+ </g>
+ <path stroke="#ffea99" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round" d="m303 151 48-10-36 55 48-11m3-78 28-6-20 32 29-6"/>
+</svg>

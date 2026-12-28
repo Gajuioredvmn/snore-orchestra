@@ -165,3 +165,63 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
     }
   }
 }
+
+// 連擊獎勵只疊在手上這一個音。每一排都從本關原速的定音鼾聲取樣，
+// 聲部不夠時保留同音合唱，絕不把別的音硬拉到附近的音高。
+export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
+  const {n,j,b:bank}=tune, last=q.b>=finish[n];
+  if((!last&&combo<20)||span<.075||key.leadOnly||au.solo==='leads')return;
+  // 多人齊奏已逐人發聲，只讓首席加一次和聲。班長的四個重音仍由 shade 負責。
+  if((key.ty==='co'||key.ty==='ges')&&lane!==0||key.partner===lane)return;
+  const h=j.harmony.findLast(a=>a[0]<=q.b+.001);
+  if(!h||q.b>=h[0]+h[1])return;
+  const [,,root,chord]=h, pitch=q.T;
+  const seats=n===3?3:Object.keys(j.s).length;
+  const all=last||combo>=100, tremolo=last||combo>=50, reverse=Math.floor(q.b)%2;
+  const sr=bank.b.sampleRate, pcm=bank.b.getChannelData(0);
+  const level=strength*(last?1.08:1)*(au.focus?1:.68);
+  // 爸爸及其他獨立低音鍵僅疊原低音的八度，和弦鍵只用這一組和弦。
+  const clear=m=>{const gap=Math.abs(m-pitch)%12;return gap>1&&gap<11};
+  const inner=key.voice==='bass'?root+12:chord.find(clear)??(clear(root)?root:pitch);
+  const low=key.voice==='chord'?chord[0]:clear(root)||root%12===pitch%12?root:inner;
+  const high=key.voice==='bass'?root+12:pitch;
+  // 先讓出主唱的吸氣。強弱用音量包絡與鼻腔震動呈現，速度和音準固定。
+  function add(seat,m,delay,gain,seconds,pulse=0){
+    const sample=j.s[seat].find(x=>x[0]===m);
+    const clip=sample?[sample[1],sample[2]]:j.family?.[seat]?.[m]??j.res[m];
+    if(!clip)return;
+    const start=Math.round((bank.o+clip[0])*sr), pos=Math.round((begin+delay)*sr);
+    const count=Math.min(left.length-pos,pcm.length-start,Math.floor(sr*Math.min(clip[1],span-delay,seconds)));
+    if(count<.025*sr)return;
+    const side=1.38*seat/(seats-1)-.69, strength=gain*level;
+    const a=right?strength*Math.sqrt(.5*(1-side)):strength;
+    const b=right?strength*Math.sqrt(.5*(1+side)):0;
+    const rise=Math.min(.011*sr,.2*count),fall=Math.min(.056*sr,.32*count);
+    const hz=2*Math.PI*(seat%2?11+seat:18+seat)/sr;
+    for(let k=0;k<count;k++){
+      const air=pulse?1+pulse*Math.sin(k*hz):1;
+      const v=pcm[start+k]*Math.min(1,k/rise,(count-k)/fall)*air;
+      left[pos+k]+=v*a;
+      if(right)right[pos+k]+=v*b
+    }
+  }
+  const next=k=>(lane+k)%seats;
+  add(next(1),inner,.026,.39,.36);
+  if(!tremolo)return;
+  // 短拍交替高低，長拍在一口內回答。合唱時其餘床位也加入。
+  const delay=Math.min(.112,span*.32);
+  add(next(2),reverse?high:low,delay,.42,.24,.48);
+  if(span>.27||all){
+    const reply=span>.27?Math.min(.31,span*.54):Math.min(.055,span*.47);
+    add(next(3),reverse?low:high,reply,.39,.28,.37)
+  }
+  if(all){
+    // 長按尾奏時，各人用原音高依次換氣，放手仍由同一個音源一起收掉。
+    for(let seat=0;seat<seats;seat++){
+      if(seat===lane)continue;
+      const wait=.031+Math.min(.052,span*.11)*seat;
+      add(seat,pitch,wait,last?.29:.21,.42,seat%2?.33:.19);
+      if(last&&span>.72)add(seat,pitch,span*(.42+.085*seat),.33,.46,.4)
+    }
+  }
+}

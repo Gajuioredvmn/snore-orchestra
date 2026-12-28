@@ -1,3 +1,4 @@
+import {passages} from './practice.js';
 import {demonstration,collectScene} from './program.js';
 import {stageBusiness} from './business.js';
 import {reactions,respond,depth,record,playback,startCurtain} from './ovation.js';
@@ -30,7 +31,7 @@ export function step(ts){let dt=Math.max(0,Math.min(.05,(ts-last)/1000||.016));l
 let la=0,lr=null;addEventListener('resize',()=>lr=null);
 function luna(dt,run){const on=run&&$('#hud').classList.contains('on');la+=((on?1:0)-la)*(1-Math.exp(-dt*7));if(la<.012&&!on){la=0;lg=-1;return moonPut(0,0,0,0)}const ma=G.def&&G.def.moonAt;let x,y,s;{if(!lr){const b=$('#moon').getBoundingClientRect();if(!b.width)return;lr=[b.left+b.width/2-V.ox,b.top+b.height/2,b.width/2]}x=(lr[0]/V.w*2-1)*V.a/V.S+V.X;y=(1-lr[1]/V.h*2)/V.S+V.Y;s=lr[2]/(V.h*.5)/V.S}let e=1;if(ma){e=sm(.25,.75,G.dr);x=mix(ma[0],x,e);y=mix(ma[1],y,e);s=mix(ma[2]*74/43,s,e)}moonPut(x,y,s,la,e<.01&&G.def.moonBar)} // 窗外的月亮；進了夢就升到畫面上面
 let lg=-1,ls=-1,lc=-1,ld=[-1,-1,-1,-1];function hudDuo(g){for(const i of[0,1]){const s=g.sc(i),c=g.D[i].combo;if(s!==ld[i]){const e=$('#pl'+i),up=s>ld[i]&&ld[i]>=0&&(s/10|0)>(ld[i]/10|0);ld[i]=s;e.querySelector('b').textContent=s;if(up){e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}}if(c!==ld[i+2]){ld[i+2]=c;const e=$('#pl'+i+' small');e.textContent=c>=5?'連鼾 '+c:''}}}
-function hud(g,t){const start=g.start??0;if(g.D)hudDuo(g);if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}const s=g.score;if(s!==ls){if(s>ls&&ls>=0&&(s/10|0)>(ls/10|0)){$('#shp').classList.remove('hop');void $('#shp').offsetWidth;$('#shp').classList.add('hop')}ls=s;$('#shp span').textContent=s}if(g.combo!==lc){lc=g.combo;const c=$('#cmb');c.classList.toggle('on',lc>=5);if(lc>=5){c.innerHTML='<small>連鼾</small>'+lc;c.classList.remove('b');void c.offsetWidth;c.classList.add('b')}}$('#prog').style.transform=`scaleX(${cl((t-start)/(g.end-start))})`}
+function hud(g,t){const start=g.start??0;if(g.D)hudDuo(g);if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}const s=g.score;if(s!==ls){if(s>ls&&ls>=0&&(s/10|0)>(ls/10|0)){$('#shp').classList.remove('hop');void $('#shp').offsetWidth;$('#shp').classList.add('hop')}ls=s;$('#shp span').textContent=s}if(g.combo!==lc){lc=g.combo;const c=$('#cmb');c.classList.toggle('on',lc>=5);if(lc>=5){c.innerHTML='<small>'+(lc>=100?'全團':lc>=50?'對唱':lc>=20?'和聲':'連鼾')+'</small>'+lc;c.classList.remove('b');void c.offsetWidth;c.classList.add('b')}}$('#prog').style.transform=`scaleX(${cl((t-start)/(g.end-start))})`}
 // ---- 載入一關 ----
 export async function charts(){return ch||(ch=await pullJ('a/ch.json?v=touch1'))}
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();prepareAudience();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
@@ -46,18 +47,21 @@ export function newGame(n,hard,ui,duo,oldLayout=false){
   });
   return G.g=reactions(duo?new Duo(d,c[k],J,hard,ui,c.o[k]):new Game(d,notes,J,hard,ui));
 }
-// 客廳接唱練習沿用完整的節拍時鐘與音庫，只給這一小段計分。
-export function newRelay(ui){
-  const first=216,last=240;
-  const notes=ch[4].E.filter(([b])=>first<=b&&b<last);
-  const g=new Game(DEF[4],notes,AU.J['m4.json'],false,ui,last);
-  g.firstBeat=first;
-  g.start=g.bm.T(first);
+// 練習用原來的音庫、換邊規則和時間軸，開頭四拍對準第一隻羊。
+export function newPractice(n,hard,duo,section,ui){
+  const [first,last]=passages[n][section],c=ch[n],d=DEF[n];
+  const key=duo?(hard?'X':'D'):(hard?'H':'E');
+  const notes=c[key].filter(([b])=>first<=b&&b<last),mel=AU.J['m'+n+'.json'];
+  const g=duo?new Duo(d,notes,mel,hard,ui,c.o[key],last):new Game(d,notes,mel,hard,ui,last);
+  g.firstBeat=g.N[0].b;
+  g.start=g.N[0].t;
   g.end=g.bm.T(last);
-  g.t1=g.end+2;  // 練習時可以一直試到最後
+  g.t1=g.end+2;
   g.ev=g.ev.filter(e=>e.t>=g.start&&e.t<g.end);
+  if(n===5)d.lv0=3;
   return G.g=g
 }
+export const newRelay=ui=>newPractice(4,false,false,0,ui);
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原
 let fa=0,fn=0,fs=0,f0=0;function perf(d){if(G.sv.q||window.__nq||fs===9||G.paused||document.hidden||d>250||!G.st){fa=fn=0;return}fa+=d;if(++fn<150)return;const m=fa/fn;fa=fn=0;if(m<22){fs=fs?9:0;return}const q=x=>{V.q=x;resize()};if(fs===0){fs=1;f0=m;q(.8)}else if(fs===1){if(m>f0*.9){fs=9;q(1)}else{fs=2;q(.62)}}else fs=9}
 // 手機掉格時，中間補算幾小步（不畫），動作跟配音才不會脫節
@@ -66,7 +70,14 @@ function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}G.tap&&G.tap(...pos(e));if(G.g?.run&&!G.g.watch&&!G.paused)G.g.down(e.pointerId,...pos(e),e.timeStamp)},{passive:false});
 cv.addEventListener('pointermove',e=>{if(!G.g?.run||G.g.watch||G.paused)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(l.length?l:[e]))G.g.move(e.pointerId,...pos(q),q.timeStamp||e.timeStamp)},{passive:false});
-for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{G.g?.run&&!G.g.watch&&G.g.up(e.pointerId,e.timeStamp,G.paused)});
+cv.addEventListener('pointerup',e=>{G.g?.run&&!G.g.watch&&G.g.up(e.pointerId,e.timeStamp,G.paused)});
+cv.addEventListener('pointercancel',e=>{
+  const g=G.g;
+  if(!g?.run||g.watch||!g.ptr.has(e.pointerId))return;
+  // 系統手勢或來電可能一次收走多根手指。先凍結時鐘，再交給長按接回流程。
+  if(G.interrupt)G.interrupt();
+  else g.up(e.pointerId,e.timeStamp,true)
+});
 for(const k of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(k,e=>{if(k==='touchmove'&&e.target.closest?.('#reel-list,#album-grid,#res,#g-l,.sheet'))return;if(e.target===cv||k!=='touchstart')e.preventDefault()},{passive:false});
 // 電腦鍵盤：D F J K 點人，方向鍵揮
 const KY={d:0,f:1,j:2,k:3},AR={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
@@ -93,5 +104,5 @@ const _q=new T.Vector3();function toS(l){const st=G.def;if(!st||!st.path||l==nul
 addEventListener('resize',()=>resize());
 resize();
 function look(){window.__wide=1;resize();post.vig.value=0;draw([])}
-window.__g={look,G,A,AU,MU,V,L,post,step,enter,ready,newGame,newRelay,camSet,camTo,DEF,sfx,voice,bg,emit,SP,resize,T,cam,plate,AT};
+window.__g={look,G,A,AU,MU,V,L,post,step,enter,ready,newGame,newPractice,newRelay,camSet,camTo,DEF,sfx,voice,bg,emit,SP,resize,T,cam,plate,AT};
 if(!window.__dev)import('./story.js').then(m=>{requestAnimationFrame(loop);m.boot()});else{window.__g.testing={record,playback,startCurtain,demonstration};window.__story=()=>import('./story.js');window.__toy={Head,unpack,add,clear,setCam,scene}}

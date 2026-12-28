@@ -6,6 +6,7 @@ import { plate } from './fx.js';
 import { $,black,hide } from './ui.js';
 import * as A from './audio.js';
 
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const tau=Math.PI*2,cl=x=>Math.max(0,Math.min(1,x));
 const ease=(a,b,x)=>{const u=cl((x-a)/(b-a));return u*u*(3-2*u)};
 const rnd=i=>Math.sin(783.82*i+41.3)*229.32%1*.5+.5;
@@ -102,6 +103,41 @@ function paint(c,flock,t,H){
     c.restore();
     snooze(x+r*.58,y-r*.4,u+.08,moon?-1:1)
   }
+  // 左右兩排一隻隻睡倒。謝幕還想喊安可，最後又剩莫眠一個人醒著。
+  function seats(start,final){
+    if(!flock.naturalWidth)return;
+    const u=t-start,reduce=quiet.matches;
+    const y0=H*.83+34,dy=Math.max(42,(H-y0)*.41);
+    for(let j=0;j<3;j++){
+      const z=95+j*16;
+      for(let i=-1;i<=6;i++){
+        const id=j*8+i,x=(i+.5)*80+(j%2?35:0),d=x<210?-1:1;
+        const lag=.16*j+.13*(i+1);
+        const rest=ease(lag,lag+.36,u);
+        const lift=reduce?0:(1-ease(-.4+j*.13,.09+j*.13,u))*z*2;
+        const breath=reduce?0:Math.sin(id+3*u)*rest;
+        const y=y0+dy*j+lift+rest*8+breath*1.6;
+        if(y-z/2>H)continue;
+        c.save();c.translate(x,y);c.rotate(d*(.05+.38*rest));
+        c.scale(1,1+.016*breath);
+        const f=rest>.28?2:3;
+        c.drawImage(flock,f*220,0,220,220,-z/2,-z/2,z,z);
+        c.restore();
+        if(j===0&&i%2===0&&rest>.8){
+          const x1=x+d*19,y1=y-z*.43;
+          c.save();c.globalAlpha*=rest;
+          c.font='bold 19px Huninn,sans-serif';c.textAlign='center';c.textBaseline='middle';
+          c.strokeStyle='#341e45';c.lineWidth=4;c.strokeText('Z',x1,y1);
+          words('Z',x1,y1,19,'#ffe392');
+          c.restore();
+        }
+      }
+    }
+    if(final){
+      box(72,H*.686-28,276,53,'#21172cf2',19);
+      words('清醒人數　１ ／ 莫眠',210,H*.686,21,'#ffebbb')
+    }
+  }
   c.clearRect(0,0,420,H);
   if(t<8){
     const k=ease(2.35,4.3,t),y=cy+H*(.165+.74*k);
@@ -126,13 +162,14 @@ function paint(c,flock,t,H){
     if(t<.45||t>7.65)box(0,0,420,H,'rgba(7,4,16,'+Math.max(1-ease(0,.45,t),ease(7.65,8,t))+')')
   }else if(t<14.52){
     const g=c.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'#1c112600');g.addColorStop(1,'#1c112681');box(0,0,420,H,g);
+    seats(8.65,false);
     if(t>=11){
       const y=H*.745;
       box(27,y-40,366,104,'#21172cf2',16);box(48,y-55,80,31,'#ffd68b',13);
       words('莫 眠',88,y-39,18,'#451c35');
       words(t<11.08?'……':t<11.94?'……所以，':t<12.72?'……所以，到底':'……所以，到底誰要哄我睡覺？',210,y+14,24,'#fff4d2')
     }
-  }else{
+  }else if(t<19.02){
     box(0,0,420,H,'#080611');
     if(t>15.12){
       const u=t-16.65,b=ease(-.35,.32,u);
@@ -151,7 +188,9 @@ function paint(c,flock,t,H){
         if(u>.42){words('夢 境 羊 娛 樂 股 份 有 限 公 司',cx,cy-134,14,'#edb488');words('安 可　完',cx,cy+23,27,'#fff1d8');star(123,cy+20,9);star(297,cy+20,9)}
       }
     }
-    if(t>20)box(0,0,420,H,'rgba(8,6,17,'+ease(20,20.6,t)+')')
+  }else{
+    seats(19.06,true);
+    if(t>21.15)box(0,0,420,H,'rgba(8,6,17,'+ease(21.15,21.6,t)+')')
   }
 }
 const cues=[
@@ -194,7 +233,11 @@ export async function epilogue(){
     c.setTransform(w/420,0,0,w/420,0,0);
     paint(c,flock,t,420*h/w);
     mo.lidT=1.04-ease(10.25,10.34,t)*ease(10.51,10.34,t);
-    mo.mood=.04+.29*ease(10.65,11.4,t);
+    const last=ease(18.72,19.26,t);
+    mo.look[0]=.42*ease(8.35,8.65,t)-.84*ease(9.1,9.32,t)+.42*ease(10,10.28,t);
+    mo.look[1]=-.28*ease(8,8.3,t)*ease(10.5,10,t)+.22*last;
+    mo.mood=.04+.29*ease(10.65,11.4,t)+.49*last;
+    mo.lidT-=.33*last;
     if(t>=11&&t<14.49)mo.say({d:length,t0:A.AU.ctx.currentTime-(t-11),v:{m:mouth}});
   }
   let raf;
@@ -216,7 +259,7 @@ export async function epilogue(){
       const loop=()=>{
         const t=A.AU.ctx.currentTime-start;
         draw(t);
-        if(t>=20.65)resolve();else raf=requestAnimationFrame(loop)
+        if(t>=21.65)resolve();else raf=requestAnimationFrame(loop)
       };
       if(window.__dev&&G.still){G.codaFrame=draw;draw(0)}
       else loop();

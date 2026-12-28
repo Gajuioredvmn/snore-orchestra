@@ -1,3 +1,6 @@
+import {passages} from './practice.js';
+import {initTitles,details,report,award} from './honours.js';
+import {initPack} from './install.js';
 import {demonstration,highlight} from './program.js';
 import {initLibrary,souvenir} from './library.js';
 import {epilogue} from './epilogue.js';
@@ -10,12 +13,12 @@ import {SP,emit,im,plate,AT,word} from './fx.js';
 import * as A from './audio.js';import {AU,MU,sfx,snore,voice} from './audio.js';
 import {Set as Stage,bg,words,headData,loadProps,WD} from './stage.js';
 import {DEF} from './defs.js';import {cl,sm,mix} from './rig.js';import {WN} from './duo.js';
-import {G,camTo,camSet,enter,ready,newGame,newRelay,step,charts} from './main.js';
+import {G,camTo,camSet,enter,ready,newGame,newPractice,step,charts} from './main.js';
 import {$,el,sub,dream,tip,show,hide,wait,black,store,NM} from './ui.js';
 import TX from './tx.json';import {prefetch} from './net.js';
 // 依網址直接試玩指定關卡，成績和解鎖只保留在這次試玩裡。
 const screenings=location.hash==='#theatre'||location.hash==='#finale';
-const previewLevel=screenings?8:['#family','#relay'].includes(location.hash)?4:Number(location.hash.match(/^#play-([1-8])$/)?.[1]||0);
+const previewLevel=screenings?8:['#family','#relay'].includes(location.hash)?4:Number(location.hash.match(/^#(?:play|practice)-([1-8])$/)?.[1]||0);
 if(previewLevel)G.sv={seen:1,u:5,pg:previewLevel>=6?1:0,off:G.sv.off,man:G.sv.man,q:G.sv.q,focus:1,t1:1};
 const Q=new T.Vector3(),sv=G.sv;sv.r=sv.r||{};sv.u=sv.u||1;sv.v=sv.v||{mus:1,sn:1,vo:1};sv.g=sv.g||{};const save=()=>{G.sv=sv;if(!previewLevel&&!spectating)store.set(sv);document.body.classList.toggle('saved',!!sv.seen)};
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+(b-a)*Math.random();
@@ -76,7 +79,7 @@ function mini(n,duo){ // 沒有音樂的小型遊戲：時間由自己走
 const note=(g,ty,l,dt,o={})=>{const t=g.t<-5?A.songT()+dt:g.t+dt,n={i:Math.random(),ty,l,b:g.bm.B(t),d:0,m:o.m??60,v:.8,k:o.k||0,g:0,mh:0,t,e:t+(o.len||0),s:0,c:[0,0],sd:l===9?2:g.who?g.who(l,t):0,...o};if(l===9)g.other.push(n);else{g.lanes[l].a.push(n);g.lanes[l].a.sort((a,b)=>a.t-b.t)}return n};
 const until=(s,f,m=12)=>new Promise((r,j)=>{const t0=performance.now(),k=()=>{if(s.dead)return j(new Skip);if(f())return r(true);if(performance.now()-t0>m*1000)return r(false);setTimeout(k,40)};k()});
 async function teach1(){await main(1,{li:[1,.62,0]});await play(async s=>{A.amb('hut',.8);
-  await drill(1,[async(g,s)=>{tip('小羊會從上面飄下來<br>落到<em>鼻涕泡泡</em>上，就<em>點下去</em>');const a=note(g,'tap',1,2.3,{m:67}),b=note(g,'tap',0,3.4,{m:55}),c=note(g,'tap',2,4.5,{m:79});await until(s,()=>[a,b,c].every(n=>n.s===1||n.s===2));const ok=[a,b,c].filter(n=>n.s===1).length>=2;if(!ok)tip('再一次<br>等小羊<em>落到白圈上</em>再點');else sfx('spark',.4);await s.sleep(.8);return ok}]);
+  await drill(1,[async(g,s)=>{tip('小羊碰到圈，就<em>點那個人的頭</em><br>整顆頭都能點，也可以直接點羊');const a=note(g,'tap',1,2.3,{m:67}),b=note(g,'tap',0,3.4,{m:55}),c=note(g,'tap',2,4.5,{m:79});await until(s,()=>[a,b,c].every(n=>n.s===1||n.s===2));const ok=[a,b,c].filter(n=>n.s===1).length>=2;if(!ok)tip('再一次<br>等小羊<em>落到白圈上</em>再點');else sfx('spark',.4);await s.sleep(.8);return ok}]);
   tip();sub('me',TX.me_t9[1]);const v=say('me_t9',null,{maxDuration:1.14});await s.line(v.d+.2);sub();
   await drill(1,[async(g,s)=>{tip('橘羊到圈時<em>按住</em><br>金色尾巴收完就<em>放開</em>');const a=note(g,'hold',0,2.2,{m:50,len:1.7});await until(s,()=>a.s===1||a.s===2,8);const ok=a.s===1;if(!ok)tip('再一次。<em>按住不要放</em><br>看到「放！」再鬆手');else sfx('gold',.5);await s.sleep(1.1);return ok}]);
   tip();sub('me',TX.me_t10[1]);const w=say('me_t10');await s.line(Math.min(6,w.d+.2));sub('me',TX.me_t11[1]);const x=say('me_t11');await s.line(x.d+.2);sub()});sv.t1=1;save()}
@@ -115,7 +118,7 @@ async function intro4(){await Promise.all([A.loadBase(),insts(['ba','ma','jie','
     await line('me_d7',null);
     await drill(4,[async(g,s)=>{
       const keys=matchMedia('(pointer:fine)').matches;
-      tip('兩隻羊一起到，<em style="color:#5cffde">青色</em>唱低音<br>'+(keys?'同時按 <em>D ＋ J</em>，再按 <em>F ＋ K</em>':'<em>兩根手指一起點鼻子</em>'));
+      tip('兩隻羊一起到，<em style="color:#5cffde">青色</em>唱低音<br>'+(keys?'同時按 <em>D ＋ J</em>，再按 <em>F ＋ K</em>':'<em>兩根手指一起點頭</em>'));
       const pair=(lead,low,t,m)=>[note(g,'tap',lead,t,{m}),note(g,'tap',low,t,{m:38,voice:'bass'})];
       const taps=[...pair(2,0,2.3,74),...pair(1,3,3.6,78)];
       await until(s,()=>taps.every(n=>n.s),7);
@@ -205,7 +208,7 @@ let lastV=0;export function UI(n,mini){const d=DEF[n];const C=(id,gap=9)=>{const
   return{man:!!sv.man,off:o=>{if(!sv.man){sv.off=o;save()}},dim:a=>{G.dT=a},light:a=>{G.lt=[...a]},cam:(c,t)=>camTo(c,t||1),shake(){G.g&&(G.g.kick=1.6)},tip:(h,s)=>tip(h,s),combo:k=>{const D=G.g&&G.g.D;if(k===25)C(D?'ao_d3':'me_go3');else if(k%50===0)C(k%100===0&&D?'ao_d3':'me_go4')},
    say:(id,w)=>{lastV=performance.now()/1000;const p=w?d.S&&d.S.by[w]||P(w):null;const v=say(id,p,{g:1.3,inPlay:performing()||id.startsWith('yan_got')});if(v.s)A.hush(v.d);sub(v.x[0],v.x[1],v.d+.25)},
    shout:t=>{const e=$('#shout');e.textContent=t;e.classList.remove('on','gd');void e.offsetWidth;e.classList.add('on')},good:t=>{const e=$('#shout');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on','gd');sfx('gold',.6)},
-   zz:i=>{const k=d.lanes[i],p=d.P[i],a=Object.keys(TX).filter(x=>x.startsWith(k+'_z'));if(!a.length||!p)return;const id=a[(G.g?.roll?.()??Math.random())*a.length|0];if(!G.g?.watch&&!spectating)sv.g[id]=1;say(id,p,{g:1.25,inPlay:performing()});{const o=plate(p.mouth(Q),{});dream({x:((o.x-V.X)*V.S/V.a*.5+.5)*V.w,y:(.5-(o.y-.115-V.Y)*V.S*.5)*V.h},TX[id][1],2.2,p.side*-2,1)}},
+   zz:i=>{const k=d.lanes[i],p=d.P[i],a=Object.keys(TX).filter(x=>x.startsWith(k+'_z'));if(!a.length||!p)return;const id=a[(G.g?.roll?.()??Math.random())*a.length|0];if(!mini&&!G.g?.watch&&!spectating)sv.g[id]=1;say(id,p,{g:1.25,inPlay:performing()});{const o=plate(p.mouth(Q),{});dream({x:((o.x-V.X)*V.S/V.a*.5+.5)*V.w,y:(.5-(o.y-.115-V.Y)*V.S*.5)*V.h},TX[id][1],2.2,p.side*-2,1)}},
    ready:()=>{const e=$('#shout');e.textContent='準備換邊';e.classList.remove('gd','on');void e.offsetWidth;e.classList.add('on','gd');sfx('tick',.9)},swap:s=>{const e=$('#shout');e.textContent='換邊！';e.classList.remove('gd','on');void e.offsetWidth;e.classList.add('on');sfx('boing',.7);sfx('swish',.9);lastV=performance.now()/1000;say('ao_d2',null,{g:1.1});document.body.classList.toggle('dsw',!!s);halves(1.9);G.kick=1},
    lvl:u=>{if(u>0)C(pick(['me_up1','me_up2']),14);else C(pick(['me_dn1','me_dn2','me_shh1','me_shh2','me_shh3'].concat(G.g&&G.g.D?['ao_d4','ao_d4']:[])),10)},fail:()=>G.end&&G.end('fail'),done:()=>G.end&&G.end('ok')}}
 let wl=null;const awakeScreen=async on=>{try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){}};
@@ -216,15 +219,15 @@ export async function perform(n,hard,duo){cur={n,hard,duo};document.body.classLi
   const g=newGame(n,hard,UI(n),duo);cur.tape=record(g);if(duo){halves(4.2)}let res;const pr=new Promise(r=>res=r);G.end=r=>{G.end=null;res(r)};camTo({z:1,o:1},1.2);const {b:first,t:start}=g.N[0];
   // 第四個倒數拍的下一拍就是第一顆羊。略過開場尚未有音符的空小節。
   const lead=Math.max(g.AP+.44,.18+start-g.bm.T(first-4));
-  g.start=start;A.play(lead,start);G.g=g;g.run=true;show('#hud');$('#bp').style.display='';
+  g.start=start;A.play(lead,start);G.g=g;g.run=true;show('#hud');$('#bp').style.display='';if(document.hidden)G.interrupt?.();
   // 每一關的倒數都對齊第一顆羊，音效由音訊時鐘排程，畫面跟著聽到的拍點。
   g.countIn=4;A.countIn(g.bm,first);lastV=performance.now()/1000+lead;
   let lv=0;const iv=setInterval(()=>{if(G.g!==g)return clearInterval(iv);const z=g.dream>.92?1:g.g<24?-1:0;if(z!==lv){if(z)g.ui.lvl(z);lv=z}},300);
   const r=await pr;clearInterval(iv);g.run=false;if(r==='quit'){A.stop(.2);G.g=null;hide('#hud');return'desk'}if(r==='retry'){A.stop(.1);G.g=null;return perform(n,hard,duo)}
-  if(r==='fail'){library?.finish(g);await failed(g,n);hide('#hud');return new Promise(o=>{const F=$('#fail');F.querySelector('h2').textContent=pick(['全部醒了','穿幫了','氣氛很僵']);F.querySelector('p').textContent=`數到 ${g.score} 隻羊`;const b=F.querySelector('.rw');b.innerHTML='';const add=(t,c,f)=>{const e=el('button','pat '+c,t);e.onclick=()=>{sfx('ui');hide('#fail');f()};b.append(e)};add('再哄一次','rd',()=>o(perform(n,hard,duo)));if(hard)add('換成熟睡','bl',()=>o(perform(n,false,duo)));const fc=(sv.f||(sv.f={}))[n]=(sv.f[n]||0)+1;save();if(fc>=2&&!sv.r[n+'e']&&!sv.r[n+'h']&&!(n===5&&sv.end)&&n<6)add(n<5?'先跳過這一場':'先看結局','pk',()=>{G.g=null;if(n===5)return o('end');sv.u=Math.max(sv.u,n+1);sv.nu=n+1;save();o('desk')});add('回床頭櫃','',()=>{G.g=null;o('desk')});show('#fail')})}
+  if(r==='fail'){library?.finish(g);await failed(g,n);hide('#hud');return new Promise(o=>{const F=$('#fail');$('#f-timing').textContent=report(g.feedback);F.querySelector('h2').textContent=pick(['全部醒了','穿幫了','氣氛很僵']);F.querySelector('p').textContent=`數到 ${g.score} 隻羊`;const b=F.querySelector('.rw');b.innerHTML='';const add=(t,c,f)=>{const e=el('button','pat '+c,t);e.onclick=()=>{sfx('ui');hide('#fail');f()};b.append(e)};add('再哄一次','rd',()=>o(perform(n,hard,duo)));if(hard)add('換成熟睡','bl',()=>o(perform(n,false,duo)));const fc=(sv.f||(sv.f={}))[n]=(sv.f[n]||0)+1;save();if(fc>=2&&!sv.r[n+'e']&&!sv.r[n+'h']&&!(n===5&&sv.end)&&n<6)add(n<5?'先跳過這一場':'先看結局','pk',()=>{G.g=null;if(n===5)return o('end');sv.u=Math.max(sv.u,n+1);sv.nu=n+1;save();o('desk')});add('回床頭櫃','',()=>{G.g=null;o('desk')});show('#fail')})}
   hide('#hud');$('#bp').style.display='none';A.stop(.8);calm();
   await salute(g,false);library?.finish(g);cur.start=highlight(g);
-  camTo({z:1,x:0,y:0,o:0},1.8);const R={s:g.score,p:g.cP,g:g.cG,m:g.cM,w:g.cW,x:g.max,c:g.caught,k:Object.values(g.woke).reduce((a,b)=>a+b,0),D:g.D&&g.D.map((d,i)=>({...d,s:g.sc(i)}))};cur.R=R;return'ok'}
+  camTo({z:1,x:0,y:0,o:0},1.8);const R={...details(g),s:g.score,p:g.cP,g:g.cG,m:g.cM,w:g.cW,x:g.max,c:g.caught,k:Object.values(g.woke).reduce((a,b)=>a+b,0),D:g.D&&g.D.map((d,i)=>({...d,s:g.sc(i)}))};cur.R=R;return'ok'}
 async function salute(g,repeat){
   tip();sub();hide('#shout');hide('#hf');$('#dzs').replaceChildren();
   camSet({o:1});G.drT=null;G.dr=1;G.dT=1;
@@ -345,12 +348,12 @@ const calm=()=>{const d=G.def;if(d&&d.lump&&d.P){for(let i=0;i<d.lanes.length;i+
 const rank=s=>s>=930?'ZZZ':s>=780?'ZZ':s>=560?'Z':'z';
 const cm=R=>R.s>=985?'連羊都睡著了':R.s>=930?'管理員說沒聽過這麼整齊的':R.s>=780?'大家都睡得很香':R.s>=560?'有人翻了幾次身':'能撐完全場已經很了不起';
 async function results(n,hard,duo){
-  ({n,hard,duo}=cur);const R=cur.R,k=n+(duo?'d':'')+(hard?'h':'e'),o=sv.r[k]||{s:0},nw=R.s>o.s;if(nw)sv.r[k]={s:R.s,x:R.x};if(n<5&&sv.u<n+1){sv.u=n+1;sv.nu=n+1}save();if(n<4)later('c'+(n+1),'s'+(n+1),n+1);else if(n===4)later('s5',5);else if(n===6&&OP[7])later('c9','s7',7);else if(n===7&&OP[8])later('ca','s8',8);const F=$('#res');
+  ({n,hard,duo}=cur);const R=cur.R,k=n+(duo?'d':'')+(hard?'h':'e'),o=sv.r[k]||{s:0},nw=R.s>o.s;if(nw)sv.r[k]={s:R.s,x:R.x};if(n<5&&sv.u<n+1){sv.u=n+1;sv.nu=n+1}award(n,R,sv);save();if(n<4)later('c'+(n+1),'s'+(n+1),n+1);else if(n===4)later('s5',5);else if(n===6&&OP[7])later('c9','s7',7);else if(n===7&&OP[8])later('ca','s8',8);const F=$('#res');
   $('#r-b').replaceChildren();
   $('#r-souvenir').hidden=true;
   $('#r-replay').onclick=$('#r-photos').onclick=null;
   F.querySelector('.hd').innerHTML=`<span>${DEF[n].mv}　${DEF[n].name}</span><span>${duo?'雙人・':''}${hard?'淺眠':'熟睡'}</span>`;$('#r-c').textContent=cm(R)+(nw&&o.s?'（刷新紀錄）':'');{const e=$('#r-2'),D=R.D;e.innerHTML='';if(D){const d=D[0].s-D[1].s,lo=Math.abs(d)<=6?-1:d<0?0:1;e.innerHTML=`<div class="two">${D.map((q,i)=>`<div class="${i===lo?'lamp':''}" style="--p:${['#6fb4ff','#ff9a4c'][i]}"><img src="a/f_${['mo','ao'][i]}.webp" alt=""><b>${q.s}</b><small>最長連鼾 ${q.max}</small><small>漏掉 ${q.M}　點錯 ${q.W}</small></div>`).join('')}</div>`;$('#r-c').textContent='';e.innerHTML+=`<p class="vd">${lo<0?'差不到幾隻羊，一起去關燈':`${WN[lo]}少數了 ${Math.abs(d)} 隻，請去關燈`}</p>`}}
-  F.querySelector('dl').innerHTML=(R.D?[]:[['剛剛好',R.p],['命中',R.g],['漏掉',R.m],['最長連鼾',R.x],['吵醒',R.k+' 次'],...(n===3?[['被班長抓到',R.c+' 次']]:[])]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');const st=$('#stamp');st.classList.remove('on');st.textContent=rank(R.s);show('#res');sfx('paper',.7);
+  F.querySelector('dl').innerHTML=(R.D?[]:[['剛剛好',R.p],['命中',R.g],['漏掉',R.m],['最長連鼾',R.x],['吵醒',R.k+' 次'],...(n===3?[['被班長抓到',R.c+' 次']]:[])]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');const st=$('#stamp');st.classList.remove('on');st.textContent=rank(R.s);show('#res');F.scrollTop=0;sfx('paper',.7);
   await new Promise(r=>{let t0=null;const f=ts=>{t0??=ts;const u=cl((ts-t0)/1300),v=Math.round(R.s*(1-(1-u)**3));$('#r-n').textContent=v;if(((ts/90)|0)%2===0&&u<1&&Math.random()<.3)sfx('baa'+(Math.random()*4|0),.16,rnd(.9,1.3),rnd(-.5,.5));u<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});st.classList.add('on');sfx('stamp',.9);if(duo)say('ao_d5');await wait(.35);
   $('#r-souvenir').hidden=false;
   $('#r-photos').textContent=photoReady()?'謝幕紀念照':'夢境羊相簿';
@@ -367,40 +370,60 @@ async function results(n,hard,duo){
   return new Promise(res=>{const b=$('#r-b');b.innerHTML='';const add=(t,c,v)=>{const e=el('button','pat '+c,t);e.onclick=()=>{sfx('ui');hide('#res');res(v)};b.append(e)};add('再來一次','','retry');add(n<5&&sv.nu?'收下一張紙':'回床頭櫃','rd','desk')})}
 const RL={5:[.7,.8,0],7:[.85,1.05,1],8:[.44,.70,1]};
 // 同一小段可以連續練習。略過故事、前奏與過關流程，不觸動成績或進度。
+let section=0;
 async function relayPractice(){
+  const {n,h,d}=pk;
   hide('#pick');hide('#title');hide('#desk');hide('#relay');hide('#hud');
   G.on.length=0;G.stop=false;G.g=null;
-  document.body.classList.remove('duo','dsw');
+  document.body.classList.toggle('duo',!!d);
   A.bgm(false);A.amb(null);tip();sub();awakeScreen(true);
   const home=$('[data-p=desk]'),back=home.textContent;
   home.textContent='回練習選單';
   try{
-    await ready(4);
-    const st=await enter(4);
-    G.bpm=DEF[4].bpm;
-    camSet({z:1,o:1});
-    // 客廳先畫完再開始倒數，避免初次載入著色器時錯過前幾拍。
-    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    await Promise.all([ready(n),A.loadVoice(String(n)),A.loadVoice('0')]);
+    G.bpm=DEF[n].bpm;
     for(;;){
-      const g=newRelay(UI(4,true)),pr=new Promise(r=>G.end=action=>{G.end=null;r(action)});
+      await enter(n);camSet({z:1,o:1});
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      const g=newPractice(n,!!h,!!d,section,{...UI(n,true),man:true});
+      const pr=new Promise(r=>G.end=action=>{G.end=null;r(action)});
+      const lead=Math.max(g.AP+.44,.18+g.start-g.bm.T(g.firstBeat-4));
+      document.body.classList.toggle('dsw',!!g.now?.(g.start).s);
+      if(d)halves(Math.max(.8,lead-.85));
       g.countIn=4;
-      A.play(2.3,g.start);
-      A.countIn(g.bm,g.firstBeat);
+      A.play(lead,g.start);A.countIn(g.bm,g.firstBeat);
       g.run=true;show('#hud');$('#bp').style.display='';
+      if(document.hidden)G.interrupt();
       const action=await pr;
-      g.run=false;A.stop(.035);hide('#hud');calm();G.g=null;
-      if(action==='retry'){DEF[4].init(DEF[4],st);continue}
-      const result=action==='ok'?'最長連鼾 '+g.max+' 次　漏拍 '+g.cM+' 次':'';
-      relayMenu(result);
+      g.run=false;A.stop(.035);hide('#hud');hide('#hf');calm();G.g=null;
+      tip();sub();hide('#shout');$('#dzs').replaceChildren();
+      if(action==='retry')continue;
+      relayMenu(action==='ok'?g:null);
       break
     }
   }finally{
+    document.body.classList.remove('duo','dsw');
     home.textContent=back;awakeScreen(false)
   }
 }
-function relayMenu(result=''){
-  $('#relay-result').textContent=result||'熟睡單人・約 7.5 秒・不計入成績';
+function relayMenu(result=null){
+  const {n,h,d}=pk,parts=passages[n],buttons=$('#passages');
+  const hint=parts[section][3];
+  $('#relay h3').textContent=DEF[n].name+'練習';
+  buttons.replaceChildren();
+  parts.forEach((part,i)=>{
+    const b=el('button',section===i?'on':'',part[2]);
+    b.setAttribute('aria-pressed',String(i===section));
+    b.onclick=()=>{if(section===i)return;section=i;sfx('tick',.6);relayMenu()};
+    buttons.append(b)
+  });
+  $('#relay-result').textContent=(d?'雙人':'單人')+'・'+(h?'淺眠':'熟睡')+'・不計入成績';
+  $('#relay .relay-keys').hidden=n!==4||section!==0||!!d;
+  $('#practice-hint').textContent=hint+(d&&n===5?' 左右兩人要一起揮。':'');
+  const missed=result?.D?result.D.reduce((a,x)=>a+x.M,0):result?.cM;
+  $('#practice-report').innerHTML=result?'最長連鼾 '+result.max+'　漏拍 '+missed+'<br>'+report(result.feedback):'';
   $('#relay-go').textContent=result?'再練一次':'開始練習';
+  $('#relay-full').textContent='回關卡選單';
   hide('#pick');show('#relay')
 }
 const INTRO=[0,intro1,intro2,intro3,intro4,intro5,intro6,intro7,intro8];
@@ -411,9 +434,9 @@ export async function run(n,hard,story,duo=false){await black(true,.3);if(story)
 const IT={0:`<b>統一發票</b><u>大夜班　敖葉</u><br>茶葉蛋　1<br>安可場　白天也打呼`,6:`<div class="a"><b>借閱證</b><i>市立圖書館</i></div>莫眠<br>可借十冊　可睡一下午`,7:`<div class="a"><i>早場</i><b>威廉泰爾</b></div>蘋果末日<br>三廳　七排七號<br>附沙發一張`,8:`安眠診所<b>088</b>目前看診　003<br>前面還有　84 人`,1:`<b>睡不著山屋　床位單</b>姓名　<u>莫眠</u><br>床位　<u>通鋪四號（中間）</u><br>備註　<u>會打呼請自備耳塞</u>`,2:`<div class="a"><i>末班</i><b>區間車</b></div>3 車 4 座　不劃位但會睡死<br>當日有效　請自行下車`,3:`<b>教育召集令</b>莫眠　先生：<br>請攜帶私章、內褲五件<br>及良好睡眠<i>准予<br>失眠</i>`,4:`過年<br>回家<small>媽給<br>先別拆</small>`,5:`<b>敬邀</b>莫眠老師　再登本廳<br>椅子已換硬`};
 const GH=['','','width:50%;height:12%;right:3%;top:39.5%;--r:7deg','width:48%;height:14%;left:5%;top:50%;--r:4deg','width:27%;height:24%;right:9%;top:56%;--r:-9deg','width:56%;height:13%;left:20%;top:70.5%;--r:-2deg'];
 export async function desk(pg){pg=pg??(sv.pg||0);if(!OP.some(Boolean))pg=0;sv.pg=pg;save();await black(true,.3);$('#desk').classList.toggle('st2',!!pg);for(const q of['#title','#res','#fail','#hud','#gal'])hide(q);G.g=null;G.st=null;G.def=null;G.stop=true;A.stop(.2);A.amb('hut',.35);A.bgm(true);tip();sub();const I=$('#items');I.innerHTML='';for(let n=pg?6:1;n<=(pg?8:5);n++){if(pg?OP[n]:n<=sv.u){const b=el('button',`it i${n}`+(sv.nu===n?' new':''),IT[n]);const r=[sv.r[n+'h'],sv.r[n+'e'],sv.r[n+'dh'],sv.r[n+'de']].filter(Boolean).sort((a,b)=>b.s-a.s)[0];if(r)b.append(el('span','rk',rank(r.s)));b.onclick=()=>{sfx('paper',.7);ask(n)};I.append(b)}else if(!pg){const g=el('div','gh');g.style.cssText=GH[n];I.append(g)}}if(!pg&&OP.some(Boolean)){const b=el('button','it i0'+(sv.s2?'':' new'),IT[0]);b.onclick=()=>{sfx('door',.7);sv.s2=1;desk(1)};I.append(b)}$('#dk [data-go=title]').textContent=pg?'床頭櫃':'標題';if(sv.nu){setTimeout(()=>sfx('paper',1),350);sv.nu=0;save()}show('#desk');await black(false,.35)}
-let pk=null;function ask(n){$('#relay-try').hidden=n!==4;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','大羊爆開再連點','號碼由左至右是 45 到 48'][n];P_.querySelector('.ds').append(el('br'),el('small','',[
-    '','白羊、青羊到圈點一下，橘羊按到「放！」','從第一隻滑到最後一隻，換向再滑回來',
-    '磨牙按住左右搓，或按住 K 交替按 ← →','同拍一起點，長音按住，另一手接青羊',
+let pk=null;function ask(n){section=0;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','大羊爆開再連點','號碼由左至右是 45 到 48'][n];P_.querySelector('.ds').append(el('br'),el('small','',[
+    '','羊到圈就點整顆頭，橘羊按到「放！」','從第一隻滑到最後一隻，換向再滑回來',
+    '磨牙按住左右搓，或按住 K 交替按 ← →','點頭就能唱，同拍用兩指，長音按住',
     '箭頭進圈就揮，橘羊按到「放！」','館員探頭時，等泡泡碰到圈再點',
     '兩隻橘羊同時到圈，兩指一起按住','到拍點數字羊，也可點同號的人'
   ][n]));$('#ckt').textContent=n===1?'要看劇情（從開場播起）':'要看劇情';$('#ck').checked=!sv.r[n+'e']&&!sv.r[n+'h']&&!sv.r[n+'de']&&!sv.r[n+'dh']||!!sv.sty;pk.d=sv.d?1:0;seg();show('#pick')}
@@ -432,9 +455,9 @@ function settings(){const B=$('#s-l');B.innerHTML='';const row=(n,k,a,b,s,f,fmt)
   const sg=(n,a,g,s)=>{B.append(el('span','',n));const d=el('div','seg');a.forEach(([t,v])=>{const b=el('button',g()===v?'on':'',t);b.onclick=()=>{s(v);sfx('ui');save();[...d.children].forEach(x=>x.classList.toggle('on',x===b))};d.append(b)});B.append(d)};sg('漏拍',[['奔放打呼',1],['輕聲打呼',0]],()=>+AU.focus,v=>{sv.focus=v;AU.focus=!!v});sg('校準',[['自動',0],['手動',1]],()=>sv.man?1:0,v=>{sv.man=v});sg('畫質',[['細緻',1],['省電',.7]],()=>sv.q||1,v=>{sv.q=v;V.q=v;resize()});sg('劇情',[['看過就跳',0],['每次都看',1]],()=>sv.sty?1:0,v=>{sv.sty=v})}
 // ---- 開場 ----
 async function title(){await black(true,.3);for(const q of['#desk','#res','#fail','#gal','#hud'])hide(q);G.stop=false;A.stop&&MU.L.length&&A.stop(.2);const st=await enter(1);G.def=null;G.bpm=50;camSet({z:1.05,y:.02});G.lt=[1,.7,0];G.li=[1,.7,0];G.on.length=0;let t0=0;doze(['fan','zhen','xia'],{every:1.5,g:AU.ok?.18:0});show('#title');await black(false,.5)}
-export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,preview:!!previewLevel,save,play:screenTake,playEnd:playEnding});AU.focus=sv.focus!==0;AU.off=sv.off||0;Object.assign(AU.vol,sv.v);V.q=sv.q||1;if(sv.q)resize();save();keys();
+export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,preview:!!previewLevel,save,play:screenTake,playEnd:playEnding});AU.focus=sv.focus!==0;AU.off=sv.off||0;Object.assign(AU.vol,sv.v);V.q=sv.q||1;if(sv.q)resize();save();keys();initTitles(sv);initPack();
   const F=['DelaGothicOne','Huninn','RampartOne','YujiBoku','LXGWMarkerGothic','Iansui','NSerif'];await Promise.all(F.map(f=>document.fonts.load(`40px ${f}`,'打呼嚕Z').catch(()=>{})));
-  AU.lost=()=>{if(G.g&&G.g.run&&!G.paused)pause(true)};const un=()=>{if(!G.paused)A.unlock()};for(const e of['pointerdown','touchend','click'])addEventListener(e,un,{capture:true});
+  AU.lost=()=>{if(G.g?.run&&!G.paused)G.interrupt()};const un=()=>{if(!G.paused&&!document.hidden)A.unlock()};for(const e of['pointerdown','touchend','click'])addEventListener(e,un,{capture:true});
   const on=(q,f)=>{$(q).onclick=()=>{f()}};await enter(1);G.def=null;G.bpm=50;camSet({z:1.05,y:.02});G.lt=G.li=[1,.7,0];doze(['fan','zhen','xia'],{every:1.5,g:0,words:true});show('#title');$('#load').classList.add('off');
   let busy=0;const guard=f=>async(...a)=>{if(busy)return;busy=1;try{await A.unlock();await f(...a)}catch(e){console.error(e);err(e);if($('#title').classList.contains('on')||$('#desk').classList.contains('on'))return;try{await desk()}catch(_){}}finally{busy=0}};
   on('#b-open',guard(async()=>{await A.loadBase();sfx('ui');hide('#title');G.on.length=0;busy=0;await black(true,.3);await prologue();await title()}));on('#b-start',guard(async()=>{sfx('ui');hide('#title');G.on.length=0;busy=0;await run(1,false,true)}));on('#b-cont',guard(async()=>{await A.loadBase();sfx('ui');G.on.length=0;busy=0;await desk()}));
@@ -444,26 +467,57 @@ export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,
     sfx('back',.7);hide('#pick');
     if(!$('#title.on')&&!$('#desk.on'))desk()
   });on('#p-go',guard(async()=>{sfx('ui2');const n=pk.n,h=!!pk.h,s=$('#ck').checked;sv.h=pk.h;sv.d=pk.d;save();hide('#pick');hide('#desk');hide('#title');G.on.length=0;G.stop=false;busy=0;await run(n,h,s,!!pk.d)}));
-  on('#skip',()=>{sfx('back',.6);S&&S.kill()});on('#bp',()=>pause(true));document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const p=b.dataset.p;hide('#pause');sfx('ui');if(p==='go'){
-    const g=G.g,beat=g?.bm?g.bm.T(g.bt+1)-g.t:.42;
-    const delay=Math.max(.28,Math.min(.7,beat));
-    for(const n of ['３','２','１']){
-      const detached=g?.lanes?.some(l=>l.hold?.detached);
-      tip((detached?'繼續時按回原位　':'')+n);
-      await wait(delay)
+  on('#skip',()=>{sfx('back',.6);S&&S.kill()});on('#bp',()=>pause(true));
+  let generation=0,resuming=false;
+  G.interrupt=()=>{
+    const g=G.g;
+    if(!g?.run)return;
+    if(g.mini){if(document.hidden&&AU.ctx&&AU.ok){AU.bgp=1;AU.ctx.suspend()}return}
+    if(!G.paused)pause(true);
+    if(g.watch)return;
+    ++generation;
+    if(resuming){resuming=false;tip();A.pause(true);show('#pause')}
+    for(const id of [...g.ptr.keys()])g.up(id,performance.now(),true)
+  };
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
+    const g=G.g,p=b.dataset.p;
+    if(!G.paused||resuming||!g?.run||document.hidden)return;
+    const ticket=++generation;
+    const current=()=>ticket===generation&&g===G.g&&!document.hidden;
+    resuming=true;hide('#pause');sfx('ui');
+    if(p==='go'){
+      const delay=Math.max(.28,Math.min(.7,g.bm?g.bm.T(g.bt+1)-g.t:.42));
+      for(const n of ['３','２','１']){
+        const detached=g.lanes?.some(l=>l.hold?.detached);
+        tip((detached?'繼續時按回原位　':'')+n);
+        await wait(delay);
+        if(!current())return
+      }
+      tip()
     }
-    tip()
-  }await A.pause(false);G.paused=false;if(p==='re')G.end&&G.end('retry');if(p==='desk')G.end&&G.end('quit')});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.g&&G.g.run)pause(true);else if(AU.ctx&&AU.ok){AU.bgp=1;AU.ctx.suspend()}}else if(AU.bgp&&!G.paused){AU.bgp=0;AU.ctx.resume()}});
+    try{await A.pause(false)}catch{G.interrupt();return}
+    if(!current())return;
+    resuming=false;G.paused=false;AU.bgp=0;
+    if(p==='re')G.end?.('retry');
+    if(p==='desk')G.end?.('quit')
+  });
+  const background=()=>{
+    if(G.g?.run)G.interrupt();
+    else if(AU.ctx&&AU.ok){AU.bgp=1;AU.ctx.suspend()}
+  };
+  const foreground=()=>{if(AU.bgp&&!G.paused){AU.bgp=0;AU.ctx.resume()}};
+  document.addEventListener('visibilitychange',()=>document.hidden?background():foreground());
+  addEventListener('pagehide',background);
+  addEventListener('pageshow',()=>{if(!document.hidden)foreground()});
   A.loadBase().catch(()=>{});if(!sv.seen)later('c5',5);
   on('#relay-go',guard(relayPractice));
   on('#relay-full',()=>{
-    hide('#relay');ask(4);$('#ck').checked=false;
+    hide('#relay');const {n,h,d}=pk,story=$('#ck').checked;ask(n);pk.h=h;pk.d=d;seg();$('#ck').checked=previewLevel?false:story;
     if(previewLevel)$('#ckt').textContent='要看劇情（試玩不存檔）'
   });
-  on('#relay-try',()=>{hide('#pick');relayMenu()});
+  on('#relay-try',()=>{section=0;relayMenu()});
   if(screenings){library.open();if(location.hash==='#finale')$('#reel-list .sun')?.focus({preventScroll:false})}
-  else if(location.hash==='#relay')relayMenu();
+  else if(location.hash==='#relay'||/^#practice-[1-8]$/.test(location.hash)){pk={n:previewLevel,h:0,d:0};relayMenu()}
   else if(previewLevel){ask(previewLevel);$('#ck').checked=location.hash==='#family';$('#ckt').textContent='要看劇情（試玩不存檔）'}}
 function pause(on){if(G.paused||!G.g||!G.g.run)return;if(G.g.watch)return pauseWatch();G.paused=true;A.pause(true);show('#pause')}
 function err(e){tip('載入失敗，請重新整理');setTimeout(()=>tip(),4000)}

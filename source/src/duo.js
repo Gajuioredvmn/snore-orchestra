@@ -7,7 +7,7 @@ import {cl,sm,mix} from './rig.js';
 import {Game} from './play.js';
 export const WHO=['me','ao'],WN=['莫眠','敖葉'];const PC=[[.42,.72,1.25],[1.3,.62,.26]],PL=[[.55,.82,1],[1,.70,.42]];
 export class Duo extends Game{
-  constructor(st,ch,mel,hard,ui,own){super(st,ch,mel,hard,ui);this.own=(own||[[0,2,0]]).map(o=>({t:this.bm.T(o[0]),d:o[1],s:o[2]}));if(this.own[0].t<=0)this.own[0].t=-99;
+  constructor(st,ch,mel,hard,ui,own,until=null){super(st,ch,mel,hard,ui,until);this.own=(own||[[0,2,0]]).map(o=>({t:this.bm.T(o[0]),d:o[1],s:o[2]}));if(this.own[0].t<=0)this.own[0].t=-99;
     this.D=[0,1].map(()=>({got:0,tot:0,combo:0,max:0,P:0,G:0,M:0,W:0,C:0}));const L_=this.N[this.N.length-1];this.last=st.set==='s5'&&L_&&L_.ty==='hold'?L_:null;
     for(const n of this.N){n.c=[0,0];n.sd=n.l===9?2:this.who(n.l,n.t);if(n===this.last)n.sd=2;for(const i of n.sd===2?[0,1]:[n.sd])this.D[i].tot+=this.w[n.ty]}
     this.lx=null;this.mi=0;this.oi=0;this.hint_=0;
@@ -23,16 +23,19 @@ export class Duo extends Game{
   cred(n,q,w){for(const i of(n.gs??n.sd)===2?[0,1]:[n.gs??n.sd]){const d=this.D[i];d.got+=w;d[q]++;d.combo++;d.max=Math.max(d.max,d.combo)}}
   gain(n,q,e){super.gain(n,q,e);this.cred(n,q,this.w[n.ty]*(n.part||1)*(q==='P'?1:.62))}
   bad(i){const d=this.D[i];d.M++;d.combo=0}
-  wrong(l,p){super.wrong(l,p);const d=this.D[this.who(l,this.t)];d.W++;d.combo=0}
+  wrong(l,p){
+    if(this.outside(this.other,p.t0,n=>n.ty==='co'))return;
+    super.wrong(l,p);const d=this.D[this.who(l,this.t)];d.W++;d.combo=0}
   catch(l){const a=this.caught;super.catch(l);if(this.caught>a&&l>=0)this.D[this.who(l,this.t)].C++}
   rubFx(L_,n,t,P){const a=this.got;super.rubFx(L_,n,t,P);const g=this.got-a,d=this.D[n.sd];if(g>0)d.got+=g;if(n.s===1){d.P++;d.combo++;d.max=Math.max(d.max,d.combo)}}
   down(id,x,y,ts){const t=this.judgeTime??songT(ts);if(!this.dead&&this.run){
       const c=this.near(this.other,t,n=>n.ty==='co'&&!n.s);if(c){const sd=this.hs(x,t);this.ptr.set(id,{id,x,y,x0:x,y0:y,l:-1,t0:t,h:[[t,x,y,-1]],used:true,rd:0,rx:x,rt:t,rn:0});if(!c.c[sd])this.coTap(c,sd,t);return}
-      if(this.last&&this.last.s===3){this.ptr.set(id,{id,x,y,x0:x,y0:y,l:-1,t0:t,h:[[t,x,y,-1]],used:true,rd:0,rx:x,rt:t,rn:0});return}}
+      if(t>=this.coHit&&t-this.coHit<=.085&&!this.N.some(n=>!n.s&&Math.abs(n.t-t)<=this.hitWindow))return;
+      if(this.last&&this.last.s===3&&!this.last.detached){this.ptr.set(id,{id,x,y,x0:x,y0:y,l:-1,t0:t,h:[[t,x,y,-1]],used:true,rd:0,rx:x,rt:t,rn:0});return}}
     super.down(id,x,y,ts)}
   // 指揮手勢：兩邊都要揮
   gesHit(n,p,e,t){const sd=this.hs(p.x0,t);if(n.c[sd])return;n.c[sd]=t;this.gh=1;const x=(sd^this.now(t).s?1:-1)*.24;emit({k:'ring',x,y:-.32,s:.04,s1:.12,life:.3,c:PL[sd]});if(n.c[0]&&n.c[1]){n.s=1;this.gain(n,Math.abs(e)<.1?'P':'G',99);this.st.onGes&&this.st.onGes(this,n)}else sfx('swish',.25,1.4)}
-  coTap(n,sd,t){const e=t-n.t,q=Math.abs(e)<=this.W.p*1.15?'P':'G';n.c[sd]=t;n.q=n.q||['',''];n.q[sd]=q;this.er.push(e);if(this.er.length>30)this.er.shift();const C=this.coAt(),s=sd^this.now(t).s?1:-1;emit({k:'burst',x:C[0]+s*.07,y:C[1],s:.03,s1:.08,life:.2,c:PL[sd]});sfx('peg',.6,1.2,s*.4);if(n.c[0]&&n.c[1])this.coBoom(n)}
+  coTap(n,sd,t){this.coHit=t;const e=t-n.t,q=Math.abs(e)<=this.W.p*1.15?'P':'G';n.c[sd]=t;n.q=n.q||['',''];n.q[sd]=q;this.er.push(e);if(this.er.length>30)this.er.shift();const C=this.coAt(),s=sd^this.now(t).s?1:-1;emit({k:'burst',x:C[0]+s*.07,y:C[1],s:.03,s1:.08,life:.2,c:PL[sd]});sfx('peg',.6,1.2,s*.4);if(n.c[0]&&n.c[1])this.coBoom(n)}
   coAt(){const st=this.st;if(st.lanes.length===3){const b=this.ball(st.P[1],{},1);return[b.x,b.y+.03]}return st.co||[0,.04]}
   coBoom(n){
     sung(this,n,this.t);
@@ -40,7 +43,7 @@ export class Duo extends Game{
     emit({k:'burst',x:C[0],y:C[1],s:.07,s1:.22,life:.32,c:P?[1,.86,.42]:[1,1,1]});emit({k:'ring',x:C[0],y:C[1],s:.08,s1:.42,life:.5,c:[1,.9,.6]});for(let i=0;i<20;i++){const a=Math.random()*6.28,v=.25+Math.random()*.5;emit({k:i%3?'star':'feather',x:C[0],y:C[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v+.15,g:.5,dr:1.2,s:i%3?.014:.024,r:a,vr:(Math.random()-.5)*7,life:.7+Math.random()*.4,c:i%2?PL[0]:PL[1]})}
     for(const s of[-1,1])emit({k:s<0?'pa4':'pa5',x:C[0]+s*.06,y:C[1]+.12,vx:s*.42,vy:.05,s:.075,s1:.04,r:s*.3,vr:s*2,life:.6,a:.9});const u=(V.w*.5/V.w*2-1)*V.a/V.S+V.X,v=(1-34/V.h*2)/V.S+V.Y;emit({k:'sh3',x:C[0],y:C[1],tx:u,ty:v,arc:.10,s:.10,s1:.03,vr:2,life:.62,fo:.16,c:[1.3,1.18,.82]});emit({k:P?'team':'bothg',x:C[0],y:C[1]-.18,vy:.05,s:.052,s1:.060,life:.8,pop:1});st.onCo&&st.onCo(this,n)}
   others(t,dt){for(const n of this.other){if(n.s||n.t>t)continue;const lim=n.ty==='co'?this.hitWindow+this.queueGrace:this.W.g+.07;if(t<n.t+lim)continue;
-      if(n.ty==='co'){const a=n.c[0],b=n.c[1];if(a||b){const i=a?0:1;n.gs=i;n.s=1;this.gain(n,'G',99);this.bad(1-i);this.looseGroup(n,1-i);this.combo=0;this.dn(this.hard?3.4:2.2);const C=this.coAt();emit({k:'miss'+(1-i),x:C[0],y:C[1]-.12,vy:-.03,s:.046,life:1.1,pop:1});emit({k:'sh4',x:C[0],y:C[1]+.05,vx:(i^this.now(t).s?-1:1)*.35,vy:.3,g:1.1,s:.10,vr:5,life:.95,c:[1,.90,.55]});sfx('boing',.5)}else{n.s=2;this.cM++;this.combo=0;this.dn(this.hard?6:4);const C=this.coAt();emit({k:'sh4',x:C[0],y:C[1]+.05,vy:.25,vx:.05,g:1.1,s:.10,vr:4,life:.95,c:[1,.90,.55]});this.looseGroup(n,0);this.looseGroup(n,1)}if(this.g<=0)this.fail()}
+      if(n.ty==='co'){const a=n.c[0],b=n.c[1];if(a||b){const i=a?0:1;n.gs=i;n.s=1;this.gain(n,'G',99);this.bad(1-i);this.looseGroup(n,1-i);this.combo=0;this.dn(this.hard?3.4:2.2);const C=this.coAt();emit({k:'miss'+(1-i),x:C[0],y:C[1]-.12,vy:-.03,s:.046,life:1.1,pop:1});emit({k:'sh4',x:C[0],y:C[1]+.05,vx:(i^this.now(t).s?-1:1)*.35,vy:.3,g:1.1,s:.10,vr:5,life:.95,c:[1,.90,.55]});sfx('boing',.5)}else{n.s=2;this.cM++;this.countTiming(n);this.combo=0;this.dn(this.hard?6:4);const C=this.coAt();emit({k:'sh4',x:C[0],y:C[1]+.05,vy:.25,vx:.05,g:1.1,s:.10,vr:4,life:.95,c:[1,.90,.55]});this.looseGroup(n,0);this.looseGroup(n,1)}if(this.g<=0)this.fail()}
       else if(n.ty==='ges'&&(n.c[0]||n.c[1])){const i=n.c[0]?0:1;n.gs=i;n.s=1;this.gain(n,'G',99);this.bad(1-i);this.looseGroup(n,1-i);this.dn(1.2)}}
     super.others(t,dt)}
   update(dt){super.update(dt);const t=this.t;

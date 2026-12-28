@@ -145,7 +145,7 @@ function choices(g, tape, playback) {
 }
 const actions = ['update', 'down', 'move', 'up'];
 export function record(g) {
-  const tape = { layout: 2, stream: [], choices: [], previous: {}, off: AU.off };
+  const tape = { layout: 3, stream: [], choices: [], previous: {}, off: AU.off };
   choices(g, tape, false);
   const pick = g.laneAt.bind(g);
   let entry;
@@ -179,6 +179,8 @@ export function record(g) {
   return tape;
 }
 export function playback(g, tape) {
+  // 讓舊收藏沿用錄製時的時間判定，避免原來漏掉的拍子被重算為命中。
+  if(!(tape.layout>=3))g.hitWindow=g.W.g+.02;
   choices(g, tape, true);
   const tick = g.update.bind(g),
     pick = g.laneAt.bind(g);

@@ -1,7 +1,7 @@
 import {distance} from './expression.js';
 // 老家客廳。把按鍵所屬的一小節鼾聲混成一口，所有時間均相對這次命中。
 // 同拍有青羊時，另一隻羊只唱主旋律。青羊漏拍絕不代奏。
-import {shade} from './answers.js';
+import {shade,rally} from './answers.js';
 import {timing,lead} from './phrases.js';
 
 export function arrange(notes,bm,bank){
@@ -103,7 +103,7 @@ function seats(n,answer){
   return true
 }
 
-export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune){
+export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
   const rate=bank.b.sampleRate,pcm=bank.b.getChannelData(0);
   const answer=n.leadOnly||solo==='leads'?[]:replies(n,lane,Math.min(.74,n.boundary-n.t));
   const stereo=seats(n,answer);
@@ -154,7 +154,9 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune){
   }
   if(au&&solo!=='leads'&&!n.leadOnly&&parts>.08 && answer.length){
     // 新增的聲線歸這顆羊，沿用它的原始時長與結束邊界。
-    shade(au,tune,n,lane,0,Math.min(parts,n.voice?parts:n.md*scale),depth*(n.pair?.72:1),out,right);
+    const span=Math.min(parts,n.voice?parts:n.md*scale),gain=depth*(n.pair?.72:1);
+    shade(au,tune,n,lane,0,span,gain,out,right);
+    rally(au,tune,combo,n,n,lane,0,span,gain,out,right);
   }
   return {buffer,length}
 }

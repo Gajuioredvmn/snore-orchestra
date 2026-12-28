@@ -8,7 +8,7 @@ RUN = JS.split(' const by={}')[0].replace(
     'm.run=true;', 'const tape=g.testing.record(m);m.run=true;'
 ) + """
  const trace=x=>[x.score,x.cP,x.cG,x.cM,x.cW,x.max,x.caught,x.unruly,
-   x.D?.map(p=>[p.P,p.G,p.M,p.W,p.max]),x.N.map(n=>n.s)];
+   x.D?.map(p=>[p.P,p.G,p.M,p.W,p.max]),x.N.map(n=>n.s),x.feedback];
  const first=trace(m),finished=end;
  const fc=g.testing.startCurtain(m).fc;
  g.G.g=null;g.AU.fake=-3;

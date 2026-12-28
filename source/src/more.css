@@ -198,3 +198,46 @@
 @media(max-height:690px){#theatre{gap:9px;padding-top:calc(11px + var(--st))}#tag{bottom:calc(26% + var(--sb))}#title .reel-link{bottom:calc(32% + var(--sb))}#r-souvenir button{min-height:34px}#r-souvenir{margin-top:10px}}
 #theatre.on{z-index:3}
 #theatre:not(.on){visibility:hidden;transition:none}
+/* 每一張曲目單都可以選練習段。 */
+.relay-keys[hidden],#pack [hidden]{display:none}
+#passages,.s-links{display:flex;gap:6px;margin:12px 0}
+#passages button,.s-links button,#r-titles{border-radius:12px;color:#394575;background:#e9daba;padding:10px 4px;line-height:1.4;font-size:15px;flex:1}
+#passages .on{background:#342e50;color:#ffe599}
+#relay #practice-report:not(:empty){font-size:15px;background:#fdf3dc;color:#79422b;padding:8px;border-radius:10px}
+#r-timing,#f-timing{text-align:center;font:15px/1.65 Huninn,sans-serif;padding-top:4px;color:#85472d}
+#f-timing{color:#ffe4bd;text-shadow:0 1px 3px black}
+#r-titles{width:100%;padding:6px;margin-top:4px;font:15px Huninn,sans-serif;background:#f3e5c6}
+#stamp{pointer-events:none}
+#titles,#pack{background:rgba(8,8,22,.78);display:flex;align-items:center;justify-content:center}
+#titles .sheet,#pack .sheet{max-height:calc(100% - var(--st) - var(--sb) - 20px);overflow-y:auto;touch-action:pan-y}
+#title-list{list-style:none;padding:0;margin:6px auto 12px;color:#665650}
+#title-list li{padding:7px 3px;border-top:1px dashed #bc9b74}
+#title-list b,#title-list small{display:block;line-height:1.45}
+#title-list .earned b{color:#a23225}
+#title-list small{font-size:14px}
+#pack{text-align:center}
+#pack p{font-size:15px;margin:10px auto}
+#pack #offline-hint{border-top:1px dashed #bc9b74;padding-top:14px}
+#pack progress{width:90%;accent-color:#b13930}
+#pack-status{color:#88442a}
+#pack button:disabled{opacity:.65}
+@media(max-height:700px),(max-width:350px){
+ #res .form{width:90%;padding:14px 15px}
+ #res .hd{font-size:14px}
+ #res .bg{font-size:40px}
+ #res .bg em{font-size:16px}
+ #res dl,#r-c,#r-timing,#r-2 .vd{font-size:14px;line-height:21px}
+ #res .two small{font-size:12px}
+ #res #stamp{min-width:64px;height:64px;font-size:21px;top:42px;right:10px}
+ #r-b{gap:7px}
+ #res .pat{padding:10px}
+ .s-links button{font-size:14px}
+}
+/* 留空間給分數單右側的印章。稱號列可獨立捲動，返回鍵常駐。 */
+#res .bg{font-size:clamp(34px,11.6vmin,48px)}
+#res .bg em{font-size:16px;margin-left:5px}
+#res #stamp{top:48px;right:12px;min-width:68px;height:68px;font-size:22px;padding:0 5px}
+#titles .sheet{display:flex;flex-direction:column}
+#titles #title-list{margin:6px 0 12px;overflow:auto;touch-action:pan-y}
+#titles .rw{flex:none}
+@media(max-width:350px){#res .bg{font-size:34px}#res #stamp{top:40px;height:59px;min-width:59px;font-size:18px}}

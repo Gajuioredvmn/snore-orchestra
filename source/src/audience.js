@@ -31,6 +31,8 @@ const extraLines = [
   '誰說只有一台？',
   '整排都是我們家！',
   '舅舅，別再擠囉！',
+  '你願意嗎？',
+  '呼嚕……算願意嗎？',
 ];
 const bows = [
   ['只剩一個位子。', '擠一擠就好啦！'],
@@ -46,6 +48,7 @@ const reactions = {
   perfect: '好聽到站起來了！',
   miss: '剛剛那聲是誰？',
   leave: '外套拿了，走！',
+  refund: '退票！我自己也會打呼！',
   return: '等等！又好聽了！',
   chairs: '椅子也舉起來！',
 };
@@ -287,7 +290,7 @@ const propNames = [
   'crown',
   'hot',
 ];
-const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap'];
+const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble'];
 const tile = Object.fromEntries([...propNames, ...texts, ...extras].map((name, i) => [name, i]));
 const textRows = Math.ceil((texts.length + extras.length) / 4);
 const QUADS = 1024;
@@ -373,6 +376,22 @@ function lettering() {
         grad.addColorStop(0, name === 'shadow' ? '#210d25ee' : '#fff2c9ee');
         grad.addColorStop(1, name === 'shadow' ? '#210d2500' : '#fff3cd00');
         oval(0, 0, 61, 61, grad);
+      } else if (name === 'refundStub') {
+        panel(-192, -55, 384, 110, 11, '#ffdf99', '#321027', 10);
+        panel(-177, -42, 274, 84, 6, '#fff7db', '#a12236', 4);
+        p.font = 'bold 78px Huninn, sans-serif';
+        p.fillStyle = '#a12236';
+        p.textAlign = 'center';
+        p.textBaseline = 'middle';
+        p.fillText('退 票', -39, 5);
+        for (let i = -40; i <= 40; i += 20) oval(119, i, 4, 5, '#67233d');
+        for (let i = 135; i <= 171; i += 9) panel(i, -29, 5, 58, 0, '#67233d');
+      } else if (name === 'bubble') {
+        oval(0, 0, 238, 59, '#defcff');
+        oval(0, 0, 212, 53, '#73b6da');
+        oval(12, -3, 192, 47, '#a6e5fc');
+        oval(-64, -30, 63, 10, '#ffffff');
+        oval(-137, -12, 22, 6, '#ffffff');
       } else if (name === 'hoof') {
         oval(0, 0, 232, 58, '#301c24');
         oval(-40, -5, 176, 48, '#5e3932');
@@ -527,6 +546,14 @@ function chain(x, y, u, v, w, a = 1) {
   prop('arm', (x + u) / 2, (y + v) / 2, l, r, a, w, 0.88);
   prop('hoof', u, v, w * 1.52, r, a, w * 1.3);
 }
+// 拍點落在兩蹄碰在一起的瞬間。用譜面的拍數，暫停和重播仍對拍。
+function clap(st, x, y, w, a) {
+  const v = w * V.a;
+  const d = 0.079 + 0.202 * st.motion * (1 - st.beat);
+  for (const dir of [-1, 1])
+    chain(x + dir * w * 0.353, y + v * 0.276, x + dir * d * w, y + v * 0.176, 0.124 * w, a);
+  prop('clap', x, y + v * 0.074, w * 0.49, 0, a * st.motion * st.beat ** 3);
+}
 // 失手和挽回都沿用遊戲時鐘。離場時讓觀眾朝最近的出口走，回來循原路坐下。
 function react(st, x, y, w, kind, a, j, side) {
   const { event, b, motion } = st;
@@ -538,8 +565,14 @@ function react(st, x, y, w, kind, a, j, side) {
     return;
   }
   if (event === 'leave') {
-    prop('coat', x + side * w * 0.39, y + 0.23 * v, w * 0.77, 0.27 * side, a);
-    for (const dir of [-1, 1]) chain(x + dir * 0.247 * w, y + 0.22 * v, x + dir * 0.377 * w, eye, 0.175 * w, a);
+    if (j % 3 !== 0 && j !== 2) {
+      prop('coat', x + side * w * 0.39, y + 0.23 * v, w * 0.77, 0.27 * side, a);
+    } else {
+      const top = y - v * (0.49 + 0.063 * swing);
+      for (const d of [-1, 1])
+        chain(x + d * 0.31 * w, y + 0.22 * v, x + d * 0.43 * w, top, 0.125 * w, a);
+      prop('refundStub', x, top - v * 0.123, w * 1.64, 0.11 * side + swing * 0.092, a, w * 0.47);
+    }
     return;
   }
   if (event === 'chairs' && j % 2 === 0) {
@@ -551,10 +584,7 @@ function react(st, x, y, w, kind, a, j, side) {
   }
   if (event === 'perfect' || event === 'return' || event === 'chairs' || event === 'full') {
     if (j % 3 === 0 && event !== 'full') {
-      const d = 0.041 + 0.2 * (0.5 + 0.5 * swing);
-      for (const dir of [-1, 1])
-        chain(x + dir * w * 0.36, y + v * 0.25, x + dir * d * w, y + v * 0.116, 0.131 * w, a);
-      prop('clap', x, y + v * 0.052, w * 0.455, 0, a * (1 - d * 4));
+      clap(st, x, y, w, a);
     } else {
       const r = side * 0.37 + 0.56 * swing;
       const px = x + side * w * 0.433,
@@ -605,7 +635,8 @@ function seatWave(st) {
       const regular = 1 - (o[6] ? 1 : 0),
         safe = regular * sm(0.04, 0.1, y0) * sm(0.665, 0.51, y0);
       const side = j % 2 ? 1 : -1;
-      const hop = Math.max(0, cos(wave * PI - 3.4 * x0 - 1.36 * i)) ** 4;
+      const join = st.combo >= 8 + ((i + j) % 3) * 8 && safe > 0.6 && !hush && !away && pulse < 0.05;
+      const hop = join ? st.beat ** 2 : Math.max(0, cos(wave * PI - 3.4 * x0 - 1.36 * i)) ** 4;
       const laugh = sin(b * PI * 0.85 + j * 1.77 + i),
         reach = motion * safe * (1 - hush);
       const dive = hush * (1 - 0.06 * (id % 3));
@@ -647,6 +678,10 @@ function seatWave(st) {
         react(st, x, y, w * scale, kind, a * Math.max(go, emph), i + j, side);
         if (emph > 0.3 || go > 0.02) continue;
       }
+      // 拍照和打電話的觀眾仍保留原來的動作，小羊也繼續從椅子後探頭。
+      if (join && !(n === 1 && id % 3 === 1 && q > 0.31 && q < 0.85) &&
+          !(n >= 6 && (i + j) % 3 === 1 && story > 0.5))
+        clap(st, x, y, w * scale, a);
       if (n === 1 && id % 3 === 1 && safe > 0.4) {
         const turn = windowAt(q, 0.31 + i * 0.025, 0.85, 0.08);
         prop('phone', x - w * 0.31, y - w * V.a * 0.13, w * 0.47, 0.16, a * turn);
@@ -708,7 +743,7 @@ const cues = [
   [
     [41, 45],
     [58, 63],
-    [70, 75],
+    [70, 72.4],
     [84, 89],
   ],
   [
@@ -737,7 +772,7 @@ const aside = [
     [236, 249, 5],
   ],
   [],
-  [],
+  [[72.4, 73.9, 12], [73.9, 76, 13]],
   [
     [57, 66, 6],
     [85, 94, 7],
@@ -761,7 +796,7 @@ function say(st) {
   const { n, b } = st;
   for (const [a, e, i] of aside[n])
     if (b >= a && b < e) {
-      talk(st, extraLines[i], windowAt(b, a, e));
+      talk(st, extraLines[i], windowAt(b, a, e, Math.min(0.75, (e - a) * 0.15)));
       return;
     }
   for (const [i, [a, e]] of cues[n].entries())
@@ -771,7 +806,8 @@ function say(st) {
     }
   if (role(st) > 0.01) return;
   // 角色對白優先。反應的動作一律保留，字幕只在兩句劇情之間短暫顯示。
-  if (reactions[st.event]) talk(st, reactions[st.event], st.pulse);
+  if (st.event === 'leave' && st.n % 2) talk(st, reactions.refund, st.pulse);
+  else if (reactions[st.event]) talk(st, reactions[st.event], st.pulse);
 }
 function roseRain(st, amount) {
   const { motion, b } = st;
@@ -874,6 +910,9 @@ function crowd(st) {
 }
 function pair(st, x, y, size, spacing, k = 1) {
   const { b, motion, n, hush } = st;
+  // 新娘等宣誓，新郎的鼻泡越吹越大，破掉才驚醒。下一段接外燴舅舅。
+  const nap = n === 6 ? windowAt(b, 72.8, 75.96, 0.47) : 0;
+  const breath = 0.5 + 0.5 * cos((b - 73.68) * 4.27) * motion;
   for (const side of [-1, 1]) {
     const groom = side < 0;
     const roll = groom ? 0.1 : -0.12;
@@ -882,13 +921,19 @@ function pair(st, x, y, size, spacing, k = 1) {
       st,
       groom ? 1 : 3,
       x + side * spacing,
-      y + (groom ? -0.013 : 0) + hush * 0.03,
-      size,
-      r,
+      y + (groom ? -0.013 + nap * 0.019 : 0) + hush * 0.03,
+      size * (1 + (groom ? 0.066 * nap * breath : 0)),
+      r - nap * (groom ? 0.66 : 0.25),
       k,
       n >= 6 ? (groom ? 'groom' : 'bride') : groom ? 'wave' : '',
-      hush,
+      groom ? Math.max(nap, hush) : hush,
     );
+  }
+  if (nap > 0) {
+    const w = size * (0.22 + 0.39 * breath);
+    const u = x - spacing - size * 0.19 - w * 0.44;
+    prop('bubble', u, y - w * V.a * 0.2, w, 0, k * nap);
+    prop('clap', u, y, 0.168, -0.6, k * motion * bell(b - 75.78, 0.085));
   }
 }
 
@@ -1452,6 +1497,8 @@ export function audience(g, u, level, strength, hit, motion) {
     end,
     hit,
     strength,
+    combo: finale ? 0 : g.combo || 0,
+    beat: 0.5 + 0.5 * cos(tau * b),
     event,
     pulse,
     away,

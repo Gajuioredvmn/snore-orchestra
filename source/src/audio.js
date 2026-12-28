@@ -1,7 +1,7 @@
 import {arc,distance} from './expression.js';
 // 標題卡的前奏、節拍、玩家定音與失控鼾聲分開。演奏時只讓節拍常駐。
 import {pull,pullJ} from './net.js';
-import {responseBank,shade} from './answers.js';
+import {responseBank,shade,rally} from './answers.js';
 import {chorus} from './ensemble.js';
 import {timing,lead} from './phrases.js';
 import {marchBuffer} from './march.js';
@@ -84,7 +84,7 @@ export function air(l,g=.65,pan=0,when=0,dur=.17){
   s.n.gain.setValueAtTime(v,w+len*.62);
   s.n.gain.linearRampToValueAtTime(0,w+len);return track(s)
 }
-export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null}={}){
+export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null,combo=0}={}){
   const J=TU.j;if(!TU.b||!J)return null;
   if(AU.solo==='parts'&&TU.n===4&&!turn)return {rest:1};
   if(AU.mute)return{mute:1};
@@ -94,7 +94,7 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null}={})
   recover(when);
   g*=arc(TU.n,turn?.b);
   if(turn?.harmony&&TU.n===4&&J.family){
-    const mix=marchBuffer(AU.ctx,TU.b,J,turn,l,gap,AU.solo,AU,TU);
+    const mix=marchBuffer(AU.ctx,TU.b,J,turn,l,gap,AU.solo,AU,TU,combo);
     if(!mix)return {rest:1};
     const v=g*AU.vol.sn*(AU.focus?1:.83);
     return track(src({b:mix.buffer,o:0},Math.max(now(),when),0,mix.length,1,v,AU.sn,pan*.81))
@@ -112,10 +112,11 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null}={})
       const count=Math.min(out.length-at,Math.round(clip[1]*rate));
       for(let k=0;k<count;k++)out[at+k]+=raw[off+k]*v*Math.min(1,(count-k)/(.043*rate))
     }
+    rally(AU,TU,combo,turn,turn,l,0,length,.8,out);
     return track(src({b:mix,o:0},Math.max(now(),when),0,length,1,
       g*AU.vol.sn*(AU.focus?1:.83),AU.sn,pan*.72))
   }
-  if(turn&&J.res)return trill(turn,list,g,when,pan,gap,dur,l);
+  if(turn&&J.res)return trill(turn,list,g,when,pan,gap,dur,l,combo);
   const j=list.reduce((a,x)=>Math.abs(x[0]-m)<Math.abs(a[0]-m)?x:a);
   const r=2**((m-j[0])/12),w=Math.max(when,now());
   const shape=dur?phrasing(TU.n,dur,gap):null;
@@ -129,7 +130,7 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null}={})
 }
 // 快音與低聲部綁在同一次點擊，所有材料都取自打呼聲。
 // 每個人唱一口。沒有補拍的計時器，也沒有會自己往後播的整曲音軌。
-function trill(n,list,g,when,pan,gap,dur,lane){
+function trill(n,list,g,when,pan,gap,dur,lane,combo){
   const tones=[n,...(n.turns||[])];
   const {scale:ratio,end,tail}=timing(n,gap);
   const length=n.line?end+tail:Math.min(gap,phrasing(TU.n,dur,gap).end);
@@ -152,6 +153,7 @@ function trill(n,list,g,when,pan,gap,dur,lane){
     if(quiet)continue;
     const gain=v*depth*(n.ty==='co'||n.ty==='ges'?.45:n.pair?.72:1);
     shade(AU,TU,q,lane,at,d,gain,left,right);
+    rally(AU,TU,combo,n,q,lane,at,d,gain,left,right);
     chorus(s,TU.j,lane,q,d,gain,(sample,delay,len,g,side)=>{
       const dt=delay+(i?.014:0),pos=Math.round((at+dt)*rate);
       const start=Math.round((bank.o+sample[0])*rate);

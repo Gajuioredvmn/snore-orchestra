@@ -1,0 +1,18 @@
+{
+  "name":"打呼交響樂團",
+  "short_name":"打呼交響樂團",
+  "lang":"zh-Hant",
+  "description":"接住小羊，指揮八場鼾聲交響樂。",
+  "id":"./",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "theme_color":"#0a0d1c",
+  "background_color":"#0a0d1c",
+  "icons":[
+    {"src":"moon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"moon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"moon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

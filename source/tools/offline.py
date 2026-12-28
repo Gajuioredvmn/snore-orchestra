@@ -11,6 +11,7 @@ def uri(path):
     p=root/path
     return 'data:'+types[p.suffix]+';base64,'+encode(p.read_bytes())
 html=(root/'index.html').read_text()
+html=re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>',"",html)
 js=(root/'g.js').read_text()
 loader=r"""
 (()=>{
