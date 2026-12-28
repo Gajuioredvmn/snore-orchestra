@@ -145,7 +145,7 @@ function choices(g, tape, playback) {
 }
 const actions = ['update', 'down', 'move', 'up'];
 export function record(g) {
-  const tape = { layout: 3, stream: [], choices: [], previous: {}, off: AU.off };
+  const tape = { layout: 4, stream: [], choices: [], previous: {}, off: AU.off };
   choices(g, tape, false);
   const pick = g.laneAt.bind(g);
   let entry;
@@ -164,7 +164,7 @@ export function record(g) {
     const act = g[actions[j]].bind(g);
     g[actions[j]] = (id, x, y, ts) => {
       if (!g.run || g.dead || (j !== 1 && !g.ptr.has(id))) return;
-      const time = songT(j === 3 ? x : ts);
+      const time = g.judgeTime ?? songT(j === 3 ? x : ts);
       entry = j === 3 ? [songT(), j, id, time] : [songT(), j, id, time, x / V.w, y / V.h];
       if(j===3&&y)entry[4]=true; // 暫停中放開，重播時也保留長音。
       tape.stream.push(entry);
@@ -180,6 +180,7 @@ export function record(g) {
 }
 export function playback(g, tape) {
   // 讓舊收藏沿用錄製時的時間判定，避免原來漏掉的拍子被重算為命中。
+  g.legacyInput=!(tape.layout>=4);
   if(!(tape.layout>=3))g.hitWindow=g.W.g+.02;
   choices(g, tape, true);
   const tick = g.update.bind(g),

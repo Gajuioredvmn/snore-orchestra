@@ -72,6 +72,61 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
      draw(g,n.t+.04);tap(V.w*.25,V.h*.6);
      check(g.combo===1&&n.s===1&&!g.cW&&g.D.every(d=>d.P===1&&!d.W),mode+' co');
    }
+   if(stage===4){
+     // A thumb on the seam can land just across the geometric midpoint.
+     const g=setup(),n=g.lanes[0].a.find(q=>q.ty==='tap');
+     only(g,n);draw(g,n.t);
+     const center=l=>g.st.P[l].h.pt(0,0,0,new e.T.Vector3()).project(e.cam);
+     const edge=center(0).lerp(center(1),.55);
+     tap((1+edge.x)*V.w*.5,(1-edge.y)*V.h*.5);
+     check(n.s===1&&!g.cW,mode+' border chose idle neighbor');
+   }
+   // Lifting a finger accidentally is distinct from a system interruption.
+   if(stage!==3)for(const retry of ['early','queued','late','none']){
+     const g=setup(),n=g.last||g.N.find(a=>a.ty==='hold'&&a.e-a.t>.4);
+     const flashes=[];g.ui.flash=(...a)=>flashes.push(a);
+     only(g,n);
+     draw(g,n.t);send('down',...at(g,n),16);
+     const lifted=n.t+.035,back=['early','queued'].includes(retry);
+     draw(g,lifted);send('up',...at(g,n),16);
+     check(n.s===3&&!g.ptr.size&&!g.cM&&g.got===1,mode+' accidental lift');
+     if(retry!=='none'){
+       draw(g,lifted+(retry==='queued'?.135:retry==='late'?.101:.075));
+       if(retry==='queued')g.judgeTime=lifted+.099;
+       send('down',...at(g,n),17);g.judgeTime=null;
+       if(back){
+         check(n.p===17&&!n.detached&&!g.cW&&g.got===1&&flashes.length===1,mode+' finger swap');
+         draw(g,n.e);send('up',...at(g,n),17)
+       }
+     }
+     draw(g,n.e+.25);
+     check(n.s===(back?1:2)&&!g.cW&&g.got===(back?2:1)&&g.cM===+!back&&
+         g.unruly===+!back&&flashes.length===g.cP,mode+' lift '+retry);
+     verifyReplay(g,[n]);
+     if(retry==='early'){
+       const w=setup(true);only(w,w.N[n.i]);
+       e.testing.playback(w,{...g.tape,layout:3});draw(w,g.t+.1);
+       check(w.N[n.i].s===2,mode+' old replay changed');
+     }
+   }
+   for(const kind of duo?['co','tap']:['tap'])for(const delay of [.045,.055]){
+     const g=setup(),a=kind==='co'?g.other.find(n=>n.ty==='co'):
+       g.N.find((n,i)=>n.ty==='tap'&&n.t===g.N[i+1]?.t);
+     if(!a)continue;
+     const b=kind==='co'?a:g.N[a.i+1],end=a.t+g.hitWindow;
+     only(g,a,b);
+     const both=delay<.05;
+     draw(g,end-.02);
+     send('down',...(kind==='co'?[V.w*.25,V.h*.6]:at(g,a)),31);
+     draw(g,end+.08); // render before a queued touch, beyond the ordinary deadline
+     g.judgeTime=end+delay;
+     send('down',...(kind==='co'?[V.w*.75,V.h*.6]:at(g,b)),32);g.judgeTime=null;
+     draw(g,end+.14);
+     check(!g.cW&&!g.cP&&g.unruly===+!both,mode+' '+kind+' second finger '+delay);
+     if(kind==='co')check(g.D.reduce((k,x)=>k+x.M,0)===+!both&&g.cG===1,mode+' co partial');
+     else check(a.s===1&&b.s===(both?1:2)&&g.cG===(both?2:1),mode+' chord');
+     verifyReplay(g,[a,b])
+   }
    const g=setup(),pair=g.lanes.flatMap(l=>l.a.slice(1).map((n,i)=>[l.a[i],n]))
      .filter(([a,b])=>a.ty==='tap'&&b.ty==='tap'&&b.t>a.t)
      .sort(([a,b],[c,d])=>(b.t-a.t)-(d.t-c.t))[0];
@@ -89,6 +144,42 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
      check(corn.c0===5,mode+' mash lost taps');
    }
    totals[mode]=true
+ }
+
+ // Exercise real Web Audio scheduling with a frozen test clock. A re-grab must
+ // use the same buffer at the elapsed position and keep the original end time.
+ const {AU,A}=e,proto=AudioBufferSourceNode.prototype,start=proto.start,events=[];
+ await A.pause(true);
+ AU.mute=false;
+ try{
+   const g=game(),n=g.N.find(q=>q.ty==='hold'&&q.mh&&q.e-q.t>.4)||g.N.find(q=>q.ty==='tap');
+   for(const q of g.N)if(q!==n)q.s=1;
+   A.play(.3,n.t);
+   proto.start=function(t,off,len){
+     if(this.buffer!==AU.S.b)events.push([this,t,off,len]);
+     return start.apply(this,arguments)
+   };
+   draw(g,n.t-.125);
+   check(!events.length,'pitched source started before a press');
+   send('down',...at(g,n),18);
+   const [src,onset,offset,length]=events[0];
+   check(Math.abs(onset-A.at(n.t))<1e-6,'early note is off beat');
+   if(n.ty==='hold'){
+     draw(g,n.t+.04);send('up',...at(g,n),18);
+     check(n.snd.cut&&events.length===1,'hold did not stop');
+     // Move the frozen audio clock past the attack, with the next finger arriving 80 ms later.
+     Object.defineProperty(AU.ctx,'currentTime',{configurable:true,value:onset+.12});
+     draw(g,n.t+.12);send('down',...at(g,n),19);
+     const [src2,at2,off2,len2]=events[1],rate=src.playbackRate.value;
+     check(events.length===2&&src.buffer===src2.buffer&&Math.abs(at2-onset-.12)<1e-6&&
+       Math.abs(off2-offset-.12*rate)<1e-6&&Math.abs(len2+off2-length-offset)<1e-6,
+       're-grab restarted or stretched the note');
+     draw(g,n.e);send('up',...at(g,n),19)
+   }else send('up',...at(g,n),18)
+ }finally{
+   delete AU.ctx.currentTime;
+   proto.start=start;A.stop();AU.mute=true;
+   await A.pause(false)
  }
  return totals
 }"""

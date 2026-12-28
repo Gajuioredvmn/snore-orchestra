@@ -51,6 +51,10 @@ const reactions = {
   refund: '退票！我自己也會打呼！',
   return: '等等！又好聽了！',
   chairs: '椅子也舉起來！',
+  search: '查一下…打呼會破音嗎？',
+  route: '查一下…附近耳鼻喉科',
+  scalp: '黃牛票！賣三倍啦！',
+  plugs: '耳塞！第二耳半價！',
 };
 texts.push(...extraLines, ...bows.flat(), ...Object.values(reactions));
 // 同一隻青帽羊的八集短劇，專挑兩段主線之間出場，第三關和原本的巡房橋段合演。
@@ -290,7 +294,7 @@ const propNames = [
   'crown',
   'hot',
 ];
-const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble'];
+const extras = ['shadow', 'hoof', 'arm', 'paper', 'window', 'petal', 'zzz', 'snap', 'refundStub', 'bubble', 'resale', 'mobile', 'earplug', 'packet'];
 const tile = Object.fromEntries([...propNames, ...texts, ...extras].map((name, i) => [name, i]));
 const textRows = Math.ceil((texts.length + extras.length) / 4);
 const QUADS = 1024;
@@ -376,16 +380,37 @@ function lettering() {
         grad.addColorStop(0, name === 'shadow' ? '#210d25ee' : '#fff2c9ee');
         grad.addColorStop(1, name === 'shadow' ? '#210d2500' : '#fff3cd00');
         oval(0, 0, 61, 61, grad);
-      } else if (name === 'refundStub') {
+      } else if (name === 'refundStub' || name === 'resale') {
         panel(-192, -55, 384, 110, 11, '#ffdf99', '#321027', 10);
         panel(-177, -42, 274, 84, 6, '#fff7db', '#a12236', 4);
         p.font = 'bold 78px Huninn, sans-serif';
         p.fillStyle = '#a12236';
         p.textAlign = 'center';
         p.textBaseline = 'middle';
-        p.fillText('退 票', -39, 5);
+        p.fillText(name === 'resale' ? '票 × ３' : '退 票', -39, 5);
         for (let i = -40; i <= 40; i += 20) oval(119, i, 4, 5, '#67233d');
         for (let i = 135; i <= 171; i += 9) panel(i, -29, 5, 58, 0, '#67233d');
+      } else if (name === 'mobile') {
+        panel(-139, -58, 278, 116, 24, '#372345', '#ffdfa9', 7);
+        panel(-119, -49, 238, 98, 17, '#7dfaff');
+        panel(-74, -32, 162, 15, 7, '#feffed');
+        panel(-74, -7, 102, 11, 5, '#14b4ce');
+        panel(-74, 14, 64, 11, 5, '#14b4ce');
+        oval(129, 0, 6, 6, '#ffffce');
+      } else if (name === 'earplug') {
+        panel(-204, -37, 347, 74, 34, '#ffb217', '#512137', 11);
+        panel(-206, -22, 279, 23, 11, '#ffea79');
+        oval(93, 0, 114, 59, '#6e1e36');
+        oval(92, 0, 91, 51, '#ff6433');
+        oval(92, -15, 64, 19, '#ffca74');
+      } else if (name === 'packet') {
+        panel(-185, -56, 370, 112, 19, '#163b49', '#fed26c', 8);
+        panel(-172, -43, 344, 86, 13, '#40c4b6');
+        for (const d of [-1, 1]) {
+          panel(d * 77 - 41, -32, 82, 62, 26, '#ffdd67', '#692232', 6);
+          oval(d * 77, 14, 55, 17, '#f85937');
+          oval(d * 77 - 14, -14, 17, 11, '#ffffd9');
+        }
       } else if (name === 'bubble') {
         oval(0, 0, 238, 59, '#defcff');
         oval(0, 0, 212, 53, '#73b6da');
@@ -615,8 +640,71 @@ function aisleReaction(st) {
     const k = Math.max(pulse, away);
     const kind = d === 1 ? 3 : 0;
     actor(st, kind, x, y, size, d * 0.11, k);
-    react(st, x, y, size, kind, k, d + 1, d);
+    if (d === 1 && st.search) {
+      prop('stare', x, y - size * V.a * 0.146, size * 0.64, 0.09, k);
+      const px = x - size * 0.37, py = y + size * V.a * 0.14;
+      prop('snap', px, py, size, 0, 0.55 * k, size);
+      prop('mobile', px, py, size * 1.17, 1.4, k, size * 0.39);
+      chain(x + size * 0.2, y + size * V.a * 0.23,
+        px + size * 0.13, py + size * V.a * 0.083 * motion * sin(b * 9), size * 0.11, k);
+    } else if (d === -1 && st.scalp) {
+      prop('shades', x, y - size * V.a * 0.17, size * 0.6, -0.06, k);
+      const r = 0.12 * motion * sin(b * 2);
+      for (let i = 2; i >= 0; i--)
+        prop('resale', x + size * (0.24 + 0.125 * i), y + size * V.a * (0.40 - 0.12 * i),
+          size * 1.48, r - i * 0.13, k, size * 0.4);
+      prop('hoof', x - size * 0.26, y + size * V.a * 0.40, size * 0.20, r, k, size * 0.21);
+    } else react(st, x, y, size, kind, k, d + 1, d);
   }
+}
+
+// 各曲的音域不同，依移調後的主旋律分出高低音。只認玩家已經唱響的音。
+function accents(g, st) {
+  if (st.finale || (!g.sheepRange && !g.notesPlayed?.length)) return;
+  if (!g.sheepRange) {
+    const keys = g.mt.map((q) => q.T).sort((a, b) => a - b);
+    g.sheepRange = {
+      low: keys[Math.floor(keys.length * 0.19)],
+      high: keys[Math.floor(keys.length * 0.85)],
+      bounceAt: -Infinity,
+      saleAt: -Infinity,
+    };
+  }
+  const range = g.sheepRange;
+  const free = (1 - st.hush) * (1 - st.away) * (1 - st.pulse) * (1 - role(st));
+  for (const { n, t } of g.notesPlayed || []) {
+    const dt = g.t - t;
+    if (dt < 0 || dt > 0.45 || n.T == null) continue;
+    if (n.voice === 'bass' || n.T <= range.low) {
+      // 每排同時彈起，低音密集時維持單次彈跳的完整弧線。
+      if (t - range.bounceAt > 0.42) range.bounceAt = t;
+    } else if (free > 0.99 && n.T >= range.high && t - range.saleAt > 12) range.saleAt = t;
+  }
+  const age = g.t - range.saleAt;
+  st.lift = arc(cl((g.t - range.bounceAt) / 0.4));
+  st.plugs = windowAt(age, 0, 2.62, 0.22) * free;
+  st.sale = st.plugs * sm(0.44, 0.75, age);
+}
+
+function earplugs(x, y, w, k) {
+  for (const side of [-1, 1])
+    prop('earplug', x + side * w * (0.57 - 0.14 * k), y, w * 0.32, -side * 0.25, k,
+      w * 0.23, 1.2, side < 0);
+}
+
+// 一隻戴耳塞，隔壁青帽羊已經開賣。只用兩側的走道，台詞仍讓給劇情。
+function sale(st) {
+  const a = st.sale;
+  if (a < 0.01) return;
+  const w = (st.n === 5 ? 0.142 : 0.19) * Math.min(1, 0.52 / V.a);
+  const x = 0.147, y = (st.n === 5 ? 0.244 : 0.325) + 0.025 * (1 - a) * st.motion;
+  const v = w * V.a;
+  actor(st, 0, x, y, w, -0.07, a);
+  prop('cap', x, y - v * 0.533, w * 0.79, -0.13, a);
+  earplugs(x, y - v * 0.17, w, a);
+  const wave = sin(st.b * PI) * st.motion;
+  chain(x + w * 0.29, y + v * 0.15, x + w * 0.62, y - v * 0.05, w * 0.13, a);
+  prop('packet', x + w * 0.693, y - v * (0.25 + 0.055 * wave), w * 0.79, 0.16 * wave, a, w * 0.57);
 }
 
 function seatWave(st) {
@@ -637,6 +725,7 @@ function seatWave(st) {
       const side = j % 2 ? 1 : -1;
       const join = st.combo >= 8 + ((i + j) % 3) * 8 && safe > 0.6 && !hush && !away && pulse < 0.05;
       const hop = join ? st.beat ** 2 : Math.max(0, cos(wave * PI - 3.4 * x0 - 1.36 * i)) ** 4;
+      const jump = st.lift * (i % 2 ? 0.38 : 0.48);
       const laugh = sin(b * PI * 0.85 + j * 1.77 + i),
         reach = motion * safe * (1 - hush);
       const dive = hush * (1 - 0.06 * (id % 3));
@@ -644,7 +733,7 @@ function seatWave(st) {
       let x = x0 + reach * w * (0.065 * laugh + 0.09 * sin(b * 0.53 + i)) + (0.5 - x0) * stack * 0.54;
       let y =
         y0 +
-        V.a * w * (dive * 0.52 - (0.15 * hop + 0.064 * hit + 0.085 * arc(arrived)) * reach) +
+        V.a * w * (dive * 0.52 - (jump + 0.15 * hop + 0.064 * hit + 0.085 * arc(arrived)) * reach) +
         (0.39 - y0) * stack * 0.62;
       let r = V.r + safe * (0.14 * motion * laugh * (1 - hush) + side * dive * 0.86 + stack * 0.31 * side);
       let scale = 1 + reach * (0.058 * hop + 0.035 * hit) + stack * 0.23;
@@ -674,6 +763,8 @@ function seatWave(st) {
       }
       if (safe > 0.5) prop('shadow', x, y + w * V.a * 0.49, w * 1.35, 0, a * 0.57, w * 0.39);
       sheep(o, x, y, w * scale, r, a, 0.74 + 0.2 * hop + 0.16 * hit, 1 - 0.51 * dive);
+      if (st.plugs > 0.01 && safe > 0.5 && (i + j) % 2 === 1)
+        earplugs(x, y - V.a * w * (kind === 1 ? 0.08 : 0.18), w * scale, a * st.plugs);
       if (emph > 0.02 || go > 0.02) {
         react(st, x, y, w * scale, kind, a * Math.max(go, emph), i + j, side);
         if (emph > 0.3 || go > 0.02) continue;
@@ -807,7 +898,10 @@ function say(st) {
   if (role(st) > 0.01) return;
   // 角色對白優先。反應的動作一律保留，字幕只在兩句劇情之間短暫顯示。
   if (st.event === 'leave' && st.n % 2) talk(st, reactions.refund, st.pulse);
-  else if (reactions[st.event]) talk(st, reactions[st.event], st.pulse);
+  else if (st.search) talk(st, reactions[st.search], st.pulse);
+  else if (st.scalp) talk(st, reactions.scalp, st.pulse);
+  else if (reactions[st.event] && st.pulse > 0.01) talk(st, reactions[st.event], st.pulse);
+  else if (st.sale > 0.01) talk(st, reactions.plugs, st.sale);
 }
 function roseRain(st, amount) {
   const { motion, b } = st;
@@ -912,6 +1006,7 @@ function pair(st, x, y, size, spacing, k = 1) {
   const { b, motion, n, hush } = st;
   // 新娘等宣誓，新郎的鼻泡越吹越大，破掉才驚醒。下一段接外燴舅舅。
   const nap = n === 6 ? windowAt(b, 72.8, 75.96, 0.47) : 0;
+  const push = nap * motion * (0.58 * bell(b - 74.47, 0.18) + bell(b - 75.54, 0.2));
   const breath = 0.5 + 0.5 * cos((b - 73.68) * 4.27) * motion;
   for (const side of [-1, 1]) {
     const groom = side < 0;
@@ -920,10 +1015,10 @@ function pair(st, x, y, size, spacing, k = 1) {
     actor(
       st,
       groom ? 1 : 3,
-      x + side * spacing,
+      x + side * spacing - size * push * (groom ? 0.29 : 0.17),
       y + (groom ? -0.013 + nap * 0.019 : 0) + hush * 0.03,
       size * (1 + (groom ? 0.066 * nap * breath : 0)),
-      r - nap * (groom ? 0.66 : 0.25),
+      r - nap * (groom ? 0.66 : 0.25) - push * (groom ? 0.32 : 0.27),
       k,
       n >= 6 ? (groom ? 'groom' : 'bride') : groom ? 'wave' : '',
       groom ? Math.max(nap, hush) : hush,
@@ -931,7 +1026,14 @@ function pair(st, x, y, size, spacing, k = 1) {
   }
   if (nap > 0) {
     const w = size * (0.22 + 0.39 * breath);
-    const u = x - spacing - size * 0.19 - w * 0.44;
+    // 新娘先輕推一下，再補一蹄。第二下把鼻泡戳破。
+    const u = x - spacing - size * (0.19 + 0.29 * push) - w * 0.44;
+    const touch = sm(73.82, 74.4, b);
+    const hoof = x - spacing + size * (0.37 - 0.29 * push);
+    chain(x + spacing - size * (0.31 + 0.17 * push), y + size * V.a * 0.06,
+      mix(x + spacing - size * 0.39, hoof, touch), y - size * V.a * 0.011,
+      size * 0.127, k * nap * touch);
+    prop('clap', hoof, y - size * V.a * 0.12, size * 0.62, 0.28, k * push);
     prop('bubble', u, y - w * V.a * 0.2, w, 0, k * nap);
     prop('clap', u, y, 0.168, -0.6, k * motion * bell(b - 75.78, 0.085));
   }
@@ -1481,7 +1583,7 @@ export function audience(g, u, level, strength, hit, motion) {
     ? fc
       ? 0.93
       : 0.57
-    : sm(0, 0.11, age) * sm(event === 'miss' ? 1.45 : 2.01, event === 'miss' ? 1.05 : 1.59, age);
+    : !event ? 0 : sm(0, 0.11, age) * sm(event === 'miss' ? 1.45 : 2.01, event === 'miss' ? 1.05 : 1.59, age);
   const away = finale
     ? 0
     : leaving
@@ -1489,6 +1591,8 @@ export function audience(g, u, level, strength, hit, motion) {
       : event === 'return'
         ? sm(0.43, 1.74, leaveAge) * sm(0.84, 0, age)
         : 0;
+  // 下一音已接回來時，仍讓剛才的搜尋動作播完，換一個事件就停。
+  if (event === 'miss' && g.ovation.series >= 2) g.searchAt = g.ovation.at;
   const st = {
     ...stage[n - 1],
     n,
@@ -1497,6 +1601,11 @@ export function audience(g, u, level, strength, hit, motion) {
     end,
     hit,
     strength,
+    search: event === 'miss' && g.searchAt === g.ovation.at ? (n % 2 ? 'search' : 'route') : '',
+    scalp: event === 'chairs' || (event === 'perfect' && g.combo >= 24 && g.combo < 60),
+    lift: 0,
+    plugs: 0,
+    sale: 0,
     combo: finale ? 0 : g.combo || 0,
     beat: 0.5 + 0.5 * cos(tau * b),
     event,
@@ -1531,6 +1640,7 @@ export function audience(g, u, level, strength, hit, motion) {
   m.screen.value.set(V.a, u.kd.value.y * u.wD.value);
   used = 0;
   group = sm(0.08, 0.4, strength);
+  accents(g, st);
   seatWave(st);
   group = sm(0.28, 0.8, strength) * sm(0.07, 0.18, st.q);
   if (group > 0.005) {
@@ -1562,6 +1672,7 @@ export function audience(g, u, level, strength, hit, motion) {
         series(st);
         group = full;
       }
+      sale(st);
       aisleReaction(st);
       say(st);
     }

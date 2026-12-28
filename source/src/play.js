@@ -5,9 +5,10 @@ import {groupNotes} from './phrases.js';
 import {arrange} from './march.js';
 import {sung,drawMelody} from './melody.js';
 import {emit,emitWord,im,plate,AT} from './fx.js';
-import {AU,TU,snore,tune,air,grind,runaway,cut,sfx,at,songT} from './audio.js';
+import {AU,TU,snore,tune,air,grind,runaway,cut,resumeHold,sfx,at,songT} from './audio.js';
 import {cl,sm,mix} from './rig.js';
 const SV={p:1.34};
+const REGRAB=.100,CHORD=.050;
 const Q=new T.Vector3(),Q3={},INF=.30;
 export class Beat{ // 拍 ↔ 秒（跟編曲程式同一條速度曲線）
   constructor(tp,beats){const n=(beats+16)*48|0;this.n=n;this.tt=new Float64Array(n+1);const f=b=>{let i=0;while(i<tp.length-1&&tp[i+1][0]<=b)i++;const[a,x]=tp[i],e=tp[i+1];return e&&b>a?x+(e[1]-x)*(b-a)/(e[0]-a):b<=a?x:x};for(let i=0;i<n;i++)this.tt[i+1]=this.tt[i]+60/f(i/48)/48}
@@ -60,6 +61,24 @@ export class Game{
     this.g=st.g0??46;this.combo=0;this.max=0;this.cP=this.cG=this.cM=this.cW=0;this.er=[];this.dead=false;this.ptr=new Map();this.fxv=0;this.dream=0;this.dv=0;this.end=T_(st.end||mel.beats);this.t1=(this.N.length?this.N[0].t:0)+(hard?5:10);this.haz=(st.haz?st.haz(hard,this.N,this.bm):[]).map(h=>({b0:h[0],b1:h[1],l:h[2],t0:T_(h[0]),t1:T_(h[1]),c:0}));this.ev=(st.ev?st.ev(this,T_):[]).map(e=>({t:T_(e[0]),f:e[1]})).sort((a,b)=>a.t-b.t);this.eh=0;this.taps=0;this.caught=0;this.woke={};this.best={};this.swap=null;this.tm=-9;this.t=-9;this.bt=0}
   get score(){return Math.round(1000*this.got/this.tot)}
   get herd(){return cl((this.got/this.tot)**.62*1.03)}
+  // 同拍兩鍵允許第二指晚到一點。第一指須在原判定內，不能靠同一鍵連點延長。
+  deadline(n){return n.lateUntil??n.t+this.hitWindow}
+  get chordWindow(){return this.hitWindow+CHORD}
+  secondFinger(n,t){
+    if(this.legacyInput||t<=n.t+this.hitWindow-.09||t>n.t+this.hitWindow)return;
+    const other=n.ty==='co'?n:(this.N[n.i-1]?.t===n.t?this.N[n.i-1]:this.N[n.i+1]);
+    if(other?.t!==n.t||other.s||other!==n&&other.l===n.l)return;
+    other.lateUntil=Math.min(t+.09,n.t+this.chordWindow)
+  }
+  active(lane,t){
+    if(lane.hold?.detached)return true;
+    for(let i=lane.h;i<lane.a.length;i++){
+      const n=lane.a[i];
+      if(n.t>t+this.hitWindow)break;
+      if(!n.s&&t<=this.deadline(n))return true
+    }
+    return false
+  }
   // 用頭部當下的姿勢和鏡頭投影到 CSS 像素。頭、頭髮和兩頰共用一個觸控區。
   headAt(x,y,t){
     let nearest=Infinity,selected=-1;
@@ -81,10 +100,16 @@ export class Game{
         toScreen(h.pt(0,top-H,0,Q),point);
         d=Math.min(d,metric(point.x,point.y))
       }
-      if(d>1)return;
-      // 兩張臉交界處，優先交給這拍有音符的角色。臉的中心不被相鄰聲部搶走。
-      const lane=this.lanes[l];
-      if(d>.40&&!lane.hold?.detached&&!this.near(lane.a,t,n=>!n.s))d+=.38;
+      // 只有待按的臉往外多收約 6 個 CSS 像素。保留另一張臉的中心，不把點錯人算對。
+      if(d>.40){
+        if(d>1.15**2)return;
+        if(this.active(this.lanes[l],t)){
+          if(d>(1+Math.min(.15,6/Math.max(dx,dy)))**2)return
+        }else{
+          if(d>1)return;
+          d+=1
+        }
+      }
       if(d<nearest){nearest=d;selected=l}
     };
     this.lanes.forEach((lane,i)=>test(this.st.P[i],i));
@@ -113,7 +138,7 @@ export class Game{
       for(let i=L.h;i<L.a.length;i++){
         const n=L.a[i],r=n.t-t;
         if(r>this.hitWindow)break;
-        if(n.s||r< -this.hitWindow||!pitched(n))continue;
+        if(n.s||t>this.deadline(n)||!pitched(n))continue;
         const b=this.ball(this.st.P[n.l],{},1);
         test(b,b.r*1.14,n.l);
         // 點下時以剛畫過的位置為準，特別是從中央飛向兩側的號碼羊。
@@ -124,7 +149,7 @@ export class Game{
     }
     // 泡泡邊緣的寬容範圍不可搶走另一張臉的按鍵。
     if(head>=0&&lane!==head&&best>Math.max(10,V.w*.035)**2&&
-       this.near(this.lanes[head].a,t,n=>!n.s))return head;
+       this.active(this.lanes[head],t))return head;
     return lane
   }
   sheepSize(n,w){return .058*(this.st.shs||1)*(n.ty==='hold'?1.2:1)*(.86+.14*w)}
@@ -132,7 +157,7 @@ export class Game{
   calibrate(t){
     const target=this.offsetTarget;
     if(target==null||this.ui.man||this.mini||this.watch||this.ptr.size)return;
-    if(this.N.some(n=>n.t<=t+this.hitWindow&&n.e>=t-this.hitWindow-(!n.s?this.queueGrace:0)))return;
+    if(this.N.some(n=>n.t<=t+this.hitWindow&&Math.max(n.e+this.hitWindow,this.deadline(n))>=t-(!n.s?this.queueGrace:0)))return;
     const delta=target-AU.off;
     AU.off+=cl(delta,-.004,.004);
     if(Math.abs(delta)<=.004){this.offsetTarget=null;this.ui.off?.(AU.off)}
@@ -141,6 +166,7 @@ export class Game{
   dn(x){const lo=this.t<this.t1?13:0;this.g=cl(this.g-x,lo,100)} // 開場先讓人找到節奏，不會一下就輸
   gain(n,q,e){
     this.lastPlayed=songT();
+    if(!this.watch&&this.lanes[n.l])this.ui.flash?.(n.l,q);
     const w=this.w[n.ty]*(n.part||1);this.got+=w*(q==='P'?1:.62);if(q==='P')this.cP++;else this.cG++;this.combo++;this.max=Math.max(this.max,this.combo);this.g=cl(this.g+(q==='P'?1.7:.8)*(this.hard?.8:1),0,100);if(Math.abs(e)<.14&&n.ty!=='sw'&&n.ty!=='rub'&&n.ty!=='ges')this.er.push(e);if(this.er.length>=(this.cal?10:6)&&!this.mini&&!this.ui.man){const s=this.er.splice(0,10).sort((a,b)=>a-b),k=s.length>>1,m=(s[k-1]+s[k])/2;this.offsetTarget=cl(AU.off+m*(this.cal?.35:.7),-.15,.42);this.cal=1}
     if(this.combo%25===0){this.ui.combo(this.combo);sfx('gold',.5)}if(!this.watch&&navigator.vibrate&&!AU.mute)navigator.vibrate(q==='P'?12:6)}
   lose(n,l,v){this.cM++;this.countTiming(n);this.combo=0;this.dn((this.hard?6.2:4.1)*v);const p=this.st.P[l];if(p){if(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')this.launch(n,false);this.woke[l]=(this.woke[l]||0)+1;const o=plate(p.mouth(Q),{});emit({k:'x'+(Math.random()*2|0),x:o.x,y:o.y-.06,vy:-.06,s:.028,life:.8,pop:1})}this.loose(n,l);if(this.g<=0)this.fail()}
@@ -267,7 +293,7 @@ export class Game{
   }
   outside(a,t,filter=pitched){
     const n=this.near(a,t,q=>filter(q)&&(!q.s||q.s===2),this.hitWindow+.09);
-    if(!n||Math.abs(n.t-t)<=this.hitWindow)return false;
+    if(!n||t>=n.t-this.hitWindow&&t<=this.deadline(n))return false;
     if(!n.timing){
       n.timing=t<n.t?'early':'late';
       if(n.s===2)this.countTiming(n);
@@ -292,6 +318,17 @@ export class Game{
     }
     const held=L_?.hold;
     if(held?.detached&&held.s===3&&t<=held.e+this.W.g*1.25){
+      if(held.lifted!=null){
+        if(t>held.lifted+REGRAB){
+          // 同一次鬆手只算一次，補按太晚也不再扣一次點錯。
+          this.release(L_,held,held.lifted);
+          return
+        }
+        held.lifted=null;
+        held.snd=resumeHold(held.original);
+        for(const a of held.pending||[])if(a.t>=t)this.notesPlayed.push(a);
+        held.pending=null
+      }
       this.ptr.set(id,p);
       held.detached=false;held.p=id;p.used=true;
       if(held.ty==='rub'){p.rn=held.ln||0;held.tail=null}
@@ -313,6 +350,7 @@ export class Game{
       if(this.gestureAt(t)||this.outside(L_.a,t))return;
       this.wrong(l,p);return
     }
+    this.secondFinger(n,t);
     L_.hit=t;
     n.timing=null;
     if(n.ty==='fl'){p.used=true;n.s=3;n.p=id;n.dn=t;const P=this.st.P[l];P.kv-=.6;sfx('tick2',.35);return}
@@ -335,8 +373,10 @@ export class Game{
     let selected=null;
     for(const n of notes){
       if(n.t>t+this.hitWindow)break;
-      if(n.s||(!pitched(n)&&n.ty!=='rub')||n.t<t-this.hitWindow)continue;
+      if(n.s||(!pitched(n)&&n.ty!=='rub')||t>this.deadline(n))continue;
       if(Math.abs(n.t-t)<=this.W.p)return n;
+      // 同拍第二指先完成當前和弦，下一顆已進入精準區時才交給下一拍。
+      if(selected?.lateUntil!=null)continue;
       if(!selected||Math.abs(n.t-t)+.030<Math.abs(selected.t-t))selected=n
     }
     return selected
@@ -384,21 +424,33 @@ export class Game{
       return
     }
     const t=(this.judgeTime??songT(ts));for(const L_ of this.lanes)for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t>t+.3)break;if(n.ty==='fl'&&n.s===3&&n.p===id)this.halfFlip(n,L_)}for(const L_ of this.lanes){const n=L_.hold;if(!n||n.p!==id)continue;
-      if(n.ty==='hold')this.release(L_,n,t);
+      if(n.ty==='hold'){
+        // 只有本來會斷掉的長音才等補按。正常放開保持原判定，聲音一律立即收掉。
+        if(!this.legacyInput&&!this.mini&&t<n.e-this.W.g*1.25&&t<=n.t+(n.e-n.t)*.55){
+          n.p=null;n.detached=true;n.lifted=t;
+          n.original??=n.snd;
+          this.silenceHold(n,t,true)
+        }else this.release(L_,n,t)
+      }
       // 放開和最後一次計分可能落在同一幀，保留已完成的搓動。
       if(n.ty==='rub'){
         cut(n.grit,.03);cut(n.reply,.034);
         if(t>=n.e-this.W.g)n.tail=p
       }}}
-  release(L_,n,t){const e=t-n.e,P=this.st.P[L_.i],w=this.W.g*1.25,len=n.e-n.t;L_.hold=null;P.hold=0;
+  silenceHold(n,t,recover=false){
     // 若剛好在轉音前鬆手，讓尾音在下一個取樣之前結束。
     let fade=.04;
     if(n.turns&&this.notesPlayed)this.notesPlayed=this.notesPlayed.filter(a=>{
       if(a.owner!==n||a.t<t)return true;
+      if(recover)(n.pending??=[]).push(a);
       fade=Math.min(fade,a.t-t);
       return false
     });
-    cut(n.snd,fade);
+    cut(n.snd,fade)
+  }
+  release(L_,n,t){const e=t-n.e,P=this.st.P[L_.i],w=this.W.g*1.25,len=n.e-n.t;L_.hold=null;P.hold=0;
+    if(n.lifted==null)this.silenceHold(n,t);
+    n.pending=n.original=n.lifted=null;
     if(Math.abs(e)<=w||(e>0&&n.auto)){n.s=1;const q=Math.abs(e)<=this.W.p*1.5?'P':'G';this.gain(n,q,99);this.burst(L_.i,n,q)}
     else if(t>n.t+len*.55){n.s=1;this.gain(n,'G',99);P.puff(.8);this.word(L_.i,false,1)}
     else{n.s=2;this.lose(n,L_.i,.8)}}
@@ -426,9 +478,11 @@ export class Game{
     for(const L_ of this.lanes){const P=st.P[L_.i],Lm=[];let inh=0,bl=0,ap=0;
       for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t-t>this.AP+.05)break;
         if(n.s===1||n.s===2){if(j===L_.h)L_.h++;continue}
+        // 允許瀏覽器稍晚交付補按，但以手指實際落下時間檢查這 100 ms。
+        if(n.lifted!=null&&t>n.lifted+REGRAB+this.queueGrace){this.release(L_,n,n.lifted);continue}
         if(n.ty==='fl'&&n.s===3&&t>n.dn+.34&&!this.dead){this.halfFlip(n,L_);continue}
-        if(!n.s&&n.ty!=='sw'&&!this.dead&&t>n.t+this.hitWindow){
-          if(t>n.t+this.hitWindow+this.queueGrace){n.s=2;n.mt=t;this.lose(n,L_.i,n.ty==='tap'?1:1.2);P.bl=0}
+        if(!n.s&&n.ty!=='sw'&&!this.dead&&t>this.deadline(n)){
+          if(t>this.deadline(n)+this.queueGrace){n.s=2;n.mt=t;this.lose(n,L_.i,n.ty==='tap'?1:1.2);P.bl=0}
           continue
         }
         if(this.blind(n)&&!n.s)continue;
@@ -445,7 +499,7 @@ export class Game{
       for(const x of Lm)if(x.s>ap)ap=x.s+(x.l||0)/2;P.inh=inh;P.bl=P.hold?0:mix(P.bl,bl,bl>P.bl?1:.5);if(bl===0&&!P.hold)P.bl=0;
       if(P.bub){const c=L_.nx;P.bub.u.tint.value.set(...(c?.voice?[.36,1,.87]:c&&c.ty==='hold'?LC[1]:LC[0]));P.bub.u.li.value=.55+.75*this.st.bli}
       // 泡泡大小的目標圈：碰到圈就是剛好
-      const n=L_.a.find(n=>!n.s&&!this.blind(n)&&(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')&&n.t-t<this.AP*.92&&n.t-t>=-this.hitWindow);if(!this.watch&&n&&P.bub){P.nose(Q);const d=P.dir.clone().applyMatrix3(P.h.u.Nm.value).normalize();Q.addScaledVector(d,P.rm+.015*P.h.s);const o=plate(Q,{}),ru=P.rm/st.ppu,r=n.t-t,a=.30*sm(this.AP*.92,this.AP*.7,r)+.70*sm(INF+.14,INF*.6,r);im({k:'dash',x:o.x,y:o.y,s:ru*1.14,r:t*1.2,a:a*.95,c:n.voice?[.36,1,.87]:n.ty==='hold'?[1,.72,.3]:n.ty==='fl'?[.80,.72,1]:[1,1,1]});if(n.ty==='fl'&&r<.95){const D=DR[n.k],k=sm(.95,.6,r),z=((t*2.2)%1);im({k:'arrow',x:o.x+D[0]*(.030+.055*z),y:o.y-D[1]*(.030+.055*z),s:.034,r:[0,Math.PI,Math.PI/2,-Math.PI/2][n.k],a:k*(1-z*.55),c:[.86,.78,1]})}}
+      const n=L_.a.find(n=>!n.s&&!this.blind(n)&&(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')&&n.t-t<this.AP*.92&&t<=this.deadline(n));if(!this.watch&&n&&P.bub){P.nose(Q);const d=P.dir.clone().applyMatrix3(P.h.u.Nm.value).normalize();Q.addScaledVector(d,P.rm+.015*P.h.s);const o=plate(Q,{}),ru=P.rm/st.ppu,r=n.t-t,a=.30*sm(this.AP*.92,this.AP*.7,r)+.70*sm(INF+.14,INF*.6,r);im({k:'dash',x:o.x,y:o.y,s:ru*1.14,r:t*1.2,a:a*.95,c:n.voice?[.36,1,.87]:n.ty==='hold'?[1,.72,.3]:n.ty==='fl'?[.80,.72,1]:[1,1,1]});if(n.ty==='fl'&&r<.95){const D=DR[n.k],k=sm(.95,.6,r),z=((t*2.2)%1);im({k:'arrow',x:o.x+D[0]*(.030+.055*z),y:o.y-D[1]*(.030+.055*z),s:.034,r:[0,Math.PI,Math.PI/2,-Math.PI/2][n.k],a:k*(1-z*.55),c:[.86,.78,1]})}}
       if(!this.watch)this.flock(L_,t,P)}
     this.others(t,dt);if(!this.dead&&!this.watch)this.cues(t);
     // 夢境深度
@@ -459,7 +513,7 @@ export class Game{
   get top(){return V.B+1/(V.s||1)+.07}
   blind(n){return this.hard&&!this.D&&isN(n)}
   spot(l,w,z,o={},n){const st=this.st,b=this.ball(st.P[l],Q3,1),x0=st.tx?st.tx[l]:b.x;if(n&&isN(n)&&n.s!==3){const C=st.nc,k=this.hard&&!this.D?0:sm(.80,1,w),y=mix(C[1],C[2],sm(.0,1,w));o.x=mix(C[0],b.x,k);o.y=mix(y,b.y+b.r*.92+z*.52,k);return o}o.x=mix(x0,b.x,w);o.y=mix(this.top,b.y+b.r*.92+z*.52,w);return o}
-  flock(L_,t,P){const st=this.st,i=L_.i,A=[];for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t-t>this.AP+.05)break;if(n.s&&!(n.s===3&&(n.ty==='hold'||n.ty==='fl')))continue;if(n.ty==='rub'&&st.rub)continue;if(!n.s&&n.ty!=='sw'&&t>n.t+this.hitWindow)continue;A.push(n)}
+  flock(L_,t,P){const st=this.st,i=L_.i,A=[];for(let j=L_.h;j<L_.a.length;j++){const n=L_.a[j];if(n.t-t>this.AP+.05)break;if(n.s&&!(n.s===3&&(n.ty==='hold'||n.ty==='fl')))continue;if(n.ty==='rub'&&st.rub)continue;if(!n.s&&n.ty!=='sw'&&t>this.deadline(n))continue;A.push(n)}
     const o={},e={},sp=(this.top-.1)/this.AP;for(let j=A.length-1;j>=0;j--){const n=A[j],r=n.t-t,w=Math.min(1,1-r/this.AP);if(w<=0)continue;const c=n.ty==='hold'?1:n.ty==='sw'?2:n.ty==='rub'?3:n.ty==='fl'?4:0,z=this.sheepSize(n,w),al=sm(0,.05,w)*(1-(this.hide||0)*(this.hard?.76:.52)*sm(.17,.52,r));this.spot(i,w,z,o,n);
       if(!n.s&&pitched(n))Object.assign(n.shown??={},o,{t,z});
       // 長音沿用金色尾巴，蝴蝶結抵達時放手

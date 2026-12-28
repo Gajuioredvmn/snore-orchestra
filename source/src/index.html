@@ -32,9 +32,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 /* 遊戲中 */
 #hud{opacity:0;transition:opacity .4s}#hud.on{opacity:1}
 #shp{position:absolute;left:12px;top:calc(10px + var(--st));display:flex;align-items:center;gap:5px;font-family:DelaGothicOne,Huninn;font-size:26px;color:#fff;text-shadow:0 2px 0 #1a1024,2px 0 0 #1a1024,-2px 0 0 #1a1024,0 -2px 0 #1a1024,0 4px 8px rgba(0,0,0,.5)}
-#shp i{display:block;width:44px;height:44px;background:url(a/flock.webp) 50% 50%/500% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}#shp.hop i{animation:hop .22s}@keyframes hop{50%{transform:translateY(-9px) scale(1.08,.94)}}
+#shp i{display:block;width:44px;height:44px;background:url(a/flock.webp) 50% 50%/500% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #moon{visibility:hidden;position:absolute;left:50%;top:calc(4px + var(--st));width:74px;height:74px;margin-left:-37px}
-#cmb{position:absolute;right:62px;top:calc(12px + var(--st));min-width:52px;text-align:right;line-height:1.02;font-family:DelaGothicOne,Huninn;font-size:22px;color:#ffe49a;text-shadow:0 2px 0 #3a1608,2px 0 0 #3a1608,-2px 0 0 #3a1608,0 -2px 0 #3a1608;opacity:0;transform-origin:100% 50%}#cmb small{display:block;font-size:12px;letter-spacing:.1em}#cmb.on{opacity:1}#cmb.b{animation:cb .18s}@keyframes cb{40%{transform:scale(1.25)}}
+#cmb{position:absolute;right:62px;top:calc(12px + var(--st));min-width:52px;text-align:right;line-height:1.02;font-family:DelaGothicOne,Huninn;font-size:22px;color:#ffe49a;text-shadow:0 2px 0 #3a1608,2px 0 0 #3a1608,-2px 0 0 #3a1608,0 -2px 0 #3a1608;opacity:0;transform-origin:100% 50%}#cmb small{display:block;font-size:12px;letter-spacing:.1em}#cmb.on{opacity:1}
 .btnp{position:absolute;right:10px;top:calc(10px + var(--st));width:46px;height:46px;border-radius:50%;pointer-events:auto;background:radial-gradient(circle at 38% 30%,#fff7e6,#e6cfa6 62%,#b8966a);box-shadow:0 3px 0 #6e5334,0 6px 12px rgba(0,0,0,.45),inset 0 0 0 4px rgba(150,112,66,.35)}
 .btnp:before,.btnp:after{content:"";position:absolute;top:14px;width:6px;height:18px;border-radius:3px;background:#5a3f28;box-shadow:inset 0 2px 1px rgba(0,0,0,.5)}.btnp:before{left:14px}.btnp:after{right:14px}
 #prog{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:#ffe49a;box-shadow:0 0 8px #ffb84a}
@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 /*MORE*/
 </style></head><body><canvas id="c"></canvas>
 <div class="lay" id="lay">
- <div class="scr" id="hud" style="visibility:visible;pointer-events:none"><div id="shp"><i></i><span>0</span></div><canvas id="moon" width="148" height="148"></canvas><div id="cmb"></div><div id="duo"><div class="pl" id="pl0"><img src="a/f_mo.webp" alt="莫眠"><b>0</b><small></small></div><div class="pl" id="pl1"><img src="a/f_ao.webp" alt="敖葉"><b>0</b><small></small></div></div><button class="btnp" id="bp" aria-label="暫停"></button><div id="prog"></div></div>
+ <div class="scr" id="hud" style="visibility:visible;pointer-events:none"><div id="shp"><i></i><span>0</span></div><canvas id="moon" width="148" height="148"></canvas><div id="cmb"><small></small><span></span></div><div id="duo"><div class="pl" id="pl0"><img src="a/f_mo.webp" alt="莫眠"><b>0</b><small></small></div><div class="pl" id="pl1"><img src="a/f_ao.webp" alt="敖葉"><b>0</b><small></small></div></div><button class="btnp" id="bp" aria-label="暫停"></button><div id="prog"></div></div>
  <div id="hf"><div class="hf" id="hf0"><img src="a/f_mo.webp" alt=""><b>莫眠</b><span>管左邊</span></div><div class="hf" id="hf1"><img src="a/f_ao.webp" alt=""><b>敖葉</b><span>管右邊</span></div></div>
  <div id="tip"></div><div id="dzs"></div><div id="sub"></div><div id="card"><div class="a"></div><div class="b"></div><div class="c"></div></div>
  <button id="skip" class="pat sm">跳過</button>
@@ -56,4 +56,4 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div id="load"><div class="z"><span>Z</span><span>z</span><span>z</span></div><p>正在鋪床　<u></u></p></div>
 </div>
 <script>(function(){var g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}if(g){var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}else{var p=document.querySelector('#load p');p.style.cssText='text-align:center;line-height:1.8';p.innerHTML='這個瀏覽器開不了 3D 畫面<br>換成 Chrome 或 Safari 再打開一次'}})()</script>
-<script src="g.js?v=tour1"></script></body></html>
+<script src="g.js?v=swing1"></script></body></html>

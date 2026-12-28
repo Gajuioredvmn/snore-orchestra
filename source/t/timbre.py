@@ -399,7 +399,7 @@ SESSION = """async n => {
       if(k==='dog')check(AU.strays[k].voice==='pup','狗使用了人聲');
       for(const a of miss.N)if(a!==q)a.s=1;
       clips.length=0;
-      tick(miss,q.t+.26);
+      tick(miss,miss.deadline(q)+miss.queueGrace+.005);
       check(q.s===2&&clips.length===1&&roleClip(clips[0],k),'漏拍聲部或輸出錯誤 '+k);
       const loose=clips[0];
       tick(miss,q.t+.31);
@@ -451,7 +451,7 @@ SESSION = """async n => {
       for(const a of d.N)if(a!==q)a.s=1;
       clips.length=0;
       if(partial)d.coTap(q,0,q.t);
-      tick(d,q.t+.25);
+      tick(d,d.deadline(q)+d.queueGrace+.005);
       const sides=partial?[1]:[0,1];
       check(clips.length===sides.length&&sides.every(side=>d.lanes.some(l=>
         d.who(l.i,q.t)===side&&l.k!=='yao'&&clips.some(x=>roleClip(x,l.k)))),

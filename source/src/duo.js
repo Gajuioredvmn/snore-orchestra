@@ -29,20 +29,21 @@ export class Duo extends Game{
   catch(l){const a=this.caught;super.catch(l);if(this.caught>a&&l>=0)this.D[this.who(l,this.t)].C++}
   rubFx(L_,n,t,P){const a=this.got;super.rubFx(L_,n,t,P);const g=this.got-a,d=this.D[n.sd];if(g>0)d.got+=g;if(n.s===1){d.P++;d.combo++;d.max=Math.max(d.max,d.combo)}}
   down(id,x,y,ts){const t=this.judgeTime??songT(ts);if(!this.dead&&this.run){
-      const c=this.near(this.other,t,n=>n.ty==='co'&&!n.s);if(c){const sd=this.hs(x,t);this.ptr.set(id,{id,x,y,x0:x,y0:y,l:-1,t0:t,h:[[t,x,y,-1]],used:true,rd:0,rx:x,rt:t,rn:0});if(!c.c[sd])this.coTap(c,sd,t);return}
+      const c=this.near(this.other,t,n=>n.ty==='co'&&!n.s&&n.t<=t+this.hitWindow&&t<=this.deadline(n),this.chordWindow);
+      if(c){const sd=this.hs(x,t);this.ptr.set(id,{id,x,y,x0:x,y0:y,l:-1,t0:t,h:[[t,x,y,-1]],used:true,rd:0,rx:x,rt:t,rn:0});if(!c.c[sd])this.coTap(c,sd,t);return}
       if(t>=this.coHit&&t-this.coHit<=.085&&!this.N.some(n=>!n.s&&Math.abs(n.t-t)<=this.hitWindow))return;
       if(this.last&&this.last.s===3&&!this.last.detached){this.ptr.set(id,{id,x,y,x0:x,y0:y,l:-1,t0:t,h:[[t,x,y,-1]],used:true,rd:0,rx:x,rt:t,rn:0});return}}
     super.down(id,x,y,ts)}
   // 指揮手勢：兩邊都要揮
   gesHit(n,p,e,t){const sd=this.hs(p.x0,t);if(n.c[sd])return;n.c[sd]=t;this.gh=1;const x=(sd^this.now(t).s?1:-1)*.24;emit({k:'ring',x,y:-.32,s:.04,s1:.12,life:.3,c:PL[sd]});if(n.c[0]&&n.c[1]){n.s=1;this.gain(n,Math.abs(e)<.1?'P':'G',99);this.st.onGes&&this.st.onGes(this,n)}else sfx('swish',.25,1.4)}
-  coTap(n,sd,t){this.coHit=t;const e=t-n.t,q=Math.abs(e)<=this.W.p*1.15?'P':'G';n.c[sd]=t;n.q=n.q||['',''];n.q[sd]=q;this.er.push(e);if(this.er.length>30)this.er.shift();const C=this.coAt(),s=sd^this.now(t).s?1:-1;emit({k:'burst',x:C[0]+s*.07,y:C[1],s:.03,s1:.08,life:.2,c:PL[sd]});sfx('peg',.6,1.2,s*.4);if(n.c[0]&&n.c[1])this.coBoom(n)}
+  coTap(n,sd,t){this.secondFinger(n,t);this.coHit=t;const e=t-n.t,q=Math.abs(e)<=this.W.p*1.15?'P':'G';n.c[sd]=t;n.q=n.q||['',''];n.q[sd]=q;this.er.push(e);if(this.er.length>30)this.er.shift();const C=this.coAt(),s=sd^this.now(t).s?1:-1;emit({k:'burst',x:C[0]+s*.07,y:C[1],s:.03,s1:.08,life:.2,c:PL[sd]});sfx('peg',.6,1.2,s*.4);if(n.c[0]&&n.c[1])this.coBoom(n)}
   coAt(){const st=this.st;if(st.lanes.length===3){const b=this.ball(st.P[1],{},1);return[b.x,b.y+.03]}return st.co||[0,.04]}
   coBoom(n){
-    sung(this,n,this.t);
+    sung(this,n,Math.max(songT(),n.t));
     n.s=1;const P=n.q[0]==='P'&&n.q[1]==='P',C=this.coAt(),st=this.st;this.gain(n,P?'P':'G',99);st.P.slice(0,this.lanes.length).forEach((p,i)=>{setTimeout(()=>{p.puff(1.1);this.word(i,P,1.05)},i*28);const k=this.lanes[i].k;if(k!=='yao')this.part(n,i,.63,.60)});sfx('popbig',.55);sfx('gold',.45);if(P)sfx('spark',.3);this.kick=Math.max(this.kick||0,.8);
     emit({k:'burst',x:C[0],y:C[1],s:.07,s1:.22,life:.32,c:P?[1,.86,.42]:[1,1,1]});emit({k:'ring',x:C[0],y:C[1],s:.08,s1:.42,life:.5,c:[1,.9,.6]});for(let i=0;i<20;i++){const a=Math.random()*6.28,v=.25+Math.random()*.5;emit({k:i%3?'star':'feather',x:C[0],y:C[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v+.15,g:.5,dr:1.2,s:i%3?.014:.024,r:a,vr:(Math.random()-.5)*7,life:.7+Math.random()*.4,c:i%2?PL[0]:PL[1]})}
     for(const s of[-1,1])emit({k:s<0?'pa4':'pa5',x:C[0]+s*.06,y:C[1]+.12,vx:s*.42,vy:.05,s:.075,s1:.04,r:s*.3,vr:s*2,life:.6,a:.9});const u=(V.w*.5/V.w*2-1)*V.a/V.S+V.X,v=(1-34/V.h*2)/V.S+V.Y;emit({k:'sh3',x:C[0],y:C[1],tx:u,ty:v,arc:.10,s:.10,s1:.03,vr:2,life:.62,fo:.16,c:[1.3,1.18,.82]});emit({k:P?'team':'bothg',x:C[0],y:C[1]-.18,vy:.05,s:.052,s1:.060,life:.8,pop:1});st.onCo&&st.onCo(this,n)}
-  others(t,dt){for(const n of this.other){if(n.s||n.t>t)continue;const lim=n.ty==='co'?this.hitWindow+this.queueGrace:this.W.g+.07;if(t<n.t+lim)continue;
+  others(t,dt){for(const n of this.other){if(n.s||n.t>t)continue;const end=n.ty==='co'?this.deadline(n)+this.queueGrace:n.t+this.W.g+.07;if(t<end)continue;
       if(n.ty==='co'){const a=n.c[0],b=n.c[1];if(a||b){const i=a?0:1;n.gs=i;n.s=1;this.gain(n,'G',99);this.bad(1-i);this.looseGroup(n,1-i);this.combo=0;this.dn(this.hard?3.4:2.2);const C=this.coAt();emit({k:'miss'+(1-i),x:C[0],y:C[1]-.12,vy:-.03,s:.046,life:1.1,pop:1});emit({k:'sh4',x:C[0],y:C[1]+.05,vx:(i^this.now(t).s?-1:1)*.35,vy:.3,g:1.1,s:.10,vr:5,life:.95,c:[1,.90,.55]});sfx('boing',.5)}else{n.s=2;this.cM++;this.countTiming(n);this.combo=0;this.dn(this.hard?6:4);const C=this.coAt();emit({k:'sh4',x:C[0],y:C[1]+.05,vy:.25,vx:.05,g:1.1,s:.10,vr:4,life:.95,c:[1,.90,.55]});this.looseGroup(n,0);this.looseGroup(n,1)}if(this.g<=0)this.fail()}
       else if(n.ty==='ges'&&(n.c[0]||n.c[1])){const i=n.c[0]?0:1;n.gs=i;n.s=1;this.gain(n,'G',99);this.bad(1-i);this.looseGroup(n,1-i);this.dn(1.2)}}
     super.others(t,dt)}
@@ -54,7 +55,7 @@ export class Duo extends Game{
   drawUnder(t,dt){const o=this.now(t),st=this.st,x=st.bx?st.bx[o.d]:0;if(this.lx==null)this.lx=x;this.lx+=(x-this.lx)*(1-Math.exp(-dt*6));this.sw=(this.sw??o.s)+((o.s)-(this.sw??o.s))*(1-Math.exp(-dt*5));const wob=Math.abs(x-this.lx),y1=st.ly??.0;
     for(const i of[0,1]){const h=mix(i,1-i,this.sw),X=mix(-.50,.50,h);im({k:'dot',x:X,y:-.55,s:.36,sx:.55,a:.15,c:PC[i],add:1});im({k:'dot',x:X,y:-.05,s:.30,sx:.40,a:.10,c:PC[i],add:1})}
     const L=(1+y1)/2,rr=Math.sin(t*9)*wob*.12,f=1-2*this.sw;for(const s of[-1,1]){const c=[0,1,2].map(i=>mix(PC[0][i],PC[1][i],.5+.5*s*f));im({k:'white',x:this.lx+s*.0125,y:-1+L,s:L,sx:.0045/L,r:rr,a:.62,c});im({k:'dot',x:this.lx+s*.055,y:-1+L*.8,s:L*.9,sx:.12/L,a:.20,c,add:1})}im({k:'seam',x:this.lx,y:-1+L,s:L,r:rr,a:.80,sx:.36/L})}
-  draw(t){const st=this.st;for(const n of this.other){if(n.ty!=='co'||n.s)continue;const r=n.t-t;if(r>this.AP)break;if(r< -this.hitWindow)continue;const w=Math.min(1,1-r/this.AP),C=this.coAt(),z=.100*(.84+.16*w),y=mix(this.top+.06,C[1]+.075,w),x=C[0],al=sm(0,.05,w),k=sm(this.AP*.92,this.AP*.66,r),sw=Math.sin(t*2.1)*.09*sm(0,.2,r),flip=this.now(t).s;
+  draw(t){const st=this.st;for(const n of this.other){if(n.ty!=='co'||n.s)continue;const r=n.t-t;if(r>this.AP)break;if(t>this.deadline(n))continue;const w=Math.min(1,1-r/this.AP),C=this.coAt(),z=.100*(.84+.16*w),y=mix(this.top+.06,C[1]+.075,w),x=C[0],al=sm(0,.05,w),k=sm(this.AP*.92,this.AP*.66,r),sw=Math.sin(t*2.1)*.09*sm(0,.2,r),flip=this.now(t).s;
       im({k:'dash',x,y:C[1],s:.118,r:t*.9,a:k*.9});for(const i of[0,1]){const s=(i^flip)?1:-1,on=n.c[i];im({k:'half',x,y:C[1],s:.128,r:s>0?0:Math.PI,a:k*(on?1:.62),c:on?[1,1,1]:PL[i]});if(!on)im({k:'arrow',x:x+s*(.205+.012*Math.sin(t*10)),y:C[1],s:.026,r:s>0?Math.PI/2:-Math.PI/2,a:k*.9,c:PL[i]})}
       if(r<.75)im({k:'ring',x,y:C[1],s:.118*(1+cl(r/.75)*1.3),a:sm(.75,.45,r),c:Math.abs(r)<.07?[1,1,1]:[1,.9,.6]});
       im({k:'dot',x,y:y+z*.8,s:z*2.7,a:al*.5,c:[.03,.02,.08]});const op=.45+.55*sm(-.02,.13,r);for(const s of[-1,1])im({k:s<0?'pa4':'pa5',x:x+s*z*.80+Math.sin(sw)*z,y:y+z*(.25+1.05*op),s:z*1.0*op,r:-sw*.8-s*.16,a:al*(op>.5?1:0)});

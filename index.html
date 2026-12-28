@@ -42,9 +42,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 /* 遊戲中 */
 #hud{opacity:0;transition:opacity .4s}#hud.on{opacity:1}
 #shp{position:absolute;left:12px;top:calc(10px + var(--st));display:flex;align-items:center;gap:5px;font-family:DelaGothicOne,Huninn;font-size:26px;color:#fff;text-shadow:0 2px 0 #1a1024,2px 0 0 #1a1024,-2px 0 0 #1a1024,0 -2px 0 #1a1024,0 4px 8px rgba(0,0,0,.5)}
-#shp i{display:block;width:44px;height:44px;background:url(a/flock.webp) 50% 50%/500% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}#shp.hop i{animation:hop .22s}@keyframes hop{50%{transform:translateY(-9px) scale(1.08,.94)}}
+#shp i{display:block;width:44px;height:44px;background:url(a/flock.webp) 50% 50%/500% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #moon{visibility:hidden;position:absolute;left:50%;top:calc(4px + var(--st));width:74px;height:74px;margin-left:-37px}
-#cmb{position:absolute;right:62px;top:calc(12px + var(--st));min-width:52px;text-align:right;line-height:1.02;font-family:DelaGothicOne,Huninn;font-size:22px;color:#ffe49a;text-shadow:0 2px 0 #3a1608,2px 0 0 #3a1608,-2px 0 0 #3a1608,0 -2px 0 #3a1608;opacity:0;transform-origin:100% 50%}#cmb small{display:block;font-size:12px;letter-spacing:.1em}#cmb.on{opacity:1}#cmb.b{animation:cb .18s}@keyframes cb{40%{transform:scale(1.25)}}
+#cmb{position:absolute;right:62px;top:calc(12px + var(--st));min-width:52px;text-align:right;line-height:1.02;font-family:DelaGothicOne,Huninn;font-size:22px;color:#ffe49a;text-shadow:0 2px 0 #3a1608,2px 0 0 #3a1608,-2px 0 0 #3a1608,0 -2px 0 #3a1608;opacity:0;transform-origin:100% 50%}#cmb small{display:block;font-size:12px;letter-spacing:.1em}#cmb.on{opacity:1}
 .btnp{position:absolute;right:10px;top:calc(10px + var(--st));width:46px;height:46px;border-radius:50%;pointer-events:auto;background:radial-gradient(circle at 38% 30%,#fff7e6,#e6cfa6 62%,#b8966a);box-shadow:0 3px 0 #6e5334,0 6px 12px rgba(0,0,0,.45),inset 0 0 0 4px rgba(150,112,66,.35)}
 .btnp:before,.btnp:after{content:"";position:absolute;top:14px;width:6px;height:18px;border-radius:3px;background:#5a3f28;box-shadow:inset 0 2px 1px rgba(0,0,0,.5)}.btnp:before{left:14px}.btnp:after{right:14px}
 #prog{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:#ffe49a;box-shadow:0 0 8px #ffb84a}
@@ -126,7 +126,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 @keyframes dzn{from{opacity:0;transform:translate(-50%,-30%) scale(.5)}}
 #duo{display:none}.duo #duo{display:block}.duo #shp,.duo #cmb{display:none}
 .pl{position:absolute;top:calc(9px + var(--st));left:10px;width:92px;height:42px;transition:left .55s cubic-bezier(.5,0,.2,1);font-family:DelaGothicOne,Huninn;color:#fff;text-shadow:0 2px 0 #1a1024,2px 0 0 #1a1024,-2px 0 0 #1a1024,0 -2px 0 #1a1024,0 4px 8px rgba(0,0,0,.5)}#pl1,.dsw #pl0{left:calc(100% - 164px)}.dsw #pl1{left:10px}
-.pl img{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 3px var(--p),0 0 0 5px #1a1024,0 4px 8px rgba(0,0,0,.5)}.pl b{position:absolute;left:49px;top:3px;font-weight:400;font-size:21px;line-height:36px}.pl small{position:absolute;left:0;top:47px;font-size:14px;white-space:nowrap;color:#ffe49a}.pl.hop img{animation:hop .22s}#pl0,#hf0{--p:#6fb4ff}#pl1,#hf1{--p:#ff9a4c}
+.pl img{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 3px var(--p),0 0 0 5px #1a1024,0 4px 8px rgba(0,0,0,.5)}.pl b{position:absolute;left:49px;top:3px;font-weight:400;font-size:21px;line-height:36px}.pl small{position:absolute;left:0;top:47px;font-size:14px;white-space:nowrap;color:#ffe49a}#pl0,#hf0{--p:#6fb4ff}#pl1,#hf1{--p:#ff9a4c}
 #hf{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}#hf.on{opacity:1}.hf{position:absolute;bottom:calc(19% + var(--sb));left:25%;width:132px;margin-left:-66px;padding:12px 8px 11px;text-align:center;color:var(--ink);background:#f6ead0;border-radius:15px 18px 14px 17px;box-shadow:0 0 0 4px var(--p),0 10px 22px rgba(0,0,0,.45);transform:rotate(-2deg);transition:left .7s cubic-bezier(.45,0,.2,1)}#hf1,.dsw #hf0{left:75%}.dsw #hf1{left:25%}#hf1{transform:rotate(2deg)}.hf img{width:62px;height:62px;border-radius:50%;display:block;margin:-40px auto 4px;box-shadow:0 0 0 4px var(--p)}.hf b{display:block;font-family:DelaGothicOne,Huninn;font-weight:400;font-size:23px;line-height:1.2}.hf span{font-size:15px}
 .wh{display:flex;gap:8px;margin:2px 0 10px}.wh button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:12px;background:#e9d7ae;color:#6b5236;font-size:16px;box-shadow:inset 0 0 0 2px rgba(120,80,40,.22)}.wh img{width:28px;height:28px;border-radius:50%}.wh button img+img{margin-left:-13px}.wh .on{background:#c84a38;color:#fff3dd;box-shadow:inset 0 0 0 3px #ffd24a}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 2px}.two>div{position:relative;border-radius:12px;padding:8px 6px 8px;text-align:center;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 3px var(--p)}.two img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 3px var(--p);display:block;margin:0 auto 3px}.two b{display:block;font-family:DelaGothicOne;font-weight:400;font-size:25px;line-height:1.15;color:#2f3f7a}.two small{display:block;font-size:14px;line-height:1.5;color:#5a4636}.two .lamp:after{content:"去關燈";position:absolute;right:-7px;top:-9px;padding:3px 9px 5px;background:#cf2f2a;color:#fff3dd;border-radius:9px;font-family:DelaGothicOne;font-size:15px;transform:rotate(8deg);box-shadow:0 3px 6px rgba(0,0,0,.3)}
@@ -297,10 +297,33 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 #titles #title-list{margin:6px 0 12px;overflow:auto;touch-action:pan-y}
 #titles .rw{flex:none}
 @media(max-width:350px){#res .bg{font-size:34px}#res #stamp{top:40px;height:59px;min-width:59px;font-size:18px}}
+.hit-halo{position:absolute;border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 12px currentColor,inset 0 0 13px currentColor;border:2px solid currentColor}
+#open-sync{width:100%;border-radius:12px;min-height:42px;font-size:15px;background:#32447c;color:#fff5dc}
+#sync{display:flex;align-items:center;justify-content:center;background:#080816c7}
+#sync .sheet{max-height:calc(100% - var(--st) - var(--sb) - 16px);overflow:auto;touch-action:pan-y}
+#sync-steps{display:flex;justify-content:center;gap:12px;margin:14px auto}
+#sync-steps i{border-radius:50%;background:#ddd0ad;color:#685844;font:20px/36px Huninn;text-align:center;width:36px}
+#sync-steps .on{color:#fff;background:#286159}
+#sync-tap{display:block;width:100%;height:clamp(104px,23vh,170px);touch-action:none;font-size:24px;border-radius:26px;color:#ffedae;background:#303c71;box-shadow:inset 0 0 0 4px #566297,0 4px #242950;outline-offset:5px}
+#sync-tap.listening{color:#ecfff4;background:#29605b;box-shadow:inset 0 0 0 4px #427e77,0 4px #193b43}
+#sync-tap:active{transform:translateY(2px)}
+#sync-msg{min-height:3.1em;margin:16px 0 4px;display:grid;align-content:center}
+#sync-save:disabled{opacity:.48}
+@media(max-height:695px){#set .sheet{padding:18px 18px 16px}#s-l{gap:7px 9px;margin:6px 0 12px}#set .s-links{margin:8px 0}}
+
+@media(max-height:625px){
+ #set .sheet{width:min(94%,380px);padding:15px 16px;transform:none}
+ #set .sheet h3{font-size:23px}
+ #s-l{gap:5px 8px;margin:4px 0 8px;font-size:16px}
+ #set .s-links{margin:6px 0 9px}
+ #set .s-links button{font-size:13px;padding:6px 0;min-height:38px}
+ #set .seg button,#open-sync{min-height:36px}
+ #set .rw button{padding-top:7px;padding-bottom:7px}
+}
 
 </style></head><body><canvas id="c"></canvas>
 <div class="lay" id="lay">
- <div class="scr" id="hud" style="visibility:visible;pointer-events:none"><div id="shp"><i></i><span>0</span></div><canvas id="moon" width="148" height="148"></canvas><div id="cmb"></div><div id="duo"><div class="pl" id="pl0"><img src="a/f_mo.webp" alt="莫眠"><b>0</b><small></small></div><div class="pl" id="pl1"><img src="a/f_ao.webp" alt="敖葉"><b>0</b><small></small></div></div><button class="btnp" id="bp" aria-label="暫停"></button><div id="prog"></div></div>
+ <div class="scr" id="hud" style="visibility:visible;pointer-events:none"><div id="shp"><i></i><span>0</span></div><canvas id="moon" width="148" height="148"></canvas><div id="cmb"><small></small><span></span></div><div id="duo"><div class="pl" id="pl0"><img src="a/f_mo.webp" alt="莫眠"><b>0</b><small></small></div><div class="pl" id="pl1"><img src="a/f_ao.webp" alt="敖葉"><b>0</b><small></small></div></div><button class="btnp" id="bp" aria-label="暫停"></button><div id="prog"></div></div>
  <div id="hf"><div class="hf" id="hf0"><img src="a/f_mo.webp" alt=""><b>莫眠</b><span>管左邊</span></div><div class="hf" id="hf1"><img src="a/f_ao.webp" alt=""><b>敖葉</b><span>管右邊</span></div></div>
  <div id="tip"></div><div id="dzs"></div><div id="sub"></div><div id="card"><div class="a"></div><div class="b"></div><div class="c"></div></div>
  <button id="skip" class="pat sm">跳過</button>
@@ -321,7 +344,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div class="scr" id="pause"><div class="sheet sm"><div class="tape"></div><h3>先別吵</h3><div class="rw col"><button class="pat rd" data-p="go">繼續</button><button class="pat" data-p="re">重來</button><button class="pat bl" data-p="desk">回床頭櫃</button></div></div></div>
  <div class="scr" id="gal"><div class="book"><div class="ghd"><h3>鼾聲圖鑑</h3><p id="g-c"></p></div><div id="g-l"></div></div><div id="g-d"><img alt=""><div><h4></h4><p></p></div><div id="keys"></div></div><button class="pat sm" id="g-x" style="--r:-1deg">闔上</button></div>
  <div class="scr" id="set"><div class="sheet"><div class="tape"></div><h3>設定</h3><div id="s-l"></div>
+  <button id="open-sync">跟著節拍點四下　·　四拍校準</button>
   <div class="s-links"><button id="open-titles">稱號收藏</button><button id="open-pack">安裝與離線遊玩　›</button></div><div class="rw"><button class="pat sm" id="s-c" style="--r:-1deg">製作名單</button><button class="pat rd sm" id="s-x" style="--r:1deg">好了</button></div></div></div>
+ <div class="scr" id="sync"><div class="sheet"><div class="tape"></div>
+  <h3>四拍校準</h3><p>戴著耳機玩，就戴著耳機測。</p>
+  <div id="sync-steps" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i></div>
+  <button id="sync-tap">開始對拍</button>
+  <p id="sync-msg" class="tu" role="status"></p>
+  <div class="rw"><button class="pat sm" id="sync-back">取消</button><button class="pat rd sm" id="sync-save" disabled>套用</button></div>
+ </div></div>
  <div class="scr" id="titles"><div class="sheet"><h3>莫眠的稱號簿</h3><p class="tu">完整演出後收集</p><ol id="title-list"></ol><div class="rw"><button class="pat rd sm" id="close-titles">收好</button></div></div></div>
  <div class="scr" id="pack"><div class="sheet"><h3>帶著樂團走</h3>
   <p id="install-hint"></p>
@@ -367,4 +398,4 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div id="load"><div class="z"><span>Z</span><span>z</span><span>z</span></div><p>正在鋪床　<u></u></p></div>
 </div>
 <script>(function(){var g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}if(g){var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}else{var p=document.querySelector('#load p');p.style.cssText='text-align:center;line-height:1.8';p.innerHTML='這個瀏覽器開不了 3D 畫面<br>換成 Chrome 或 Safari 再打開一次'}})()</script>
-<script src="g.js?v=tour1"></script></body></html>
+<script src="g.js?v=swing1"></script></body></html>

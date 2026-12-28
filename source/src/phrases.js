@@ -53,13 +53,31 @@ export function timing(n,gap){
   return {scale,end,tail}
 }
 
+// 晚一點命中時需縮短尾音，預算好的喉音前段仍可原樣使用。每次開演清空。
+const timbres=new Map();
+export const clearTimbres=()=>timbres.clear();
+function tone(song,lane,q,pcm,src,count,rate,focus){
+  const prev=timbres.get(q)?.[lane];
+  if(prev&&prev.pcm===pcm&&prev.src===src&&prev.rate===rate&&prev.focus===focus&&
+     prev.song===song&&prev.b===q.b&&prev.voice.length>=count)return prev.voice;
+  const voice=colour(song,lane,q,pcm,src,count,rate,focus);
+  if(voice){
+    if(!timbres.has(q)){
+      if(timbres.size>=32)timbres.delete(timbres.keys().next().value);
+      timbres.set(q,[])
+    }
+    timbres.get(q)[lane]={pcm,src,rate,focus,song,b:q.b,voice}
+  }
+  return voice
+}
+
 // 主音保持原錄音的起音與喉音。連音短暫交疊，跳音在原譜收尾處開始退弱。
 export function lead(wave,pcm,rate,offset,clip,at,room,written,v,tail,light=false,song,lane,q,focus,right){
   const pos=Math.round(at*rate),src=Math.round((offset+clip[1])*rate);
   const count=Math.min(wave.length-pos,Math.round(Math.min(clip[2],room+tail)*rate));
   // 鼾聲的起音已有 9 毫秒吸氣。讓前一音在相接時仍保有氣流，
   // 只在最後一段做弧形收音，跳音或休止保留原本的換氣。
-  const voice=colour(song,lane,q,pcm,src,count,rate,focus);
+  const voice=tone(song,lane,q,pcm,src,count,rate,focus);
   const fade=Math.min((tail?tail+.003:.052)*rate,count*.36);
   const start=Math.max(0,Math.min(room,written)*rate);
   const soft=light?.50:.32;

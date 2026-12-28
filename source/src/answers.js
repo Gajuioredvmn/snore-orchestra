@@ -2,14 +2,14 @@
 // 只用當下的主音、低音或和弦，從不排程下一鍵。低音、鼻哨、吸氣依序輪流出現。
 const cast = [
   null,
-  ['fan', 'xia'],
-  ['lai', 'ke'],
-  ['fang', 'yan'],
+  ['fan', 'xia', 'zhen'],
+  ['lai', 'ke', 'cai', 'du'],
+  ['fang', 'yan', 'hu', 'meng'],
   ['ba', 'jie', 'ma', 'dog', 'cai'],
-  ['meng', 'ke'],
-  ['bao', 'tong', 'jing'],
-  ['yu', 'lei'],
-  ['gan', 'liu', 'mian'],
+  ['meng', 'ke', 'ba', 'xia', 'dog', 'ma', 'hu'],
+  ['bao', 'tong', 'jing', 'lun'],
+  ['yu', 'lei', 'mi'],
+  ['gan', 'liu', 'mian', 'fan', 'cai', 'meng', 'jie', 'tong', 'mi'],
 ];
 const finish = [0, 160, 132, 148, 304, 276, 83, 171, 223];
 
@@ -20,7 +20,7 @@ export async function responseBank(song, load) {
 
 // 在角色的響亮音域取同名音，原始片段相隔兩個半音，偏差至多一個半音。
 // 延遲、換氣和尾端的起伏都只動音量，旋律取樣本身維持等速。
-function inflection(au, key, target, high) {
+function inflection(au, key, target, high, burst = false) {
   const bank = au['i_' + key],
     list = au.I?.[key]?.s;
   if (!list?.length || !bank || !Number.isFinite(target)) return null;
@@ -29,9 +29,38 @@ function inflection(au, key, target, high) {
   while (target > top) target -= 12;
   while (target < low) target += 12;
   if (high && target + 12 <= top && target < 70) target += 12;
-  const [pitch, pos, len] = list.reduce((a, b) => (Math.abs(a[0] - target) < Math.abs(b[0] - target) ? a : b));
+  // 爆發鼾的採樣音距很寬。只在有同音或相差一個半音的取樣時才換用。
+  const hit = burst && au.I[key].b?.find(([m]) => Math.abs(m - target) <= 1);
+  const [pitch, pos, len] = hit || list.reduce((a, b) => (Math.abs(a[0] - target) < Math.abs(b[0] - target) ? a : b));
   if (Math.abs(pitch - target) > 1) return null;
   return { bank, pos, len, speed: 2 ** ((target - pitch) / 12) };
+}
+
+function mixer(sr, begin, span, strength, left, right) {
+  return (source, amount, delay, seconds, pan) => {
+    if (!source || delay >= span - 0.032) return;
+    const { bank, pos, len, speed } = source;
+    const pcm = bank.b.getChannelData(0),
+      src = (bank.o + pos) * sr,
+      dst = Math.round((begin + delay) * sr);
+    const count = Math.min(
+      left.length - dst,
+      Math.floor((pcm.length - src - 1) / speed),
+      Math.floor(sr * Math.min(seconds, span - delay, len / speed)),
+    );
+    const rise = Math.min(sr * 0.012, count * 0.2),
+      fade = Math.min(sr * 0.046, count * 0.38);
+    const a = amount * strength,
+      l = right ? a * Math.sqrt(0.5 * (1 - pan)) : a,
+      r = a * Math.sqrt(0.5 * (1 + pan));
+    for (let i = 0; i < count; i++) {
+      const f = src + i * speed,
+        k = Math.floor(f);
+      const x = (pcm[k] + (pcm[k + 1] - pcm[k]) * (f - k)) * Math.min(1, i / rise, (count - i) / fade);
+      left[dst + i] += x * l;
+      if (right) right[dst + i] += x * r;
+    }
+  };
 }
 
 // 在點中之後才把角色的鼻哨、喉音或急促吸氣混入這一口。
@@ -56,30 +85,7 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
     const clip = j.air?.[idx];
     if (clip) mix({ bank: base, pos: clip[0], len: clip[1], speed: 1 }, g, t, d, side * 0.69);
   };
-  function mix(source, amount, delay, seconds, pan) {
-    if (!source || delay >= span - 0.032) return;
-    const { bank, pos, len, speed } = source;
-    const pcm = bank.b.getChannelData(0),
-      src = (bank.o + pos) * sr,
-      dst = Math.round((begin + delay) * sr);
-    const count = Math.min(
-      left.length - dst,
-      Math.floor((pcm.length - src - 1) / speed),
-      Math.floor(sr * Math.min(seconds, span - delay, len / speed)),
-    );
-    const rise = Math.min(sr * 0.012, count * 0.2),
-      fade = Math.min(sr * 0.046, count * 0.38);
-    const a = amount * strength,
-      l = right ? a * Math.sqrt(0.5 * (1 - pan)) : a,
-      r = a * Math.sqrt(0.5 * (1 + pan));
-    for (let i = 0; i < count; i++) {
-      const f = src + i * speed,
-        k = Math.floor(f);
-      const x = (pcm[k] + (pcm[k + 1] - pcm[k]) * (f - k)) * Math.min(1, i / rise, (count - i) / fade);
-      left[dst + i] += x * l;
-      if (right) right[dst + i] += x * r;
-    }
-  }
+  const mix = mixer(sr, begin, span, strength, left, right);
 
   // 客串者的聲音也在這個音符內，每個人都只唱當下的和弦或主音。
   // 主播、館員和醫師的動作分別在這三段出現。雙音時只留一個位置。
@@ -99,11 +105,22 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
     if (down) low(last ? 0.57 : 0.4, 0.031, 0.28);
     if (phase === 2 || (last && phase % 2)) high(last ? 0.63 : 0.42, 0.044, 0.18);
     if (phase === 6 && span > 0.22) breath(0.46, span * 0.57, 0.16);
+    // 一開始只模仿最後一個音，唱到再現部連短句都跟著學。
+    if (phase === 3 || (b >= 104 && phase === 5))
+      mix(inflection(au, 'zhen', q.T, false), .43, .056, .135, -side * .7);
   } else if (n === 2) {
     // 火車，先左後右像跨過兩截鐵軌。尾奏最後幾個長音拉出雙聲汽笛。
     if (down) low(0.46, 0.029, 0.22);
     if (phase === 0 || phase === 5 || (last && span > 0.25)) high(0.46, 0.055, 0.27);
-    if (span > 0.32) breath(0.52, span * 0.55, 0.145);
+    // 配合車廂的隧道燈，在對面車窗回送本人的原音，長音才有第二聲。
+    if (b >= 76 && b < 104 && span > .17) {
+      const sample = j.s[lane]?.find(([m]) => m === q.T);
+      if (sample) {
+        const echo = { bank: base, pos: sample[1], len: sample[2], speed: 1 };
+        mix(echo, .49, .113, .19, -side * .86);
+        if (span > .31) mix(echo, .29, .226, .15, side * .7);
+      }
+    } else if (span > .32) breath(.52, span * .55, .145);
     if (last && span > 0.57) high(0.58, span * 0.6, 0.26, chord.at(-1) ?? q.T);
   } else if (n === 3) {
     // 班長最後一次回頭之前只有士兵。班長睡著後，沿用他自己原來的鼾聲，
@@ -115,6 +132,8 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
       } else if (b % 2) breath(0.57, span * 0.43, 0.13);
     } else {
       if (down || (last && phase === 2)) low(last ? 0.56 : 0.34, 0.042, 0.18);
+      if (!down && phase === 2 && !last)
+        mix(inflection(au, 'meng', q.T, false), .44, .041, .134, .64);
       if (last && phase === 4) breath(0.52, span * 0.47, 0.14);
     }
   } else if (n === 4) {
@@ -131,12 +150,20 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
       mix(yip, .75, .036, .091, .68);
       if (span > .20) mix(yip, .64, .135, .087, .86);
     }
-    if (b >= 256 && lane === 1 && !q.voice) mix(inflection(au, 'ma', q.T, false), .59, .037, .26, -.18);
+    if (!q.voice && lane === 1 && (b >= 256 || (b >= 48 && phase === 4)))
+      mix(inflection(au, 'ma', q.T, false), b >= 256 ? .59 : .42, .037, .26, -.18);
   } else if (n === 5) {
-    // 音樂廳，席次由近到遠。打呵欠的鼻音逐漸讓位給高聲。
-    if (down || b < 132) low(0.53, 0.045, 0.4);
-    if (b >= 66 && (phase === 2 || last)) high(last ? 0.6 : 0.39, 0.072, 0.34);
-    if (span > 0.44) breath(0.43, span * 0.65, 0.18);
+    // 跟著台上三次擴編。爸爸、夏一跳和小狗、媽媽分別接手低、中、高音。
+    if (b < 36 || (down && b < 68)) low(.43, .045, .31);
+    else {
+      const group = b >= 132 ? 4 : b >= 68 ? 3 : 1;
+      const guest = ['ba', 'xia', 'dog', 'ma'][Math.floor(b / 2) % group];
+      const short = guest === 'dog';
+      mix(inflection(au, guest, guest === 'ba' ? root : q.T, false),
+        guest === 'ba' ? .32 : .47, .067, short ? .1 : .25, side * .62);
+    }
+    if (b >= 68 && (phase === 2 || last)) high(last ? .45 : .32, .098, .26);
+    if (span > .44) breath(.43, span * .65, .18);
   } else if (n === 6) {
     // 輕輕吸氣再吹出帶顫動的哨音，保住本來短促的休止。
     if (down) low(0.36, 0.056, 0.17);
@@ -146,12 +173,19 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
     // 銀幕前的快板，一長兩短。呼出與吸入交給不同方向。
     if (down || phase === 4) low(last ? 0.6 : 0.45, 0.028, 0.23);
     if (phase % 2 === 1 || last) high(0.5, 0.044, 0.137);
-    if (span > 0.26) breath(0.48, span * 0.51, 0.11);
+    if (b >= 114 && phase % 2 && span > .12)
+      mix(inflection(au, 'mi', q.T, false), .37, .052, .089, -side * .85);
+    else if (span > .26) breath(.48, span * .51, .11);
   } else {
     // 診所三短一長，短音只補喉嚨顫動，長音一層一層加入。
-    low(last ? 0.56 : 0.43, 0.027, 0.27);
-    if (span > 0.36 || (last && phase === 4)) high(0.5, 0.044, 0.26);
-    if (span > 0.42) breath(0.53, span * 0.45, 0.17);
+    low(last ? .43 : .36, .027, .23);
+    if (span > .36 || (last && phase === 4)) high(.41, .044, .23);
+    if (span > .42) breath(.46, span * .45, .17);
+    // 先讓診所四位唱完開頭。之後每段換一位舊客，醫師入場時讓出空間。
+    if (b >= 16 && b < 252 && (down || span > .36)) {
+      const guest = cast[8][3 + Math.floor((b - 16) / (last ? 4 : 16)) % 6];
+      mix(inflection(au, guest, q.T, false), .44, Math.min(.19, span * .41), .27, -side * .77);
+    }
   }
 
   // 同一長音裡接力換氣，不跨越下一個旋律音或手指放開的時間。
@@ -166,8 +200,20 @@ export function shade(au, tune, q, lane, begin, span, strength, left, right) {
   }
 }
 
-// 連擊獎勵只疊在手上這一個音。每一排都從本關原速的定音鼾聲取樣，
-// 聲部不夠時保留同音合唱，絕不把別的音硬拉到附近的音高。
+// 一句的低聲、高聲、鼻音裝飾、重音和答句間隔。合唱仍只佔這一鍵。
+// 教召的答數由胡嚕和孟華唱，嚴班長維持原來四拍，姚亞仍負責磨牙。
+const duets = [
+  null,
+  ['fan', 'xia', 'zhen', 'fan', .36],
+  ['lai', 'ke', 'du', 'cai', .48],
+  ['hu', 'meng', 'meng', 'hu', .25],
+  ['ba', 'jie', 'ma', 'dog', .41],
+  ['hu', 'xia', 'ma', 'ba', .53],
+  ['bao', 'tong', 'lun', 'bao', .29],
+  ['yu', 'lei', 'mi', 'mi', .34],
+  ['gan', 'liu', 'cai', 'fan', .46],
+];
+
 export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
   const {n,j,b:bank}=tune, last=q.b>=finish[n];
   if((!last&&combo<20)||span<.075||key.leadOnly||au.solo==='leads')return;
@@ -177,12 +223,14 @@ export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
   if(!h||q.b>=h[0]+h[1])return;
   const [,,root,chord]=h, pitch=q.T;
   const seats=n===3?3:Object.keys(j.s).length;
-  const all=last||combo>=100, tremolo=last||combo>=50, reverse=Math.floor(q.b)%2;
+  const all=last||combo>=100, ornament=last||combo>=80, wild=combo>=150;
+  const reverse=Math.floor(q.b)%2, down=Math.abs(q.b-h[0])<.001;
   const sr=bank.b.sampleRate, pcm=bank.b.getChannelData(0);
-  const level=strength*(last?1.08:1)*(au.focus?1:.68);
+  // 全員入場時讓出主音。圖書館的悄聲與教召最後四拍留給館員和班長。
+  const level=strength*(au.focus?1:.68)*(n===3&&q.b>=188?.58:n===6?.76:1);
   // 爸爸及其他獨立低音鍵僅疊原低音的八度，和弦鍵只用這一組和弦。
   const clear=m=>{const gap=Math.abs(m-pitch)%12;return gap>1&&gap<11};
-  const inner=key.voice==='bass'?root+12:chord.find(clear)??(clear(root)?root:pitch);
+  const inner=key.voice==='bass'?root+12:chord.find(clear)??(!key.voice&&clear(root)?root:pitch);
   const low=key.voice==='chord'?chord[0]:clear(root)||root%12===pitch%12?root:inner;
   const high=key.voice==='bass'?root+12:pitch;
   // 先讓出主唱的吸氣。強弱用音量包絡與鼻腔震動呈現，速度和音準固定。
@@ -206,22 +254,52 @@ export function rally(au,tune,combo,key,q,lane,begin,span,strength,left,right){
     }
   }
   const next=k=>(lane+k)%seats;
-  add(next(1),inner,.026,.39,.36);
-  if(!tremolo)return;
-  // 短拍交替高低，長拍在一口內回答。合唱時其餘床位也加入。
-  const delay=Math.min(.112,span*.32);
-  add(next(2),reverse?high:low,delay,.42,.24,.48);
-  if(span>.27||all){
-    const reply=span>.27?Math.min(.31,span*.54):Math.min(.055,span*.47);
-    add(next(3),reverse?low:high,reply,.39,.28,.37)
+  add(next(1),inner,.026,all?.26:.36,.36,ornament?.39:0);
+  if(!last&&combo<50)return;
+
+  // 低聲與高聲輪流領答。夠長才在同一口內互答，快板隔一顆再輪到另一人。
+  const [bass,soprano,nose,accent,spacing]=duets[n];
+  const mix=mixer(sr,begin,span,level,left,right);
+  const side=reverse?.82:-.82;
+  const call=(upper,delay,gain,pan)=>{
+    const m=upper?high:low;
+    const source=inflection(au,upper?soprano:bass,m,upper);
+    if(source)mix(source,gain,delay,upper?.18:.23,pan);
+    else add(next(upper?2:1),m,delay,gain,.22,.35);
+  };
+  const delay=Math.max(.026,Math.min(.094,span*.28));
+  call(reverse,delay,all?.28:.42,side);
+  if(span>.22)call(!reverse,Math.min(.35,delay+span*spacing),all?.33:.39,-side);
+  if(!ornament)return;
+
+  // 鼻音先短促地唱當拍的內聲，再回主音。低音羊只回原低音的八度。
+  const grace=Math.max(.028,Math.min(.16,span*.44));
+  const tr=inflection(au,nose,inner,true);
+  if(tr)mix(tr,.34,grace,.084,-side);
+  else add(next(2),inner,grace,.32,.096,.54);
+  if(span>.24){
+    const reply=inflection(au,nose,high,true);
+    mix(reply,.36,grace+.078,.14,side*.64);
   }
   if(all){
     // 長按尾奏時，各人用原音高依次換氣，放手仍由同一個音源一起收掉。
     for(let seat=0;seat<seats;seat++){
       if(seat===lane)continue;
       const wait=.031+Math.min(.052,span*.11)*seat;
-      add(seat,pitch,wait,last?.29:.21,.42,seat%2?.33:.19);
+      add(seat,pitch,wait,last?.25:.21,.42,seat%2?.33:.19);
       if(last&&span>.72)add(seat,pitch,span*(.42+.085*seat),.33,.46,.4)
+    }
+  }
+
+  if(wild){
+    // 強拍齊吼，弱拍另一側接回。突出的換氣避開台詞和最後一聲班長鼾。
+    const punch=inflection(au,accent,down?low:high,!down,true);
+    const at=Math.max(.025,Math.min(down?.038:.14,span*(down?.23:.52)));
+    if(punch)mix(punch,down?.45:.34,at,down?.21:.12,down?0:-side);
+    else add(next(1),down?low:high,at,.38,.14,.62);
+    if(down&&span>.2&&!(n===3&&q.b>=188)){
+      const air=j.air?.[next(1)];
+      if(air)mix({bank,pos:air[0],len:air[1],speed:1},.49,span*.64,.134,side);
     }
   }
 }

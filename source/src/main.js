@@ -30,8 +30,50 @@ export function step(ts){let dt=Math.max(0,Math.min(.05,(ts-last)/1000||.016));l
   cam.updateMatrixWorld();applyView();updateVP();sprites(dt);luna(dt,g&&g.run);if(G.nd)return;if(window.__nd&&g&&g.run&&(G.fc=(G.fc||0)+1)%window.__nd)return;const sky=dreamStage(g,G.dr,bg.u);draw(sky?[bg.s,...sky]:[bg.s]);drawSprites();collectScene(g);if(g?.shot){const take=g.shot;g.shot=null;take(cv)}}
 let la=0,lr=null;addEventListener('resize',()=>lr=null);
 function luna(dt,run){const on=run&&$('#hud').classList.contains('on');la+=((on?1:0)-la)*(1-Math.exp(-dt*7));if(la<.012&&!on){la=0;lg=-1;return moonPut(0,0,0,0)}const ma=G.def&&G.def.moonAt;let x,y,s;{if(!lr){const b=$('#moon').getBoundingClientRect();if(!b.width)return;lr=[b.left+b.width/2-V.ox,b.top+b.height/2,b.width/2]}x=(lr[0]/V.w*2-1)*V.a/V.S+V.X;y=(1-lr[1]/V.h*2)/V.S+V.Y;s=lr[2]/(V.h*.5)/V.S}let e=1;if(ma){e=sm(.25,.75,G.dr);x=mix(ma[0],x,e);y=mix(ma[1],y,e);s=mix(ma[2]*74/43,s,e)}moonPut(x,y,s,la,e<.01&&G.def.moonBar)} // 窗外的月亮；進了夢就升到畫面上面
-let lg=-1,ls=-1,lc=-1,ld=[-1,-1,-1,-1];function hudDuo(g){for(const i of[0,1]){const s=g.sc(i),c=g.D[i].combo;if(s!==ld[i]){const e=$('#pl'+i),up=s>ld[i]&&ld[i]>=0&&(s/10|0)>(ld[i]/10|0);ld[i]=s;e.querySelector('b').textContent=s;if(up){e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}}if(c!==ld[i+2]){ld[i+2]=c;const e=$('#pl'+i+' small');e.textContent=c>=5?'連鼾 '+c:''}}}
-function hud(g,t){const start=g.start??0;if(g.D)hudDuo(g);if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}const s=g.score;if(s!==ls){if(s>ls&&ls>=0&&(s/10|0)>(ls/10|0)){$('#shp').classList.remove('hop');void $('#shp').offsetWidth;$('#shp').classList.add('hop')}ls=s;$('#shp span').textContent=s}if(g.combo!==lc){lc=g.combo;const c=$('#cmb');c.classList.toggle('on',lc>=5);if(lc>=5){c.innerHTML='<small>'+(lc>=100?'全團':lc>=50?'對唱':lc>=20?'和聲':'連鼾')+'</small>'+lc;c.classList.remove('b');void c.offsetWidth;c.classList.add('b')}}$('#prog').style.transform=`scaleX(${cl((t-start)/(g.end-start))})`}
+// 分數跳動直接交給合成器，連打時不再強制瀏覽器讀取排版。
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function popHud(el,combo=false){
+  if(reduced.matches||!el)return;
+  el.effect?.cancel();
+  el.effect=el.animate([{transform:'none'},{transform:combo?'scale(1.25)':'translateY(-9px) scale(1.08,.94)',offset:combo?.4:.5},
+    {transform:'none'}],{duration:combo?180:220,easing:'ease-out'})
+}
+function hudDuo(g){
+  for(const i of [0,1]){
+    const score=g.sc(i),c=g.D[i].combo;
+    if(score!==ld[i]){
+      const e=$('#pl'+i),up=ld[i]>=0&&Math.floor(score/10)>Math.floor(ld[i]/10);
+      ld[i]=score;e.querySelector('b').textContent=score;
+      if(up)popHud(e.querySelector('img'))
+    }
+    if(c!==ld[i+2]){
+      ld[i+2]=c;$('#pl'+i+' small').textContent=c>=5?'連鼾 '+c:''
+    }
+  }
+}
+let lg=-1,ls=-1,lc=-1,ld=[-1,-1,-1,-1];
+function hud(g,t){
+  const start=g.start??0;
+  if(g.D)hudDuo(g);
+  if(Math.abs(g.g-lg)>.4||g.g<30){lg=g.g;moon(g.g,t,true);moonTex($('#moon'))}
+  const s=g.score;
+  if(s!==ls){
+    if(!g.D&&ls>=0&&Math.floor(s/10)>Math.floor(ls/10))popHud($('#shp i'));
+    ls=s;$('#shp span').textContent=s
+  }
+  if(g.combo!==lc){
+    lc=g.combo;
+    const c=$('#cmb');
+    c.classList.toggle('on',lc>=5);
+    if(lc>=5){
+      const label=lc>=150?'狂奏':lc>=100?'全團':lc>=80?'顫音':lc>=50?'對唱':lc>=20?'和聲':'連鼾';
+      c.firstElementChild.textContent=label;
+      c.lastElementChild.textContent=lc;
+      if(!g.D)popHud(c,true)
+    }
+  }
+  $('#prog').style.transform=`scaleX(${cl((t-start)/(g.end-start))})`
+}
 // ---- 載入一關 ----
 export async function charts(){return ch||(ch=await pullJ('a/ch.json?v=touch1'))}
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();prepareAudience();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
@@ -64,12 +106,25 @@ export function newPractice(n,hard,duo,section,ui){
 export const newRelay=ui=>newPractice(4,false,false,0,ui);
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原
 let fa=0,fn=0,fs=0,f0=0;function perf(d){if(G.sv.q||window.__nq||fs===9||G.paused||document.hidden||d>250||!G.st){fa=fn=0;return}fa+=d;if(++fn<150)return;const m=fa/fn;fa=fn=0;if(m<22){fs=fs?9:0;return}const q=x=>{V.q=x;resize()};if(fs===0){fs=1;f0=m;q(.8)}else if(fs===1){if(m>f0*.9){fs=9;q(1)}else{fs=2;q(.62)}}else fs=9}
+let pendingMix=false,nextMix=0;
+function prepare(ts,g){
+  if(pendingMix||!g?.run||g.watch||G.paused||document.hidden||ts<nextMix)return;
+  pendingMix=true;
+  const run=budget=>{
+    pendingMix=false;
+    if(g!==G.g||G.paused||document.hidden||navigator.scheduling?.isInputPending?.())return;
+    if(budget&&!budget.didTimeout&&budget.timeRemaining()<3)return;
+    if(!A.preparePart(g))nextMix=performance.now()+75
+  };
+  if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:110});
+  else setTimeout(run,1)
+}
 // 手機掉格時，中間補算幾小步（不畫），動作跟配音才不會脫節
-function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45)}finally{G.nd=0}}step(ts)}else last=0;requestAnimationFrame(loop)}
+function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
 // ---- 手指 ----
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}G.tap&&G.tap(...pos(e));if(G.g?.run&&!G.g.watch&&!G.paused)G.g.down(e.pointerId,...pos(e),e.timeStamp)},{passive:false});
-cv.addEventListener('pointermove',e=>{if(!G.g?.run||G.g.watch||G.paused)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(l.length?l:[e]))G.g.move(e.pointerId,...pos(q),q.timeStamp||e.timeStamp)},{passive:false});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);G.tap&&G.tap(...p);if(G.g?.run&&!G.g.watch&&!G.paused)G.g.down(e.pointerId,...p,e.timeStamp)},{passive:false});
+cv.addEventListener('pointermove',e=>{if(!G.g?.run||G.g.watch||G.paused)return;const rect=cv.getBoundingClientRect(),l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(l.length?l:[e]))G.g.move(e.pointerId,q.clientX-rect.left,q.clientY-rect.top,q.timeStamp||e.timeStamp)},{passive:false});
 cv.addEventListener('pointerup',e=>{G.g?.run&&!G.g.watch&&G.g.up(e.pointerId,e.timeStamp,G.paused)});
 cv.addEventListener('pointercancel',e=>{
   const g=G.g;

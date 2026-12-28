@@ -103,6 +103,34 @@ function paint(c,flock,t,H){
     c.restore();
     snooze(x+r*.58,y-r*.4,u+.08,moon?-1:1)
   }
+  // 最後一隻來收拾安可撒下的彩紙，掃兩下，自己也睡著了。
+  function cleaner(u,y){
+    const nap=ease(1.09,1.47,u),enter=ease(-.02,.64,u);
+    const move=quiet.matches?0:1,sweep=Math.sin(u*10)*move*(1-nap);
+    const x=282+(1-enter)*move*105;
+    c.save();c.globalAlpha*=ease(-.03,.16,u);c.translate(x,y);
+    dot(-24,53,92,'#130d2866',11);
+    for(let i=0;i<12;i++){
+      const pile=ease(.03+.05*i,1+.02*i,u);
+      c.save();c.translate(-95+rnd(i)*19+(1-pile)*rnd(i+47)*88,51+rnd(15+i)*12);
+      c.rotate(i);box(-4,-2,9,5,['#ff617b','#ffd784','#6fdecf','#e7ccff'][i%4],1);c.restore()
+    }
+    c.save();c.translate(-14*nap,nap*17+3*sweep);c.rotate(-.53*nap);
+    c.drawImage(flock,(nap>.36?2:3)*220,0,220,220,-61,-61,122,122);
+    path('M-23 15L24 15L33 38Q4 49 -33 38Z','#157a89');
+    box(-23,15,47,5,'#ffdf86',2);box(-12,23,24,13,'#7fe3dc',3);
+    path('M-32 -45Q-24 -72 12 -60Q32 -56 31 -40Z','#117283');
+    box(-41,-47,72,10,'#40c5be',5);box(-10,-57,16,11,'#fff0bc',4);
+    c.restore();
+    c.save();c.translate(-41,-2+nap*10);c.rotate(.42+.29*sweep-.22*nap);
+    box(-5,-69,10,109,'#84432b',5);box(-3,-68,4,98,'#f9b253',2);
+    path('M-13 26L13 26L25 61Q0 67 -25 61Z','#e79537');
+    for(let i=-2;i<=2;i++)line('M'+(i*5)+' 35L'+(i*9)+' 60','#ffe387',3);
+    box(-15,24,30,11,'#ba3547',4);dot(1,3,10,'#392742',8);
+    c.restore();
+    if(nap>.45)snooze(-32,-22,u-1.18,-1);
+    c.restore()
+  }
   // 左右兩排一隻隻睡倒。謝幕還想喊安可，最後又剩莫眠一個人醒著。
   function seats(start,final){
     if(!flock.naturalWidth)return;
@@ -134,8 +162,10 @@ function paint(c,flock,t,H){
       }
     }
     if(final){
-      box(72,H*.686-28,276,53,'#21172cf2',19);
-      words('清醒人數　１ ／ 莫眠',210,H*.686,21,'#ffebbb')
+      cleaner(u,H-86);
+      const awake=u<1.32;
+      box(awake?44:72,H*.686-28,awake?332:276,53,'#21172cf2',19);
+      words(awake?'清醒人數　２ ／ 莫眠、清潔羊':'清醒人數　１ ／ 莫眠',210,H*.686,21,'#ffebbb')
     }
   }
   c.clearRect(0,0,420,H);

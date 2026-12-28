@@ -3,7 +3,7 @@ import {arc,distance} from './expression.js';
 import {pull,pullJ} from './net.js';
 import {responseBank,shade,rally} from './answers.js';
 import {chorus} from './ensemble.js';
-import {timing,lead} from './phrases.js';
+import {timing,lead,clearTimbres} from './phrases.js';
 import {marchBuffer} from './march.js';
 import {phrasing} from './timbre.mjs';
 export const AU={ctx:null,ok:false,focus:true,off:0,vol:{mus:1,sn:1,vo:1},b:{},J:{},V:null};
@@ -65,7 +65,7 @@ export function snore(k,m,{q='s',g=1,when=0,pan=0,dur}={}){if(MU.on)return;const
 export const TU={n:0,j:null,b:null,tr(b){let r=0;for(const[x,t]of(this.j&&this.j.tr)||[])if(b>=x-1e-6)r=t;return r}}; // tr：這一段旋律整個移到哪個八度唱
 export async function loadTune(n){
   for(let i=1;i<=8;i++)if(i!==n)for(const bank of ['live','t'])drop(bank+i+'.mp3');
-  TU.n=0;TU.b=TU.j=null;
+  rack.clear();clearTimbres();TU.n=0;TU.b=TU.j=null;
   try{
     const [b,j]=await Promise.all([get('live'+n+'.mp3'),json('live'+n+'.json'),responseBank(n,loadInst)]);
     Object.assign(TU,{b,j,n})
@@ -93,15 +93,34 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null,comb
   const list=J[q]?.[l]??J.s[l];if(!list?.length)return null;
   recover(when);
   g*=arc(TU.n,turn?.b);
+  if(turn&&(J.res||turn.harmony&&TU.n===4&&J.family)){
+    const hit=lookup(turn,l,gap,combo);
+    const mix=hit?hit.mix:render(turn,l,m,list,gap,dur,combo);
+    if(!mix)return {rest:1};
+    return playMix(mix,g*AU.vol.sn*(AU.focus?1:.83),when,pan*mix.pan)
+  }
+  const j=list.reduce((a,x)=>Math.abs(x[0]-m)<Math.abs(a[0]-m)?x:a);
+  const r=2**((m-j[0])/12),w=Math.max(when,now());
+  const shape=dur?phrasing(TU.n,dur,gap):null;
+  const len=Math.min(j[2]/r,gap,shape?.end??Infinity);
+  const low=TU.n===7&&m<66?1.15:TU.n===1&&m<59?1.09:1;
+  const v=g*AU.vol.sn*(shape?.accent??1)*low*(AU.focus?1:.83);
+  const s=src(TU.b,w,j[1],len*r,r,v,AU.sn,pan*.74);
+  const fade=Math.min(shape?.fade??.055,len*.38);
+  s.part={bank:TU.b,off:j[1],len,rate:r,v,pan:pan*.74,fade};
+  s.n.gain.setValueAtTime(v,w+len-fade);s.n.gain.linearRampToValueAtTime(0,w+len);
+  return track(s)
+}
+// 混音只寫入記憶體。播放器、殘響與漏拍收尾都留在真正命中的路徑。
+function render(turn,l,m,list,gap,dur,combo){
+  const J=TU.j;
   if(turn?.harmony&&TU.n===4&&J.family){
     const mix=marchBuffer(AU.ctx,TU.b,J,turn,l,gap,AU.solo,AU,TU,combo);
-    if(!mix)return {rest:1};
-    const v=g*AU.vol.sn*(AU.focus?1:.83);
-    return track(src({b:mix.buffer,o:0},Math.max(now(),when),0,mix.length,1,v,AU.sn,pan*.81))
+    return mix&&{...mix,pan:.81}
   }
   if(turn?.voice==='bass'&&J.res){
     // 主旋律休息時可敲出的低聲部，取這一拍的原譜低音和同音八度。
-    if(AU.solo==='leads')return {rest:1};
+    if(AU.solo==='leads')return null;
     const length=Math.min(gap,turn.md),rate=TU.b.b.sampleRate;
     const mix=AU.ctx.createBuffer(1,Math.ceil(length*rate),rate),out=mix.getChannelData(0);
     const raw=TU.b.b.getChannelData(0);
@@ -113,28 +132,17 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null,comb
       for(let k=0;k<count;k++)out[at+k]+=raw[off+k]*v*Math.min(1,(count-k)/(.043*rate))
     }
     rally(AU,TU,combo,turn,turn,l,0,length,.8,out);
-    return track(src({b:mix,o:0},Math.max(now(),when),0,length,1,
-      g*AU.vol.sn*(AU.focus?1:.83),AU.sn,pan*.72))
+    return {buffer:mix,length,pan:.72}
   }
-  if(turn&&J.res)return trill(turn,list,g,when,pan,gap,dur,l,combo);
-  const j=list.reduce((a,x)=>Math.abs(x[0]-m)<Math.abs(a[0]-m)?x:a);
-  const r=2**((m-j[0])/12),w=Math.max(when,now());
-  const shape=dur?phrasing(TU.n,dur,gap):null;
-  const len=Math.min(j[2]/r,gap,shape?.end??Infinity);
-  const low=TU.n===7&&m<66?1.15:TU.n===1&&m<59?1.09:1;
-  const v=g*AU.vol.sn*(shape?.accent??1)*low*(AU.focus?1:.83);
-  const s=src(TU.b,w,j[1],len*r,r,v,AU.sn,pan*.74);
-  const fade=Math.min(shape?.fade??.055,len*.38);
-  s.n.gain.setValueAtTime(v,w+len-fade);s.n.gain.linearRampToValueAtTime(0,w+len);
-  return track(s)
+  return trill(turn,list,gap,dur,l,combo)
 }
 // 快音與低聲部綁在同一次點擊，所有材料都取自打呼聲。
 // 每個人唱一口。沒有補拍的計時器，也沒有會自己往後播的整曲音軌。
-function trill(n,list,g,when,pan,gap,dur,lane,combo){
+function trill(n,list,gap,dur,lane,combo){
   const tones=[n,...(n.turns||[])];
   const {scale:ratio,end,tail}=timing(n,gap);
   const length=n.line?end+tail:Math.min(gap,phrasing(TU.n,dur,gap).end);
-  if(length<.012)return {rest:1};
+  if(length<.012)return null;
   const bank=TU.b,rate=bank.b.sampleRate,data=bank.b.getChannelData(0);
   const buffer=AU.ctx.createBuffer(2,Math.ceil(length*rate),rate);
   const left=buffer.getChannelData(0),right=buffer.getChannelData(1);
@@ -166,8 +174,72 @@ function trill(n,list,g,when,pan,gap,dur,lane,combo){
       }
     })
   }
-  return track(src({b:buffer,o:0},Math.max(now(),when),0,length,1,
-      g*AU.vol.sn*(AU.focus?1:.83),AU.sn,pan*.46))
+  return {buffer,length,pan:.46}
+}
+function playMix({buffer,length},v,when,pan){
+  const bank={b:buffer,o:0};
+  const s=src(bank,when,0,length,1,v,AU.sn,pan);
+  s.part={bank,off:0,len:length,rate:1,v,pan,fade:0};
+  return track(s)
+}
+// 短暫鬆手後從相同取樣的目前位置回來，轉音不會重唱或拖到下一拍。
+export function resumeHold(original,elapsed){
+  if(!original?.part||AU.mute||!MU.on)return null;
+  const {bank,off,len,rate,v,pan,fade}=original.part;
+  const w=Math.max(now(),original.w),at=elapsed??(w-original.w),left=len-at;
+  if(at<0||left<=.012)return null;
+  recover(w);
+  const s=src(bank,w,off+at*rate,left*rate,rate,0,AU.sn,pan);
+  const gain=s.n.gain,up=Math.min(.009,left*.25);
+  gain.setValueAtTime(0,s.w);
+  gain.linearRampToValueAtTime(v*(fade?Math.min(1,(left-up)/fade):1),s.w+up);
+  if(fade){
+    if(left>fade+up)gain.setValueAtTime(v,s.w+left-fade);
+    gain.linearRampToValueAtTime(0,s.w+left)
+  }
+  return track(s)
+}
+
+// 只預算眼前的一小段。時間被壓縮、連擊分段改變或換模式時改用即時混音。
+const rack=new Map();
+const tier=c=>c>=150?5:c>=100?4:c>=80?3:c>=50?2:c>=20?1:0;
+function lookup(n,l,gap,combo){
+  const a=rack.get(n)?.get(l);
+  if(!a||a.bank!==TU.b||a.ctx!==AU.ctx||a.grade!==tier(combo)||a.focus!==AU.focus||AU.solo)return;
+  if(gap===a.gap)return a;
+  if(n.voice==='bass'&&!n.harmony)return gap>=n.md?a:null;
+  const {scale,end}=timing(n,gap);
+  if((n.line||n.harmony)&&scale===1&&end===a.end)return a
+}
+// 每次空檔至多做一個聲部，不在排程裡建立音源節點。
+export function preparePart(g){
+  if(!g?.run||g.mini||g.watch||AU.mute||AU.solo||!TU.b||!TU.j?.res||TU.n!==g.st.song||!AU.vol.sn)return false;
+  const t=g.t;
+  for(const n of rack.keys())if(n.s||n.t<t-.34)rack.delete(n);
+  let combo=g.combo;
+  for(const n of g.N){
+    if(n.t>t+1.55)break;
+    if(n.s||n.t<t-.25)continue;
+    combo++;
+    if(n.T==null||!(n.line||n.harmony||n.voice==='bass'))continue;
+    const gap=(n.ty==='hold'?n.e:n.boundary)-n.t;
+    if(!(gap>=.035))continue;
+    const lanes=n.ty==='co'||n.ty==='ges'?g.lanes.keys():n.partner!=null?[n.l,n.partner]:[n.l];
+    for(const l of lanes){
+      if(lookup(n,l,gap,combo))continue;
+      const list=TU.j.s[l];
+      if(!list?.length)continue;
+      const mix=render(n,l,n.T,list,gap,.66,combo);
+      let row=rack.get(n);
+      if(!row){
+        if(rack.size>=16)rack.delete(rack.keys().next().value);
+        rack.set(n,row=new Map())
+      }
+      row.set(l,{mix,gap,bank:TU.b,ctx:AU.ctx,end:timing(n,gap).end,focus:AU.focus,grade:tier(combo)});
+      return true
+    }
+  }
+  return false
 }
 export function cut(s,t=.04){
   if(!s?.n||s.cut)return;
@@ -255,6 +327,7 @@ export function countIn(bm,first=0){
   MU.ticks=[4,3,2,1].map(i=>sfx('tick',i===1?1:.86,1,0,at(bm.T(first-i))));
 }
 export function stop(f=.05){
+  rack.clear();clearTimbres();
   cut(MU.card,.015);MU.card=null;
   for(const s of MU.ticks||[])cut(s,.01);
   for(const s of MU.L)cut(s,f);
@@ -266,6 +339,7 @@ let k0=0,kp=0;
 export function sync(f){const a=AU.ctx.currentTime,p=performance.now()/1000,e=a-p;if(f||Math.abs(e-k0)>.08||p-kp>1)k0=e;else k0+=(e-k0)*.06;kp=p}
 const lat=()=>{const c=AU.ctx,o=c.outputLatency;return(o>0&&o<.4?o:(c.baseLatency||0)+.012)};
 export const aud=(ts=performance.now())=>ts/1000+k0; // 瀏覽器時間 → 音訊時間
+export const tapDelay=(ts,beat)=>aud(ts)-lat()-beat;
 export const songT=ts=>AU.fake!=null?AU.fake-AU.off:aud(ts)-MU.t0-lat()-AU.off; // 耳朵聽到的歌曲時間
 export const at=t=>MU.t0+t; // 歌曲時間 → 排程時間
 // ---- 環境音、配音 ----
