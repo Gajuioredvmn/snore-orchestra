@@ -44,5 +44,5 @@ function pass(m,rt){fsq.material=m;R.setRenderTarget(rt);R.render(fsc,fcam)}
 export function draw(bgs){R.setRenderTarget(main);R.setClearColor(window.__wide?(window.__bg??0x1a2140):0x05060c,1);R.clear(true,true,false);for(const b of bgs)R.render(b,cam);if(bgs.length>1)R.clearDepth();R.render(scene,cam);R.render(over,cam);
   Mdown.uniforms.t.value=main.texture;Mdown.uniforms.px.value.set(1/main.width,1/main.height);Mdown.uniforms.th.value=.75;pass(Mdown,b1);
   const bl=(a,b)=>{Mblur.uniforms.t.value=a.texture;Mblur.uniforms.d.value.set(1.3/a.width,0);pass(Mblur,b);Mblur.uniforms.t.value=b.texture;Mblur.uniforms.d.value.set(0,1.3/a.height);pass(Mblur,a)};
-  bl(b1,b2);Mdown.uniforms.t.value=b1.texture;Mdown.uniforms.px.value.set(1.5/b1.width,1.5/b1.height);Mdown.uniforms.th.value=0;pass(Mdown,b3);bl(b3,b4);bl(b3,b4);
+  bl(b1,b2);Mdown.uniforms.t.value=b1.texture;Mdown.uniforms.px.value.set(1.5/b1.width,1.5/b1.height);Mdown.uniforms.th.value=0;pass(Mdown,b3);if(!V.leanFX){bl(b3,b4);bl(b3,b4)}
   Mcomp.uniforms.t.value=main.texture;Mcomp.uniforms.b.value=b1.texture;Mcomp.uniforms.c.value=b3.texture;pass(Mcomp,null)}

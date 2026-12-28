@@ -230,6 +230,129 @@ function paint(c,flock,t,H){
     seats(22.6,false);
     if(u<.38||u>6.35)box(0,0,420,H,'rgba(8,6,17,'+Math.max(1-ease(0,.38,u),ease(6.35,6.86,u))+')')
   }
+  // 羊群直播留下八首錄音。評論是劇情的一部分，沒有真的發布評分或註冊通知。
+  function album(u){
+    const moving=!quiet.matches,plum='#251731',paper='#fff3db',mint='#89f1cc',gold='#ffcc66';
+    const face=(x,y,r,k)=>{
+      dot(x,y,r,'#5a405e');
+      if(flock.naturalWidth)c.drawImage(flock,k*220,0,220,220,x-r,y-r,2*r,2*r)
+    };
+    const rating=(x,y,count,r=9)=>{
+      for(let j=0;j<5;j++){
+        c.beginPath();
+        for(let i=0;i<10;i++){
+          const v=r*(i%2?.48:1),a=i*Math.PI/5-1.57;
+          c[i?'lineTo':'moveTo'](x+2.55*r*j+Math.cos(a)*v,y+Math.sin(a)*v)
+        }
+        c.closePath();c.fillStyle=j<count?'#ffb039':'#d4c8bd';c.fill();
+        c.lineWidth=1.2;c.strokeStyle=j<count?'#a36024':'#9d8c85';c.stroke()
+      }
+    };
+    const page=ease(9.9,10.5,u);
+    if(page<1){
+      c.save();c.globalAlpha*=1-page;
+      const d=c.createLinearGradient(0,0,0,H);
+      d.addColorStop(0,'#0c0c26');d.addColorStop(.57,'#412547');d.addColorStop(1,'#170f28');
+      box(0,0,420,H,d);
+      // 手機上也讓三則評論和署名同時留在畫面中，最後才向上捲動。
+      const h=Math.min(670,H-87),y=(H-h)/2+18;
+      c.translate(210,y);c.scale(Math.min(1,h/650),Math.min(1,h/650));c.translate(-210,0);
+      const scroll=114*ease(6.75,7.5,u);
+      c.translate(0,-scroll);
+      words('夢 境 羊 娛 樂　・　新 碟 發 行',cx,26,15,mint);
+      const turn=ease(.1,1.07,u);
+      c.save();c.translate(166+86*turn,136);c.rotate(moving?u*1.62:0);
+      for(let i=0;i<15;i++)dot(0,0,89-4*i,i%2?'#282942':'#151629');
+      for(let j=0;j<2;j++){
+        c.rotate(Math.PI);c.fillStyle='#aeb9ef36';c.beginPath();c.moveTo(0,0);c.arc(0,0,88,.12,.55);c.fill()
+      }
+      dot(0,0,32,'#fc9466');dot(0,0,6,plum);c.restore();
+      c.save();c.translate(163,135);c.rotate(-.057);
+      box(-94,-94,188,188,gold,7);box(-89,-89,178,178,'#422962',4);
+      dot(-13,-20,53,gold);dot(6,-35,47,'#422962');
+      for(let i=0;i<11;i++)star(rnd(i+43)*155-76,rnd(i+300)*110-77,3+i%5);
+      face(5,-1,45,2);words('Z',37,-51,20,mint,'DelaGothicOne');
+      words('打呼交響樂團',0,59,25,paper,'DelaGothicOne');c.restore();
+      words('全球最強助眠專輯',210,270,30,paper,'DelaGothicOne');
+      words('全 8 首　・　觀眾席現場錄音',210,305,17,mint);
+      const list=[
+        [1.26,'睡前再一首','太有效了，第一首就睡著。',''],
+        [3.04,'羊咩咩','買了半年，還不知道','第二首是什麼。'],
+        [4.96,'退費中','本來想退貨，結果每次','申請都睡著。'],
+        [7.38,'莫眠','八首我都聽完了。','']
+      ];
+      for(const [i,[start,name,a,b]] of list.entries()){
+        const k=ease(start,start+.28,u);if(!k)continue;
+        c.save();c.globalAlpha*=k;c.translate(0,333+i*106+(moving?19*(1-k):0));
+        box(22,4,376,96,'#190f24',17);
+        box(22,0,376,96,i===3?'#ffd7bf':paper,17);
+        if(i===3){
+          dot(62,47,25,'#602846');words('莫',62,47,27,paper,'Huninn')
+        }else face(62,47,25,[2,1,3][i]);
+        words(name,132,21,15,'#793b36');
+        rating(267,21,i===3?1:5,10);
+        words(a,i===3?228:237,b?49:59,i===3?27:20,plum,i===3?'DelaGothicOne':'Huninn');
+        if(b)words(b,237,75,20,plum);
+        c.restore()
+      }
+      c.restore()
+    }
+    if(page>0){
+      c.save();c.globalAlpha*=page;
+      const shift=ease(10.1,10.9,u),nudge=moving?Math.sin(59*u)*ease(11.94,12,u)*ease(12.48,12.15,u):0;
+      // 遮住診所的牆和其他人，枕頭中央留給莫眠的 3D 臉與眼神。
+      const y=H*.405;
+      const room=c.createLinearGradient(0,0,0,H);
+      room.addColorStop(0,'#18112b');room.addColorStop(1,'#54416a');
+      c.save();c.beginPath();c.rect(0,0,420,H);c.save();c.translate(212,y);
+      c.moveTo(-126,-39);c.bezierCurveTo(-160,-102,-76,-153,0,-152);
+      c.bezierCurveTo(80,-153,157,-95,126,-39);
+      c.bezierCurveTo(127,-2,112,44,83,75);
+      c.quadraticCurveTo(89,99,80,125);c.lineTo(-80,125);
+      c.quadraticCurveTo(-91,103,-84,75);c.bezierCurveTo(-116,44,-127,-2,-126,-39);
+      c.closePath();c.restore();c.clip('evenodd');
+      box(0,0,420,H,room);
+      for(let i=0;i<38;i++)star(rnd(i+31)*420,rnd(i+98)*H*.35,2+(i%4));
+      const top=y-162;
+      box(5,top,410,350,'#462539',42);
+      box(11,top+7,398,356,'#905356',38);
+      box(14,top+19,392,310,'#f2bc8e',36);
+      box(24,top+32,372,325,'#ffe3b7',45);
+      for(const side of [-1,1]){
+        const x=210+side*150;
+        for(let j=0;j<4;j++)line('M'+(x+side*23)+' '+(y-58+j*38)+'l'+(-side*17)+' 11','#e5b38e',4)
+      }
+      c.restore();
+      const a=y+120;
+      box(18,a-6,384,290,'#ede0b7',21);box(21,a+3,378,320,'#42507a',20);
+      box(32,a+21,356,310,'#30395b',19);
+      const h=H*.655+30*(1-shift);
+      c.save();c.translate(210+nudge*4,h);c.rotate(.078+nudge*.035);
+      box(-61,-40,122,201,'#211628',18);box(-57,-37,114,192,'#647192',16);
+      box(-52,-32,104,186,'#28314c',13);box(-42,-20,47,26,'#111a30',13);
+      for(const x of [-30,-11]){dot(x,-7,8,'#68658b');dot(x,-7,6,'#111322');dot(x+2,-9,2,'#b8f2ff')}
+      box(-35,32,70,49,'#edd8a8',6);words('失眠中',0,56,19,'#422747');
+      dot(66,52,24,'#d7907c',43);dot(64,45,22,'#ffc6a1',40);
+      c.restore();
+      const quilt=H*.754;
+      box(-20,quilt,460,H,'#254356',40);box(-20,quilt+6,460,H,'#478895',40);
+      for(let i=-1;i<5;i++)for(let j=0;j<4;j++){
+        const x=i*94+(j%2?55:22),v=quilt+50+j*67;
+        dot(x,v,14,'#f4d498');dot(x+6,v-4,12,'#478895');star(x+34,v-8,6)
+      }
+      words('凌 晨　0 4 : 0 8',210,Math.max(62,y-181),18,'#ffe4bc','Huninn');
+      const pop=ease(12,12.35,u);
+      if(pop){
+        c.save();c.translate(0,H*.754-22+(moving?56*(1-pop):0));c.globalAlpha*=pop;
+        box(17,5,386,120,'#100e22bf',22);box(17,0,386,120,'#fff5de',22);
+        face(52,29,18,3);words('夢境羊音樂　・　剛剛',170,29,16,'#764240');
+        words('恭喜您成為本專輯',210,62,22,plum);
+        words('全球唯一完整收聽者！',210,93,26,'#a23a37','DelaGothicOne');c.restore()
+      }
+      c.restore();
+      if(u>15.8)box(0,0,420,H,'rgba(9,5,19,'+ease(15.8,16.48,u)+')')
+    }
+  }
   c.clearRect(0,0,420,H);
   if(t<8){
     const k=ease(2.35,4.3,t),y=cy+H*(.165+.74*k);
@@ -283,7 +406,7 @@ function paint(c,flock,t,H){
   }else if(t<21.61){
     seats(19.06,true);
     if(t>21.15)box(0,0,420,H,'rgba(8,6,17,'+ease(21.15,21.6,t)+')')
-  }else listing(t-21.61)
+  }else if(t<28.5)listing(t-21.61);else album(t-28.5)
 }
 const cues=[
   [.63,'mian',41,.32,-.39,.93],[1.58,'ao',67,.31,.42,1.02],
@@ -294,7 +417,10 @@ const cues=[
   [16.81,'baa3',.32,1.23,-.71],[17.09,'baa2',.36,.89,.58],
   [17.57,'baa0',.22,1.17,-.4],[18.56,'baa3',.28,.87,.39],
   [22.05,'clap1',.54,1.13],[22.45,'baa1',.32,1.07,-.46],
-  [23.2,'mian',41,.34,.31,1.02],[25.53,'bell2',.75,1,.36]
+  [23.2,'mian',41,.34,.31,1.02],[25.53,'bell2',.75,1,.36],
+  [28.91,'paper',.57,.87],[29.8,'pop0',.59,1],[31.57,'pop1',.55,1],[33.49,'pop2',.6,1],
+  [35.34,'swish',.33,.86],[35.94,'stamp',.7,.86],[38.63,'down',.32,1],
+  [40.5,'ui2',.67,1],[40.69,'tick2',.51,1.12],[42.49,'baa1',.35,.94]
 ];
 export async function epilogue(){
   A.stop(.08);A.bgm(false);A.amb(null);G.g=null;G.on.length=0;G.stop=false;
@@ -338,6 +464,14 @@ export async function epilogue(){
       mo.lidT=.81-.59*ease(25.4,25.53,t)*ease(25.72,25.56,t);
       mo.mood=.22+.69*ease(25.7,26.42,t)
     }
+    if(t>=28.5){
+      const u=t-28.5,surprise=ease(11.99,12.24,u);
+      // 讓莫眠先看手機，再慢慢抬眼看向玩家。
+      camSet({z:1.83,x:a.x-V.cx,y:a.y-V.cy-.095/V.s});
+      mo.lidT=.84+.44*surprise;
+      mo.look=[.08*(1-surprise),.62*(1-ease(12.88,13.75,u))];
+      mo.mood=.64+.34*surprise;mo.wT=.15+.25*surprise;mo.blink=30
+    }
     if(t>=11&&t<14.49)mo.say({d:length,t0:A.AU.ctx.currentTime-(t-11),v:{m:mouth}});
   }
   let raf;
@@ -359,7 +493,7 @@ export async function epilogue(){
       const loop=()=>{
         const t=A.AU.ctx.currentTime-start;
         draw(t);
-        if(t>=28.5)resolve();else raf=requestAnimationFrame(loop)
+        if(t>=45)resolve();else raf=requestAnimationFrame(loop)
       };
       if(window.__dev&&G.still){G.codaFrame=draw;draw(0)}
       else loop();

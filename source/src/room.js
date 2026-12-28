@@ -1,6 +1,17 @@
 // 舞台旁的碎念譜。每一欄都是一個需要命中的拍點，沒有播放整段的計時器。
 // [原音索引，顯示短句，句內起點，句內終點，聲像，音量]。在自然停頓切句，人物不變調。
 export const words = {
+  trainBeat:['car_s3','終點站到了',.015,1.015,-.32,1.06],
+  trainDrop:['car_s3','到、到',.49,.91,.26,.92],
+  trainSleep:['car_s2','繼續睡！',2.83,3.7,-.26,1.03],
+  liveYan:['yan_q1','誰在打呼？',.01,.98,-.35,.88],
+  liveSir:['hu2_o1','報告班長',.01,.6,.26,1.26],
+  liveYou:['hu2_o1','是您！',1.18,1.69,.26,1.32],
+  snoring:['me_g4','打呼？',.01,.72,-.31,1.13],
+  whatNote:['me_g4','什麼音？',1.76,2.66,.1,1.01],
+  quietHat:['jing_q1','噓！',.06,.23,-.36,1.12],
+  quietBrush:['jing_q1','噓——',.044,.56,.41,1.14],
+  trailer:['nar_title','打呼交響樂團',.01,1.59,.04,1.12],
   boss:['fan_z1','老闆！',.21,.68,-.42],
   rice:['fan_z1','滷肉飯',.84,1.45,-.42],
   moreRice:['fan_z1','加飯！',1.59,2.05,-.38],
@@ -157,14 +168,14 @@ const lines = [
 // 接話採用四份譜共有的拍點。樂手的原先夢話和巡房指令有優先權。
 const skits=[null,
   [[38,'boss'],[40,'rice'],[42,'moreRice'],[44,'moreRice'],[108,'chicken'],[110,'mine'],[112,'queue'],[114,'moreRice']],
-  [[80,'wake'],[82,'neighbor'],[84,'threeStops'],[124,'terminal'],[126,'oops'],[128,'past']],
+  [[80,'wake'],[82,'neighbor'],[84,'threeStops'],[124,'terminal'],[126,'oops'],[128,'past'],[86,'trainBeat'],[89,'trainDrop'],[90,'trainDrop'],[91,'trainSleep']],
   [[54,'him'],[102,'whoSnored'],[106,'sir'],[108,'youSir'],[110,'meSir']],
-  [[96,'screen'],[98,'screen'],[100,'keepOn'],[104,'allSlept'],[108,'stillHere'],[112,'standing'],[116,'dishes'],
+  [[68,'allSlept'],[72,'liveYan'],[75,'liveSir'],[78,'liveYou'],[96,'screen'],[98,'screen'],[100,'keepOn'],[104,'allSlept'],[108,'stillHere'],[112,'standing'],[116,'dishes'],
    [252,'screen'],[254,'keepOn'],[258,'stillHere'],[262,'allSlept'],[266,'standing']],
-  [[182,'stars'],[184,'middle'],[186,'dull'],[188,'winds'],[190,'join'],[192,'stars'],
+  [[106,'snoring'],[110,'whatNote'],[182,'stars'],[184,'middle'],[186,'dull'],[188,'winds'],[190,'join'],[192,'stars'],
    [230,'folks'],[232,'dontWake'],[236,'stars'],[238,'stars'],[240,'join']],
-  [[20,'library'],[21,'noBeds'],[22,'shh'],[58,'save1'],[60,'save2'],[64,'save3'],[68,'shh']],
-  [[136,'huh'],[138,'killer'],[142,'knew'],[144,'huh'],[146,'shutIt']],
+  [[34.5,'quietHat'],[35,'quietHat'],[35.5,'quietBrush'],[36.5,'quietHat'],[37,'quietHat'],[37.5,'quietBrush'],[20,'library'],[21,'noBeds'],[22,'shh'],[58,'save1'],[60,'save2'],[64,'save3'],[68,'shh']],
+  [[80,'summer'],[82,'trailer'],[136,'huh'],[138,'killer'],[142,'knew'],[144,'huh'],[146,'shutIt']],
   [[98,'nextPlease'],[100,'nextPlease'],[112,'doctor'],[116,'dreaming'],
    [172,'cured'],[176,'callWho'],[182,'mo'],[184,'mister']]
 ];

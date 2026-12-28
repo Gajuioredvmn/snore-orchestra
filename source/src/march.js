@@ -105,7 +105,7 @@ function seats(n,answer){
 
 export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
   const rate=bank.b.sampleRate,pcm=bank.b.getChannelData(0);
-  const answer=n.leadOnly||n.hush&&!n.voice||solo==='leads'?[]:replies(n,lane,Math.min(.74,n.boundary-n.t));
+  const answer=n.soloist!=null&&!n.voice||n.leadOnly||n.hush&&!n.voice||solo==='leads'?[]:replies(n,lane,Math.min(.74,n.boundary-n.t));
   const stereo=seats(n,answer);
   const depth=n.voice?1:distance(4,n.b);
   const voices=n.voice||solo==='parts'?[]:[n,...(n.turns||[])];
@@ -125,7 +125,7 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
   for(const [i,q] of voices.entries()){
     const off=q.t-n.t,next=voices[i+1];
     const d=next?next.t-q.t:end/scale-off;
-    const clip=j.s[lane].find(x=>x[0]===q.T);
+    const clip=j.s[n.soloist??lane]?.find(x=>x[0]===q.T)??j.s[lane].find(x=>x[0]===q.T);
     // 反拍和跳進保留原來的重音，只把後半口氣放輕，讓下一音接上去。
     const hop=n.b>=160&&n.b<192,back=n.b>=272&&n.b<304;
     const emphasis=back?(q.b%2===1?1.14:.79):hop?.87:1;
@@ -133,6 +133,7 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
     const written=(i?q.e-q.t:n.md)*(back?.76:hop?.91:1);
     const release=next?Math.min(.014,d*scale*.2):tail;
     if(clip)lead(out,pcm,rate,bank.o,clip,off*scale,d*scale,written*scale,v,release,hop||back,4,lane,q,au?.focus);
+    if(n.soloist!=null)continue;
     const delay=(i?.024:.009)/scale;
     if(hop){
       const lower=j.s[0].find(x=>x[0]===q.T-12);

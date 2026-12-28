@@ -24,9 +24,9 @@ export class Duo extends Game{
   gain(n,q,e){super.gain(n,q,e);this.cred(n,q,this.w[n.ty]*(n.part||1)*(q==='P'?1:.62))}
   bad(i){const d=this.D[i];d.M++;d.combo=0}
   wrong(l,p){
-    if(this.outside(this.other,p.t0,n=>n.ty==='co'))return;
+    if(this.outside(this.other,p.t0,n=>n.ty==='co',p))return;
     super.wrong(l,p);const d=this.D[this.who(l,this.t)];d.W++;d.combo=0}
-  catch(l){const a=this.caught;super.catch(l);if(this.caught>a&&l>=0)this.D[this.who(l,this.t)].C++}
+  catch(l,p,t){const a=this.caught;super.catch(l,p,t);if(this.caught>a&&l>=0)this.D[this.who(l,this.t)].C++}
   rubFx(L_,n,t,P){const a=this.got;super.rubFx(L_,n,t,P);const g=this.got-a,d=this.D[n.sd];if(g>0)d.got+=g;if(n.s===1){d.P++;d.combo++;d.max=Math.max(d.max,d.combo)}}
   down(id,x,y,ts){const t=this.judgeTime??songT(ts);if(!this.dead&&this.run){
       const c=this.near(this.other,t,n=>n.ty==='co'&&!n.s&&n.t<=t+this.hitWindow&&t<=this.deadline(n),this.chordWindow);

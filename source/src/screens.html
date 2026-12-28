@@ -14,8 +14,8 @@
   <div class="rw col"><button class="pat rd" id="relay-go">開始練習</button><button class="pat sm" id="relay-full">回第四關選單</button></div>
  </div></div>
  <div class="scr" id="pick"><div class="sheet"><div class="tape"></div><h3></h3><p class="tu"></p><p class="ds"></p><button id="relay-try">♪　分段練習　›</button><div class="wh"><button data-w="0"><img src="a/f_mo.webp" alt="">一個人</button><button data-w="1"><img src="a/f_mo.webp" alt=""><img src="a/f_ao.webp" alt="">兩個人</button></div><div class="df"><button data-h="0"><b>熟睡</b><span>大家睡很沉<br>第一次玩選這個</span></button><button data-h="1"><b>淺眠</b><span>音很多<br>一碰就醒</span></button></div><select id="pick-hand" aria-label="單人操作"><option value="0">標準操作</option><option value="1">左手模式・同拍點一人</option><option value="2">右手模式・同拍點一人</option></select><label class="st"><input type="checkbox" id="ck" checked><i></i><span id="ckt">要看劇情</span></label><div class="rw"><button class="pat sm" id="p-x" style="--r:-1deg">再想想</button><button class="pat rd" id="p-go" style="--r:1deg">出發</button></div></div></div>
- <div class="scr" id="res"><div class="form"><div class="hole"></div><div class="hd"></div><div class="bg"><span id="r-n">0</span><em>隻羊</em></div><p id="r-c"></p><div id="r-2"></div><dl></dl><div id="r-timing"></div><button id="r-titles"></button><div id="stamp"></div></div><div id="r-souvenir"><button id="r-photos">謝幕紀念照</button><button id="r-replay">▶　重播演奏</button><button id="r-best">▶ 十秒精華</button><button id="r-save">☆ 收藏這場</button><small id="r-note"></small></div><div class="rw" id="r-b"></div></div>
- <div class="scr" id="fail"><h2></h2><p></p><div id="f-timing"></div><div class="rw col"></div></div>
+ <div class="scr" id="res"><div class="form"><div class="hole"></div><div class="hd"></div><div class="bg"><span id="r-n">0</span><em>隻羊</em></div><p id="r-c"></p><div id="r-2"></div><dl></dl><div id="r-timing"></div><button id="r-titles"></button><div id="stamp"></div></div><div id="r-souvenir"><button id="r-photos">謝幕紀念照</button><button id="r-replay">▶　重播演奏</button><button id="r-best">▶ 十秒精華</button><button id="r-save">☆ 收藏這場</button><button class="inspect" hidden></button><button class="rehearse" hidden></button><small id="r-note"></small></div><div class="rw" id="r-b"></div></div>
+ <div class="scr" id="fail"><h2></h2><p></p><div id="f-timing"></div><div id="f-study"><button class="inspect" hidden></button><button class="rehearse" hidden></button></div><div class="rw col"></div></div>
  <div class="scr" id="pause"><div class="sheet sm"><div class="tape"></div><h3>先別吵</h3><div class="rw col"><button class="pat rd" data-p="go">繼續</button><button class="pat" data-p="re">重來</button><button class="pat bl" data-p="desk">回床頭櫃</button></div></div></div>
  <div class="scr" id="gal"><div class="book"><div class="ghd"><h3>鼾聲圖鑑</h3><p id="g-c"></p></div><div id="g-l"></div></div><div id="g-d"><img alt=""><div><h4></h4><p></p></div><div id="keys"></div></div><button class="pat sm" id="g-x" style="--r:-1deg">闔上</button></div>
  <div class="scr" id="set"><div class="sheet"><div class="tape"></div><h3>設定</h3><div id="s-l"></div>
@@ -68,3 +68,20 @@
   <div id="reel-list"></div><p id="reel-note"></p>
  </section>
  <section id="coda" hidden><canvas></canvas><button>略過　›</button></section>
+
+ <div id="review" class="scr" role="dialog" aria-label="失誤慢放" aria-modal="true">
+   <div class="review-card">
+     <div><strong id="review-count"></strong><button id="review-back">返回</button></div>
+     <div id="review-at"></div>
+     <div class="review-body">
+       <canvas aria-label="拍點和觸控位置示意圖"></canvas>
+       <div>
+         <small>¼ 倍速・落點圖</small>
+         <strong id="review-error"></strong><span id="review-hint"></span>
+         <span class="guide">◎ 目標</span><span id="review-touch"></span>
+       </div>
+     </div>
+     <div><button id="review-prev">上一拍</button><button id="review-play">再看一次</button><button id="review-next">下一拍</button></div>
+     <button id="review-go"></button>
+   </div>
+ </div>

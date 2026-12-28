@@ -112,7 +112,7 @@ export function initLibrary({sv,preview,play,playEnd,save}) {
         item.append(button(unlocked?'▶ 放映':'待通關',()=>enter(()=>play({n,story:opts.firstChild.checked},'show')), !unlocked));
       }
       const ok=cleared(8);
-      const endTicket=row(0,'片尾彩蛋','最後一位失眠的人',ok);
+      const endTicket=row(0,'片尾彩蛋','最後一位失眠的人・新碟發行',ok);
       if(location.hash==='#finale')panel.prepend(endTicket);
       endTicket.append(button(ok?'▶ 看結局':'待通關',ending,!ok,'sun'));
     }else if(k===1){

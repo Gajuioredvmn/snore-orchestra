@@ -1,9 +1,10 @@
+import {encounter,repeat} from './exchanges.js';
 import {props,visitors} from './effects.js';
 import {cue,accent,words,noises} from './room.js';
 import {arc,distance} from './expression.js';
 // 標題卡的前奏、節拍、玩家定音與失控鼾聲分開。演奏時只讓節拍常駐。
 import {pull,pullJ} from './net.js';
-import {responseBank,shade,rally} from './answers.js';
+import {responseBank,shade,rally,inflection} from './answers.js';
 import {chorus} from './ensemble.js';
 import {timing,lead,clearTimbres} from './phrases.js';
 import {marchBuffer} from './march.js';
@@ -115,7 +116,7 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null,comb
   if(AU.mute)return{mute:1};
   if(m==null||gap<.035)return air(l,g*.64,pan,when,.092)||{rest:1};
   // 同一音庫中的每一人都有全曲每個音高的獨立鼾聲。
-  const list=J[q]?.[l]??J.s[l];if(!list?.length)return null;
+  const seat=turn?.soloist??l,list=J[q]?.[seat]??J.s[seat];if(!list?.length)return null;
   recover(when);
   g*=arc(TU.n,turn?.b);
   if(turn&&(J.res||turn.harmony&&TU.n===4&&J.family)){
@@ -171,7 +172,7 @@ function trill(n,list,gap,dur,lane,combo){
   const bank=TU.b,rate=bank.b.sampleRate,data=bank.b.getChannelData(0);
   const buffer=AU.ctx.createBuffer(2,Math.ceil(length*rate),rate);
   const left=buffer.getChannelData(0),right=buffer.getChannelData(1);
-  const quiet=AU.solo==='leads',voices=AU.solo!=='parts';
+  const quiet=n.soloist!=null||AU.solo==='leads',voices=AU.solo!=='parts';
   const s=TU.n, depth=distance(s,n.b);
   for(const [i,q] of tones.entries()){
     const clip=list.find(x=>x[0]===q.T);
@@ -255,7 +256,7 @@ export function preparePart(g){
     const lanes=n.ty==='co'||n.ty==='ges'?g.lanes.keys():n.partner!=null?[n.l,n.partner]:[n.l];
     for(const l of lanes){
       if(lookup(n,l,gap,combo))continue;
-      const list=TU.j.s[l];
+      const list=TU.j.s[n.soloist??l];
       if(!list?.length)continue;
       const mix=render(n,l,n.T,list,gap,.66,combo);
       let row=rack.get(n);
@@ -326,14 +327,131 @@ function objectNote(tap,song){
   const info=AU.Sj?.[id];
   if(AU.S&&info&&len)return [AU.S,info[0]+offset,Math.min(len,info[1]-offset),vol]
 }
-function phrase(bank,when,offset,length,gain,bus,pan){
-  const s=track(src(bank,when,offset,length,1,0,bus,pan)),v=s.n.gain;
+function phrase(bank,when,offset,length,gain,bus,pan,rate=1){
+  const s=track(src(bank,when,offset,length*rate,rate,0,bus,pan)),v=s.n.gain;
   v.setValueAtTime(0,s.w);v.linearRampToValueAtTime(gain,s.w+.003);
   v.setValueAtTime(gain,s.w+length-Math.min(.035,length*.24));
   v.linearRampToValueAtTime(0,s.w+length);
   return s
 }
-export function answerRoom(game,n,level){
+// 只處理已命中的當前鍵。額外聲部有獨立的極短淡入淡出，共用暫停和退場清理。
+const encounters={yan_q1:[.14,.99,0],hu2_o1:[1.21,1.70,0],me_g4:[2.99,2.67,0],nar_title:[5.74,1.60,0]};
+function trade(game,n,l){
+  if(!MU.on||AU.solo||AU.mute||game.mini||game.seeking||!game.run||game.dead||
+    game.N[n.i]!==n||n.s!==1&&n.s!==3||n.exchanged)return;
+  const song=game.st.song,b=n.b;
+  n.exchanged=true;
+  const solo=n.soloist!=null, w=Math.max(now(),at(n.t)), t=w-MU.t0;
+  const gap=Math.max(.04,Math.min(.65,(n.boundary??n.e)-t));
+  const scene=AU.vol.scene,volume=AU.vol.sn,beat=AU.vol.mus*scene;
+  // 取同一顆主音的不同人聲，不改變原譜音高。極短的回話不會拖到下一鍵。
+  const pitched=(i,m,delay,d,gain,pan,rate=1)=>{
+    const sample=TU.j.s?.[i]?.find(a=>a[0]===m);
+    if(!sample||gap-delay<.036||!volume)return;
+    return phrase(TU.b,w+delay,sample[1],Math.min(sample[2]/rate,d,gap-delay),gain*volume,AU.sn,pan,rate)
+  };
+  const fx=(id,delay,d,amount,side,rate=1)=>{
+    const s=AU.Sj?.[id];if(!s||!beat||gap-delay<.03)return;
+    return phrase(AU.S,w+delay,s[0],Math.min(s[1]/rate,d,gap-delay),amount*beat,AU.sfx,side,rate)
+  };
+  if(solo){
+    game.soloCue={l:n.soloist,t,d:Math.min(1.05,gap+.42)};
+    const p=game.st.P[n.soloist];
+    if(p&&l!==n.soloist)p.puff(.57);
+    // 連音中的細顫和收尾再咬一次都用同一人的原樣本。
+    if(!n.turns?.length&&n.ty==='tap'&&gap>.28){
+      pitched(n.soloist,n.T,gap*.47,.118,.52,game.pan(n.soloist));
+      if(gap>.47)pitched(n.soloist,n.T,gap*.73,.092,.40,game.pan(n.soloist))
+    }
+  }
+  const imitation=repeat(game,n,l);
+  if(imitation&&volume&&n.T!=null){
+    const {seat,delay,gap:spacing}=imitation;
+    const answer=pitched(seat,n.T,delay,Math.min(.255,spacing*.48),.79,game.pan(seat));
+    if(answer){
+      game.echoCue={l:seat,t:t+delay,d:.39};
+      if(spacing<.38&&gap>delay+.16)pitched(seat,n.T,delay+spacing*.43,.1,.48,game.pan(seat))
+    }
+  }
+  // 漏拍那個人的怪聲只留一個音頭，下一次按中才從隔壁傳回來。
+  const z=game.imprint;
+  if(z&&b>z.b){
+    game.imprint=null;
+    if(z.sample&&volume&&t-z.t<2.8&&gap>.092&&!n.golden){
+      const seat=z.l===0?1:z.l-1;
+      const [off,span,rate]=z.sample;
+      const speed=rate*(seat%2?1.19:.84);
+      const d=Math.min(.185,gap-.032,span/speed);
+      phrase(AU.rogue,w+.026,off,d,.44*volume,AU.sn,game.pan(seat),speed);
+      game.mimicCue={l:seat,t:t+.026,d:.45};
+    }
+  }
+  if(n.inhale&&volume&&!game.breathed){
+    game.breathed=true;
+    const left=n.inhale-t;
+    const span=Math.min(.34,left-.032);
+    // 長空拍時緊接手指，絕不在鬆手後等幾秒才吸氣。
+    if(span>.068){
+      const delay=Math.min(.075,Math.max(0,left-.36));
+      for(const [i,a] of Object.entries(TU.j.air||{})){
+        const du=span-.017*i;
+        if(du>.045)phrase(TU.b,w+delay+.017*i,a[0],Math.min(du,a[1]),.49*volume,AU.sn,game.pan(+i))
+      }
+      if(AU.Sj?.gasp)phrase(AU.S,w+delay,AU.Sj.gasp[0],Math.min(.31,span),.66*volume,AU.sn,0);
+      game.breathCue={t:t+delay,d:span}
+    }
+  }
+  const part=encounter(song,b);
+  if(!part||!scene||game.lastGuest===b)return;
+  game.lastGuest=b;
+  const step=game.bm.T(b+1)-n.t;
+  const side=b%2===0?-.47:.47;
+  const mark=(id)=>game.guest={...part,id,t,b,d:Math.min(1.4,Math.max(.66,step*2.5))};
+  switch(song){
+    case 1:{
+      if(!n.mh||n.T==null)return;
+      const bass=TU.j.res?.[n.T-12]||TU.j.res?.[n.T-24];
+      if(bass&&volume)phrase(TU.b,w+.018,bass[0],Math.min(bass[1],gap,.42),.82*volume*scene,AU.sn,-.67);
+      if(volume&&gap>.075)pitched(0,n.T,.03,.44,1.17*scene,-.63,.5);
+      mark('bear');break
+    }
+    case 2:
+      if(b===86||b===89||b===90||b===91)fx('tick2',.023,.064,.52,side);
+      mark('train');break;
+    case 3:{
+      const yan=inflection(AU,'yan',n.T,false);
+      if(!yan||gap<.10)return;
+      // 這是士兵手機裡的錄音。巡房本人的表情、口令和尾奏照舊。
+      fx('ring',0,.153,.73,.63,1.12);
+      if(volume)phrase(yan.bank,w+.065,yan.pos,Math.min(yan.len/yan.speed,.27,gap-.06),.93*volume*scene,AU.sn,.65,yan.speed);
+      if(gap>.34&&volume)phrase(yan.bank,w+.247,yan.pos,Math.min(yan.len/yan.speed,.14,gap-.246),.74*volume*scene,AU.sn,.65,yan.speed);
+      mark('phone');break
+    }
+    case 4:
+      game.broadcast={kind:'alert',value:b<75?'army':'boss',start:b,end:Math.min(b+4,81)};
+      if(b===68||b===75)fx('call',0,.18,.34,-.59);
+      mark('tv');break;
+    case 5:
+      if(b===108||b===114)fx('down',.02,.23,.56,side);
+      if(b===112||b===116)fx('knock',.01,.12,.58,side);
+      mark('pit');break;
+    case 6:
+      if(b===35||b===37)fx('kick',0,.115,.78,-.32,.87);
+      else {fx('snap',.01,.12,.62,.37);fx('tick',step*.21,.048,.42,-.32)}
+      mark('shh');break;
+    case 7:
+      if(b===80||b===84)fx('boom0',0,.35,.47,side);
+      if(b===82||b===85)fx('reel',.017,.17,.72,side);
+      mark('movie');break;
+    case 8:
+      fx('heart',0,.23,.79,-.27,1.16);
+      fx('snap',Math.min(.17,step*.36),.11,.89,.42);
+      mark('pulse');break;
+  }
+}
+
+export function answerRoom(game,n,level,l=n.l){
+  trade(game,n,l);
   if(!MU.on||AU.solo||AU.mute||!AU.vol.scene||game.mini||game.seeking||!game.run||game.dead||
      game.N[n.i]!==n||n.s!==1&&n.s!==3||game.roomBeats?.has(n.b))return;
   const song=game.st.song,b=n.b;
@@ -351,7 +469,8 @@ export function answerRoom(game,n,level){
     const offset=b%4===0?.023:Math.min(.136,step*.25);
     const delay=Math.max(0,Math.min(offset+(n.t-when), (n.boundary??n.e)-when-.04));
     const pan=(b%4<2?-1:1)*.32;
-    const gain=v*AU.vol.scene*AU.vol.mus*(key?.76:1.10);
+    const news=song===4&&b>=72&&b<=78&&AU.vol.vo>0;
+    const gain=v*AU.vol.scene*AU.vol.mus*(news?.29:key?.76:1.10);
     phrase(source,w+delay,start,d,gain,AU.sfx,pan);
     // 一組車輪或三角鐵的短回彈，只有這次按下才敲出來。
     if(tap==='rail'&&AU.S&&AU.Sj.foot1){
@@ -364,8 +483,8 @@ export function answerRoom(game,n,level){
   if(!key||!AU.vol.vo||w<(MU.speechEnd??0))return;
   const [id,text,start,end,pan,gain=1]=words[key],line=AU.V?.L[id];
   if(!line)return;
-  const guest=line.f!==String(song),sample=guest&&visitors[id];
-  const bank=guest?MU.guests:AU['v_'+line.f];
+  const guest=line.f!==String(song),extra=guest&&encounters[id],sample=guest&&(extra||visitors[id]);
+  const bank=extra?MU.encounters:guest?MU.guests:AU['v_'+line.f];
   if(!bank||guest&&(!sample||song!==MU.n))return;
   const offset=guest?sample[0]+start-sample[2]:line.o+start;
   const length=Math.min(line.d,end,guest?sample[1]+sample[2]:Infinity)-start;
@@ -380,8 +499,13 @@ export function answerRoom(game,n,level){
   const husky=song===7&&key==='sleepless';
   const clinic=song===8&&['nextPlease','doctor','dreaming','cured','callWho','mo','mister'].includes(key);
   const whispers=song===3&&['him','sir','youSir','meSir'].includes(key);
-  const volume=gain*weight*(whispers?1.46:1)*AU.vol.vo*AU.vol.scene*(husky?1.18:1);
+  const reply=key==='liveSir'||key==='liveYou';
+  const volume=gain*weight*(whispers?1.46:reply?1.22:1)*AU.vol.vo*AU.vol.scene*(husky?1.18:1);
   const s=phrase(bank,w,offset,length,volume,AU.vo,pan);
+  if(key==='trainDrop'||key==='quietHat'){
+    const wait=(game.bm.T(b+1)-n.t)*(key==='trainDrop'?.46:.23);
+    s.echo=phrase(bank,w+wait,offset,Math.min(.15,length),volume*.74,AU.vo,-pan)
+  }
   // 電影院半拍後的「我沒」是同一次擊中的短回聲，不排下一句。
   if(key==='iNo'){
     const wait=Math.min(.46,(game.bm.T(b+1)-n.t)*.86);
@@ -390,7 +514,7 @@ export function answerRoom(game,n,level){
   // 只在字頭進來時讓出空間，不動節拍和語音速度。說話音量為零時完全不衰減。
   const env=AU.sn.gain;
   env.cancelScheduledValues(w);
-  env.setTargetAtTime(1-amount*(clinic?.50:whispers?.66:key==='whoSnored'?.52:husky?.52:song===8?.16:.31),w,.016);
+  env.setTargetAtTime(1-amount*(clinic?.50:whispers?.66:reply?.69:key==='liveYan'||key==='whoSnored'?.52:husky?.52:song===8?.16:.31),w,.016);
   env.setTargetAtTime(1,w+length-.055,.045);
   const who=id.split('_')[0];
   game.aside={key,text,t:when,d:length,s,who,guest};
@@ -413,7 +537,7 @@ export function runaway(k,pan=0,streak=1,roll=Math.random){
   const rate=role.pace*(.88+roll()*.24),t=now(),d=span/rate;
   const vol=AU.vol.sn*(.85+.08*strength)*(.58+.42*wild);
   const z=track(src(AU.rogue,t,off,span,rate,vol,AU.loose,pan));
-  z.stray=true;z.until=t+d;
+  z.stray=true;z.until=t+d;z.imprint=[off,span,rate];
   // 各自打岔，有時一口拖長，有時半途鼻子一抽。變速不跟著曲子的調性。
   const v=z.s.playbackRate;
   v.setValueAtTime(rate,t);
@@ -439,11 +563,15 @@ export const loadSong=async n=>{
   if(n!==7&&n!==8)drop('visitors.mp3');
   const news=n===4||n===5;
   if(!news)drop('reporters.mp3');
-  const [pulse,curtain,raw,map,noise,objects,guests]=await Promise.all([get('pulse'+n+'.mp3'),
+  const extra=[4,5,7].includes(n);
+  if(!extra)drop('encounters.mp3');
+  const [pulse,curtain,raw,map,noise,objects,guests,guestLines]=await Promise.all([get('pulse'+n+'.mp3'),
     get('curtain'+n+'.mp3').catch(()=>null),get('runaway.mp3'),json('runaway.json'),
     room&&get('amb_'+room[0]+'.mp3').catch(()=>null),
     get('props.mp3').catch(()=>null),
-    news?get('reporters.mp3').catch(()=>null):(n===7||n===8)&&get('visitors.mp3').catch(()=>null)]);
+    news?get('reporters.mp3').catch(()=>null):(n===7||n===8)&&get('visitors.mp3').catch(()=>null),
+    extra&&get('encounters.mp3').catch(()=>null)]);
+  MU.encounters=guestLines;
   MU.objects=objects;MU.guests=guests;
   MU.noise=noise;
   MU.buf=[pulse];MU.curtain=curtain;MU.n=n;AU.rogue=raw;AU.strays=map;

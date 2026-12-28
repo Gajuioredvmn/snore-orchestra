@@ -1,3 +1,5 @@
+import {reportCard,mountStudy} from './review.js';
+import {cameo} from './cameo.js';
 import {roundAt} from './answers.js';
 import {setControls,thumbHUD} from './thumb.js';
 import {passages,passageNotes} from './practice.js';
@@ -35,7 +37,7 @@ export function step(ts,intermediate=false){let dt=Math.max(0,Math.min(.05,(ts-l
   else{G.free+=dt*G.bpm/60;bt=G.free}G.bt=bt;
   if(st){for(let i=0;i<3;i++)G.li[i]+=(G.lt[i]-G.li[i])*(1-Math.exp(-dt*2.2));G.dim+=(G.dT-G.dim)*(1-Math.exp(-dt*1.6));const d=G.drT??depth(g,g&&g.run?g.dream*(g.st.dreamRamp?.(bt)??1):0);G.dr+=(d-G.dr)*(1-Math.exp(-dt*(G.drT!=null?1.4:5)));
     {const f=G.def&&G.def.fm;st.light(G.li[0]*G.dim*(f?f[0]:1),G.li[1]*mix(1,G.dim,1-G.dw)*(f?f[1]:1),G.li[2]*(f?f[2]:1),G.dr,1)}const u=bg.u;const dm=Math.abs(G.dr-(G.pr??G.dr))/(dt||.016);G.pr=G.dr;u.egk.value+=(.30+Math.min(1.1,dm*4)-u.egk.value)*(1-Math.exp(-dt*5));u.beat.value=bt;u.bob.value=sm(.3,.8,G.dr);u.herd.value=g?.ovation?.finale?1:g?g.herd:G.herd||0;
-    st.update(t,dt,bt,AU.ctx?AU.ctx.currentTime:0);if(G.def&&G.def.tick)G.def.tick(G.def,t,dt,bt,g&&g.run?g:null);if(!intermediate){sightGags(g,dt);stageBusiness(g)}for(const f of G.on)f(t,dt,bt)}
+    st.update(t,dt,bt,AU.ctx?AU.ctx.currentTime:0);if(G.def&&G.def.tick)G.def.tick(G.def,t,dt,bt,g&&g.run?g:null);if(!intermediate){sightGags(g,dt);stageBusiness(g);cameo(g)}for(const f of G.on)f(t,dt,bt)}
   const pu=Math.pow(Math.max(0,1-((bt%1)+1)%1*3.2),2)*(g&&g.run?1:0);V.z=G.cam.z*(1+.004*pu);V.x=G.cam.x;V.y=G.cam.y+(V.jolt||0);V.r=G.cam.r+(V.lean||0);V.o=G.cam.o;{const lo=(G.tw?G.tw.b.o:G.cam.o)>.5?1+(G.def&&G.def.nc?2:0):0;if(lo!==G.lo){G.lo=lo;const q=document.body.classList;q.toggle('lo',lo>0);q.toggle('nt',lo>2)}}G.kick=(G.kick||0)*Math.exp(-dt*6);V.kick=Math.max((g&&g.kick)||0,G.kick);
   cam.updateMatrixWorld();applyView();updateVP();sprites(dt);luna(dt,g&&g.run);if(G.nd)return;if(window.__nd&&g&&g.run&&(G.fc=(G.fc||0)+1)%window.__nd)return;const sky=dreamStage(g,G.dr,bg.u);draw(sky?[bg.s,...sky]:[bg.s]);drawSprites();collectScene(g);if(g?.shot){const take=g.shot;g.shot=null;take(cv)}}
 let la=0,lr=null;addEventListener('resize',()=>lr=null);
@@ -74,7 +76,10 @@ function hud(g,t){
   const level=A.tier(g.blend);
   const meter=$('#blend');
   const bout=g.mini?-1:roundAt(g.st.song,g.bt);
-  const label=g.goldenHit?'金色合奏':bout>=0?['領唱','模仿','搶唱','鬥鼾'][bout]:['獨唱','和聲','對唱','顫音','全團','狂奏'][level];
+  const live=q=>q&&t>=q.t&&t<q.t+q.d;
+  const label=g.goldenHit?'金色合奏':live(g.breathCue)?'吸氣！':live(g.mimicCue)?'學怪聲':
+    live(g.soloCue)?(NM[g.lanes[g.soloCue.l].k]?.[0].split('（')[0]||'單人')+'獨奏':
+    live(g.echoCue)?'學你打':bout>=0?['領唱','模仿','搶唱','鬥鼾'][bout]:['獨唱','和聲','對唱','顫音','全團','狂奏'][level];
   if(meter.dataset.level!==String(level)||meter.firstElementChild.textContent!==label){
     meter.dataset.level=level;
     meter.firstElementChild.textContent=label;
@@ -140,10 +145,24 @@ export function newPractice(n,hard,duo,section,ui,range=passages[n][section]){
 export const newRelay=ui=>newPractice(4,false,false,0,ui);
 // 跑不動就自動降一點解析度；降了沒變快（例如省電模式鎖 30 格）就還原
 let fa=0,fn=0,fs=0,f0=0,load=0;
+export function quality(){
+  fs=fn=fa=load=0;
+  const low=G.sv.smooth===2;
+  V.leanFX=low;
+  V.q=low?Math.min(.72,G.sv.q||1):G.sv.q||1;
+  resize()
+}
 function perf(d){
+  // 減省的是發光模糊和粒子。節拍仍跟音訊時鐘，手指照事件時間判分。
+  const mode=G.sv.smooth??1;
+  if(mode!==1){
+    V.leanFX=mode===2;
+    if(G.g)G.g.lightFX=V.leanFX;
+    return
+  }
   if(G.g?.run&&!G.paused&&!document.hidden&&d<250){
     load=cl(load+(d>38?4:d<26?-1:-.3),0,36);
-    if(load>=18||load<=3)G.g.lightFX=load>=18
+    if(load>=18||load<=3)V.leanFX=G.g.lightFX=load>=18
   }
   if(G.sv.q||window.__nq||fs===9||G.paused||document.hidden||d>250||!G.st){fa=fn=0;return}fa+=d;if(++fn<150)return;const m=fa/fn;fa=fn=0;if(m<22){fs=fs?9:0;return}const q=x=>{V.q=x;resize()};if(fs===0){fs=1;f0=m;q(.8)}else if(fs===1){if(m>f0*.9){fs=9;q(1)}else{fs=2;q(.62)}}else fs=9}
 let pendingMix=false,nextMix=0;
@@ -160,7 +179,7 @@ function prepare(ts,g){
   else setTimeout(run,1)
 }
 // 手機掉格時，中間補算幾小步（不畫），動作跟配音才不會脫節
-function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(G.g?.run?3:12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45,true)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
+function loop(ts){if(!G.stop){if(last)perf(ts-last);if(last&&ts-last>70){const n=Math.min(G.g?.run?(G.g.lightFX?2:3):12,Math.ceil((ts-last)/45));G.nd=1;try{for(let i=1;i<n;i++)step(ts-(n-i)*45,true)}finally{G.nd=0}}step(ts);prepare(ts,G.g)}else last=0;requestAnimationFrame(loop)}
 // ---- 手指 ----
 const pos=e=>[e.clientX-(V.ox||0),e.clientY];
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);G.tap&&G.tap(...p);if(G.g?.run&&!G.g.watch&&!G.paused)G.g.down(e.pointerId,...p,e.timeStamp)},{passive:false});
@@ -200,4 +219,4 @@ addEventListener('resize',()=>resize());
 resize();
 function look(){window.__wide=1;resize();post.vig.value=0;draw([])}
 window.__g={look,G,A,AU,MU,V,L,post,step,enter,ready,newGame,newPractice,newRelay,camSet,camTo,DEF,sfx,voice,bg,emit,SP,resize,T,cam,plate,AT};
-if(!window.__dev)import('./story.js').then(m=>{requestAnimationFrame(loop);m.boot()});else{window.__g.testing={record,playback,startCurtain,demonstration};window.__story=()=>import('./story.js');window.__toy={Head,unpack,add,clear,setCam,scene}}
+if(!window.__dev)import('./story.js').then(m=>{requestAnimationFrame(loop);m.boot()});else{window.__g.testing={record,playback,reportCard,mountStudy,startCurtain,demonstration};window.__story=()=>import('./story.js');window.__toy={Head,unpack,add,clear,setCam,scene}}

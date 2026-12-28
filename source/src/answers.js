@@ -20,7 +20,7 @@ export async function responseBank(song, load) {
 
 // 在角色的響亮音域取同名音，原始片段相隔兩個半音，偏差至多一個半音。
 // 延遲、換氣和尾端的起伏都只動音量，旋律取樣本身維持等速。
-function inflection(au, key, target, high, burst = false) {
+export function inflection(au, key, target, high, burst = false) {
   const bank = au['i_' + key],
     list = au.I?.[key]?.s;
   if (!list?.length || !bank || !Number.isFinite(target)) return null;

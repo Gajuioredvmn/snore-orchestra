@@ -325,3 +325,28 @@
  #relay .sheet h3{font-size:22px}
  #relay .ds{font-size:16px!important;margin-bottom:6px!important}
 }
+/* 演完才看落點，不在台上加操作。 */
+#fail{justify-content:flex-start;padding-top:calc(10px + var(--st));overflow-y:auto;touch-action:pan-y}
+#fail>*{flex:none}
+#fail h2{margin-top:auto}
+#f-study{display:flex;justify-content:center;gap:6px}
+#f-study button,#r-souvenir button.inspect,#r-souvenir button.rehearse{min-height:43px;color:#a6f1e4;font-size:clamp(13px,3.8vmin,16px)}
+#r-souvenir button.inspect{border-left:0}
+#f-study button{padding:5px 10px;background:#221937eb;border:1px solid #a6f1e4;border-radius:16px;margin-top:6px}
+#review{background:#171127df;display:flex;padding:calc(12px + var(--st)) 0 calc(12px + var(--sb));overflow:auto;touch-action:pan-y}
+.review-card{width:min(94%,400px);margin:auto;border-radius:22px;border:1px solid #ffdfaf55;background:#2b2144;padding:14px;font-size:clamp(14px,4.3vw,18px);color:#ffedcd}
+.review-card>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.review-card button{padding:7px 10px;border-radius:14px;min-height:42px;background:#58466f;font-size:.95em}
+.review-card button:active{background:#966e97}
+.review-card button:disabled{opacity:.38}
+#review-count{font-size:1.15em}
+#review-at{margin:6px 0 12px;color:#a6f1e4}
+.review-card .review-body{gap:12px;margin-bottom:14px}
+.review-body canvas{width:49%;height:auto;max-height:min(49vh,400px);border-radius:12px;background:#1d1633;object-fit:contain}
+.review-body>div{flex:1;display:flex;flex-direction:column;gap:7px;line-height:1.42}
+.review-body small{color:#cec4e5;font-size:.87em}
+#review-error{font-size:1.15em;color:#ffd280}
+.review-body .guide{color:#9fffd2;margin-top:7px}
+#review-touch{color:#ffaca1}
+#review-touch:before{content:'◉ '}
+#review-go{width:100%;margin-top:12px;background:#ffe097;color:#381934;font-size:1.14em;min-height:47px}

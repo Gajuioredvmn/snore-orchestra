@@ -48,7 +48,7 @@ function news(ctx,encore){
 
 // 特別報導的三張字卡沿用客廳真正的電視螢幕，不蓋住任何一張臉。
 function alertCard(ctx,value){
-  const [title,body]=value==='sleep'?['連線中斷','鼾聲正常']:value===20?['鼾聲警報','老家巨響']:value===28?['找到震央','客廳沙發']:['專家證實','狗也打呼'];
+  const [title,body]=value==='army'?['教召連線','全寢打呼']:value==='boss'?['帶頭打呼','竟是班長']:value==='sleep'?['連線中斷','鼾聲正常']:value===20?['鼾聲警報','老家巨響']:value===28?['找到震央','客廳沙發']:['專家證實','狗也打呼'];
   ctx.fillStyle='#102245';ctx.fillRect(0,0,288,192);
   ctx.fillStyle='#c21931';ctx.fillRect(0,0,288,94);
   ctx.fillStyle='#fff0a6';ctx.fillRect(0,94,288,5);

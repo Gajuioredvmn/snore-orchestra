@@ -1078,7 +1078,7 @@ const stageSubtitle = document.getElementById('sub');
 function talk(st, line, k) {
   // 同一行留給當下的角色台詞，觀眾的動作和下一句仍繼續。
   if (k < 0.002 || stageSubtitle?.classList.contains('on')) return;
-  const y = st.n === 5 ? 0.122 : 0.144;
+  const y = st.signBottom ? st.signBottom + .08*V.a : st.n === 5 ? 0.122 : 0.144;
   const w = 0.52 + 0.024 * line.length;
   prop(line, 0.5, y - 0.013 * (1 - k), w, 0, k, 0.163, 1.29);
 }
@@ -1803,6 +1803,7 @@ export function audience(g, u, level, strength, hit, motion) {
     hit,
     strength,
     light: !!g.lightFX,
+    signBottom:g.signBottom,
     cheering: g.blend>=80 && b%16>=8,
     nap: n===8&&!finale?sm(251.5,255.5,b):0,
     stroke: sm(.32,.04,Math.abs(g.t-(g.lastPlayed??-99))),

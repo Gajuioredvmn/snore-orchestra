@@ -390,6 +390,26 @@ export function sightGags(g, dt) {
       break;
   }
   interlude(g, motion, show, coord);
+  if(!g.lightFX){
+    for(const q of [g.mimicCue,g.echoCue,g.soloCue,g.breathCue]){
+      if(!q||g.t<q.t||g.t>=q.t+q.d)continue;
+      const u=(g.t-q.t)/q.d,side=q.l%2===0?1:-1;
+      if(q.l==null){
+        for(const p of g.st.P){
+          const o=coord(p);
+          show('dot',o.x+.045*(1-u),o.y+.09*(1-u),.014,arc(u)*.86)
+        }
+      }else if(g.st.P[q.l]){
+        const o=coord(g.st.P[q.l]);
+        show('n2',o.x+side*(.054+.021*motion*u),o.y+.09+.08*motion*u,.036,arc(u),.14*side)
+      }
+    }
+    const v=g.guest;
+    if(v?.song===1&&g.t>=v.t&&g.t<v.t+.46){
+      const u=(g.t-v.t)/.46;
+      show('n2',-.27+.06*u,.666+.076*u,.052,arc(u),-.19)
+    }
+  }
   // 物件收到自己的重拍才動，沿用原本位置。不在角色頭部或落點上加提示。
   const f=g.foley;
   if(f&&g.t>=f.t&&g.t<f.t+.36&&!g.lightFX){
