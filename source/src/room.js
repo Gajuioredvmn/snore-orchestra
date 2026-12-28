@@ -11,7 +11,9 @@ export const words = {
   whatNote:['me_g4','什麼音？',1.76,2.66,.1,1.01],
   quietHat:['jing_q1','噓！',.06,.23,-.36,1.12],
   quietBrush:['jing_q1','噓——',.044,.56,.41,1.14],
-  trailer:['nar_title','打呼交響樂團',.01,1.59,.04,1.12],
+  reelLeft:['nar_title','打呼',.01,.53,-.42,1.11],
+  reelRight:['nar_title','打呼',.01,.53,.42,1.08],
+  trailer:['nar_title','交響樂團！',.72,1.59,.04,1.13],
   boss:['fan_z1','老闆！',.21,.68,-.42],
   rice:['fan_z1','滷肉飯',.84,1.45,-.42],
   moreRice:['fan_z1','加飯！',1.59,2.05,-.38],
@@ -43,10 +45,6 @@ export const words = {
   save1:['lun_z3','存檔',.01,.54,.09,.89],
   save2:['lun_z3','存檔',.74,1.33,.09,.89],
   save3:['lun_z3','存檔！',1.68,2.25,.09,.89],
-  huh:['bian_o1','啊？',.01,.35,.22,.94],
-  killer:['bian_o1','兇手是誰？',.45,1.54,.22,.96],
-  knew:['yu_z3','我早就猜到了。',.015,1.01,-.4,.96],
-  shutIt:['dan_q2','關起來！',1.2,2.13,.41],
   nextPlease:['mian_z1','下一位……',.02,.7,-.26,1.07],
   cured:['hao_o2','都好了？',.01,.70,.34,.81],
   callWho:['hao_o2','那我要叫誰？',.86,2.39,.34,.86],
@@ -54,8 +52,28 @@ export const words = {
   mister:['hao_o1','先生！',2.32,3.01,.34,.96],
   doctor:['me_j7','醫生？',.015,.76,-.18],
   dreaming:['me_j9','是夢話。',.91,1.9,-.18],
-  iNo:['bian_w','我沒',.025,.33,.15,.95],
-  deny:['bian_o2','沒有！',.01,.36,.13,.92],
+  // 同一桶爆米花從點餐唱到破案。把「誰」切在氣口，「偷吃」和「我的」分給下一拍。
+  salty:['mi_z1','鹹的',.025,.52,-.35,1.1],
+  sweet:['mi_z1','甜的',.60,1.07,.35,1.12],
+  both:['mi_z1','各一桶！',1.14,1.80,-.2,1.18],
+  cola:['mi_z2','可樂',.01,.52,-.36,1.12],
+  noIce:['mi_z2','去冰！',.94,1.68,.27,1.54],
+  refill:['mi_z3','可以續嗎？',.63,1.48,-.21,1.12],
+  whoLeft:['mi_w','誰？',.01,.28,-.49,1.23],
+  whoRight:['mi_w','誰？',.01,.28,.49,1.12],
+  stole:['mi_w','偷吃',.42,.831,-.20,1.29],
+  my:['mi_w','我的',.839,1.055,-.15,1.33],
+  corn:['mi_w','爆米花！',1.058,1.73,-.09,1.16],
+  suspect:['bian_o1','兇手',.54,.968,.34,1.42],
+  whoDid:['bian_o1','是誰？',.97,1.535,.34,1.36],
+  thatGuy:['ao_i4','他！',.015,.34,.44,1.11],
+  offTarget:['ao_i4','射歪了！',.56,1.42,.44,1.18],
+  chance:['nar_v4','只有一次機會！',.93,2.015,0,1.16],
+  credits:['yu_w','片尾',.015,.485,-.42,1.1],
+  bonus:['yu_w','有彩蛋嗎？',.89,1.90,-.42,1.1],
+  out1:['dan_s1','散場了！',.01,.54,.28,1.06],
+  out2:['dan_s1','散場了！',.54,1.22,-.28,1.06],
+  carry:['dan_s1','人也帶走！',2.53,3.48,0,1.08],
   eyes:['bian_o2','我閉著眼睛',.55,1.39,.15],
   watch:['bian_o2','看！',1.42,1.78,.14],
   sleepless:['me_a1','都沒睡！',2.81,3.62,-.40,1.10],
@@ -109,10 +127,8 @@ export const words = {
   summer:['nar_v1','這個夏天',.02,.79,0],
   arrow:['nar_v2','一支箭',.02,.62,0],
   fruit:['nar_v3','一顆',.02,.56,0],
-  apple:['nar_v3','蘋果',.81,1.40,0],
-  popcorn:['mi_o1','我的爆米花呢？',.015,1.10,-.2],
-  did:['lei_w','你是不是',.02,.72,.44],
-  doze:['lei_w','睡著了！',.82,1.71,.44],
+  did:['lei_w','你是不是',.02,.72,.44,1.24],
+  doze:['lei_w','睡著了！',.82,1.71,.44,1.17],
   awake:['bian_w','我沒睡！',.015,.70,.12,.95],
   movie:['me_i6','好看嗎？',.02,.75,0],
   which:['ao_j1','你掛幾號？',.02,.57,-.30],
@@ -153,11 +169,7 @@ const lines = [
   [[12,'page'],[13,'soft'],[14.5,'shh'],[15.5,'shh'],[28,'done'],[29.5,'first'],[33,'shh'],
    [43,'shh'],[45,'page'],[46,'soft'],[55,'drool'],[56,'wipe'],[65,'page'],[66,'page'],[67,'soft'],
    [70,'shh'],[74.5,'read'],[75,'read'],[75.5,'done'],[77,'first'],[84,'done'],[85,'first'],[87,'shh'],[95,'shh'],[95.5,'shh'],[97,'first'],[98.5,'page'],[99.5,'soft'],[101,'shh']],
-  [[8,'summer'],[25,'arrow'],[32,'fruit'],[34,'apple'],[48,'popcorn'],[62,'did'],[64,'doze'],[66,'awake'],[68,'awake'],
-   [76,'awake'],[99,'movie'],[101,'awake'],[118,'fruit'],[120,'apple'],[124,'popcorn'],
-   [154,'did'],[156,'doze'],[158,'iNo'],[160,'iNo'],[162,'awake'],[164,'deny'],[170.25,'eyes'],[172.75,'watch'],
-   [174,'did'],[176,'doze'],[178,'iNo'],[180,'awake'],[186,'iNo'],[188,'movie'],
-   [190,'awake'],[192,'sleepless'],[194,'awake'],[196,'sleepless'],[198,'awake']],
+  [], // 電影院的分句與字幕共用下方的拍點
   [[70,'which'],[72,'eight'],[74,'which'],[76,'eight'],[78,'wait'],[92,'expired'],[96,'rebook'],
    [106,'wait'],[108,'eight'],[126,'shot'],[174,'wait'],[186,'expired'],[188,'rebook'],
    // 同一串答數分給不同人。兩個長音讓角色開口，等下一個命中才接下一句。
@@ -175,12 +187,44 @@ const skits=[null,
   [[106,'snoring'],[110,'whatNote'],[182,'stars'],[184,'middle'],[186,'dull'],[188,'winds'],[190,'join'],[192,'stars'],
    [230,'folks'],[232,'dontWake'],[236,'stars'],[238,'stars'],[240,'join']],
   [[34.5,'quietHat'],[35,'quietHat'],[35.5,'quietBrush'],[36.5,'quietHat'],[37,'quietHat'],[37.5,'quietBrush'],[20,'library'],[21,'noBeds'],[22,'shh'],[58,'save1'],[60,'save2'],[64,'save3'],[68,'shh']],
-  [[80,'summer'],[82,'trailer'],[136,'huh'],[138,'killer'],[142,'knew'],[144,'huh'],[146,'shutIt']],
+  [],
   [[98,'nextPlease'],[100,'nextPlease'],[112,'doctor'],[116,'dreaming'],
    [172,'cured'],[176,'callWho'],[182,'mo'],[184,'mister']]
 ];
 for(let song=1;song<skits.length;song++)
   for(const [beat,key] of skits[song])lines[song].set(beat,key);
+
+// 每段一行。字幕跟著玩家點到的字換色，不能把下一句提早放出來。
+const cinema=[
+  [[16,'salty'],[18,'sweet'],[20,'both']],
+  [[28,'cola'],[29,'noIce']],
+  [[32,'salty'],[33,'sweet'],[34,'both']],
+  [[36,'refill']],
+  [[44,'whoLeft'],[44.5,'whoRight'],[45,'stole'],[46,'my'],[46.5,'corn']],
+  [[50,'suspect'],[52,'whoDid'],[54,'awake']],
+  [[62,'did'],[64,'doze']],
+  [[66,'eyes'],[68,'watch']],
+  [[76,'summer'],[78,'chance']],
+  [[80,'reelLeft'],[81.5,'reelRight'],[84,'trailer']],
+  [[99,'movie'],[100,'stars'],[101,'middle'],[102,'dull']],
+  [[114,'arrow'],[118,'fruit'],[120,'corn']],
+  [[123,'thatGuy'],[124,'offTarget']],
+  [[146,'whoLeft'],[148,'whoRight'],[149,'stole'],[150,'my'],[152,'corn']],
+  [[154,'suspect'],[156,'whoDid'],[158,'thatGuy'],[160,'awake']],
+  [[168,'salty'],[170,'sweet'],[172,'both']],
+  [[176,'refill']],
+  [[192,'credits'],[194,'bonus']],
+  [[198,'out1']],[[206,'out2'],[208,'carry']]
+];
+export const captions=new Map();
+for(const row of cinema){
+  const text=row.map(([,key])=>words[key][1]);
+  row.forEach(([b,key],i)=>{
+    lines[7].set(b,key);
+    const gap=row[i+1]?.[0]-b;
+    captions.set(b,{text,i,until:gap<=2?row[i+1][0]:b+1})
+  })
+}
 
 // 按下一拍才敲一下。四分拍、反拍與重音由各關原譜選定，不增加新操作。
 const patterns = [
@@ -206,7 +250,7 @@ const breaks=[
   {20:'remote',28:'remote',32:'remote',48:'bark',52:'yip',58:'remote',72:'bark',74:'yip',86:'remote',112:'remote',118:'yip',126:'bucket',128:'bucket',152:'remote',160:'bark',171:'yip',176:'bark',181:'yip',192:'tri',220:'remote',238:'remote',260:'bark',270:'yip',286:'remote',300:'bark',302:'yip',312:'bucket',316:'bucket',324:'bark',326:'yip',334:'remote',340:'tri',346:'yip'},
   {8:'stick',10:'stick2',12:'cough',18:'throat',26:'seat',30:'stick',32:'stick',44:'cough',46:'throat',56:'seat',70:'stick',78:'cough',82:'throat',96:'stick',112:'seat',116:'bucket',122:'cough',124:'throat',144:'tri',156:'stick',158:'stick2',160:'stick',170:'cough',172:'throat',174:'cough',182:'seat',202:'stick',234:'cough',236:'throat',244:'stick',248:'stick',266:'seat',278:'tri',288:'stick',290:'stick',296:'stick2',310:'tri'},
   {4:'keys',6:'type',12:'stamp',20:'type',22:'keys',28:'stamp',42:'tri',56:'keys',58:'type',60:'stamp',62:'keys',63:'type',64:'keys',68:'stamp',70:'tri',74.5:'type',75:'type',77:'stamp',80.5:'tri',84:'keys',85:'stamp',86:'type',89:'keys',89.5:'type',91:'stamp',95:'keys',97:'stamp',103:'tri'},
-  {12:'buzz',20:'sip',22:'gulp',26:'reel',38:'bucket',50:'sip',52:'gulp',54:'crunch',60:'buzz',68:'bucket',78:'sip',80:'gulp',86:'buzz',100:'bucket',106:'reel',118:'crunch',120:'gulp',126:'bucket',136:'sip',138:'gulp',140:'crunch',142:'bucket',144:'bucket',150:'buzz',158:'bucket',160:'bucket',164:'sip',174:'tri',180:'bucket',182:'bucket',190:'buzz',194:'crunch',198:'bucket',206:'tri'},
+  {8:'reel',12:'bucket',16:'corn0',18:'corn1',20:'bucket',22:'crunch',26:'reel',30:'sip',31:'gulp',34:'bucket',38:'corn2',48:'crunch',49:'gulp',53:'bucket',60:'buzz',69:'bucket',78:'sip',80:'gulp',86:'buzz',100:'bucket',106:'reel',118:'corn1',120:'corn3',126:'bucket',140:'crunch',144:'bucket',152:'gulp',158:'bucket',164:'sip',174:'bucket',180:'bucket',190:'buzz',198:'corn0',206:'tri'},
   {18:'pulse',20:'pulse',26:'bulb',28:'hiss',34:'pulse',36:'pulse',44:'bell',62:'bulb',64:'bulb',66:'hiss',70:'bell',74:'bell',82:'pulse',84:'pulse',98:'bulb',100:'hiss',106:'bell',116:'pulse',118:'pulse',124:'bulb',130:'hiss',142:'tri',158:'pulse',160:'pulse',170:'bulb',172:'bulb',174:'hiss',186:'bell',194:'pulse',196:'pulse',198:'creak',202:'bell',206.5:'locker',210.5:'boots',212:'boots',216:'pulse',224:'pulse',232:'rail',240:'flip2',243:'bucket',246:'remote',252:'stick',256:'tri',258:'pulse'}
 ];
 export function accent(song,b,level){

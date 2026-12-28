@@ -474,19 +474,19 @@ export async function run(n,hard,story,duo=false){await black(true,.3);if(story)
 const IT={0:`<b>統一發票</b><u>大夜班　敖葉</u><br>茶葉蛋　1<br>安可場　白天也打呼`,6:`<div class="a"><b>借閱證</b><i>市立圖書館</i></div>莫眠<br>可借十冊　可睡一下午`,7:`<div class="a"><i>早場</i><b>威廉泰爾</b></div>蘋果末日<br>三廳　七排七號<br>附沙發一張`,8:`安眠診所<b>088</b>目前看診　003<br>前面還有　84 人`,1:`<b>睡不著山屋　床位單</b>姓名　<u>莫眠</u><br>床位　<u>通鋪四號（中間）</u><br>備註　<u>會打呼請自備耳塞</u>`,2:`<div class="a"><i>末班</i><b>區間車</b></div>3 車 4 座　不劃位但會睡死<br>當日有效　請自行下車`,3:`<b>教育召集令</b>莫眠　先生：<br>請攜帶私章、內褲五件<br>及良好睡眠<i>准予<br>失眠</i>`,4:`過年<br>回家<small>媽給<br>先別拆</small>`,5:`<b>敬邀</b>莫眠老師　再登本廳<br>椅子已換硬`};
 const GH=['','','width:50%;height:12%;right:3%;top:39.5%;--r:7deg','width:48%;height:14%;left:5%;top:50%;--r:4deg','width:27%;height:24%;right:9%;top:56%;--r:-9deg','width:56%;height:13%;left:20%;top:70.5%;--r:-2deg'];
 export async function desk(pg){pg=pg??(sv.pg||0);if(!OP.some(Boolean))pg=0;sv.pg=pg;save();await black(true,.3);$('#desk').classList.toggle('st2',!!pg);for(const q of['#title','#res','#fail','#hud','#gal'])hide(q);G.g=null;G.st=null;G.def=null;G.stop=true;A.stop(.2);A.amb('hut',.35);A.bgm(true);tip();sub();const I=$('#items');I.innerHTML='';for(let n=pg?6:1;n<=(pg?8:5);n++){if(pg?OP[n]:n<=sv.u){const b=el('button',`it i${n}`+(sv.nu===n?' new':''),IT[n]);const r=[sv.r[n+'h'],sv.r[n+'e'],sv.r[n+'dh'],sv.r[n+'de']].filter(Boolean).sort((a,b)=>b.s-a.s)[0];if(r)b.append(el('span','rk',rank(r.s)));b.onclick=()=>{sfx('paper',.7);ask(n)};I.append(b)}else if(!pg){const g=el('div','gh');g.style.cssText=GH[n];I.append(g)}}if(!pg&&OP.some(Boolean)){const b=el('button','it i0'+(sv.s2?'':' new'),IT[0]);b.onclick=()=>{sfx('door',.7);sv.s2=1;desk(1)};I.append(b)}$('#dk [data-go=title]').textContent=pg?'床頭櫃':'標題';if(sv.nu){setTimeout(()=>sfx('paper',1),350);sv.nu=0;save()}show('#desk');await black(false,.35)}
-let pk=null;function ask(n){section=0;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','大羊爆開再連點','號碼由左至右是 45 到 48'][n];P_.querySelector('.ds').append(el('br'),el('small','',[
+let pk=null;function ask(n){section=0;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','騎兵快板・爆米花失竊案','號碼由左至右是 45 到 48'][n];P_.querySelector('.ds').append(el('br'),el('small','',[
     '','羊到圈就點整顆頭，橘羊按到「放！」','從第一隻滑到最後一隻，換向再滑回來',
     '磨牙按住左右搓，或按住 K 交替按 ← →','點頭就能唱，同拍用兩指，長音按住',
     '箭頭進圈就揮，橘羊按到「放！」','館員探頭時，等泡泡碰到圈再點',
-    '兩隻橘羊同時到圈，兩指一起按住','到拍點數字羊，也可點同號的人'
+    '橘羊一起按到「放！」，大羊爆開再連點','到拍點數字羊，也可點同號的人'
   ][n]));$('#ckt').textContent=n===1?'要看劇情（從開場播起）':'要看劇情';$('#ck').checked=!sv.r[n+'e']&&!sv.r[n+'h']&&!sv.r[n+'de']&&!sv.r[n+'dh']||!!sv.sty;pk.d=sv.d?1:0;seg();show('#pick')}
 const seg=()=>{
   $('#pick-hand').hidden=!!pk.d;
   $('#pick-hand').value=String(sv.hand||0);
   $('#pick-hand').onchange=e=>{sv.hand=Number(e.target.value);save();seg()};
   if(pk.n===4||pk.n===7)$('#pick .ds small').textContent=pk.d||!sv.hand?
-    (pk.n===4?'點頭就能唱，同拍用兩指，長音按住':'兩隻橘羊同時到圈，兩指一起按住'):
-    '同拍點一人，橘羊按到「放！」';
+    (pk.n===4?'點頭就能唱，同拍用兩指，長音按住':'橘羊一起按到「放！」，大羊爆開再連點'):
+    (pk.n===7?'同拍點一人，大羊爆開再連點':'同拍點一人，橘羊按到「放！」');
   if(pk.n===5)$('#pick .ds small').textContent=pk.d?'左右一起揮，鍵盤用 WASD 和方向鍵':'箭頭進圈就揮，鍵盤用方向鍵';
   document.querySelectorAll('.df button').forEach(b=>b.classList.toggle('on',+b.dataset.h===pk.h));document.querySelectorAll('.wh button').forEach(b=>b.classList.toggle('on',+b.dataset.w===pk.d));const s=document.querySelectorAll('.df span');s[0].innerHTML=pk.d?'一人管一半的床<br>大羊要一起點':'大家睡很沉<br>第一次玩選這個';s[1].innerHTML=pk.d?(pk.n===4?'固定左右<br>輪流接快音':'音很多<br>中途還會換邊'):'音很多<br>一碰就醒'};
 // ---- 圖鑑 ----

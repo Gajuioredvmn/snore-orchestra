@@ -1,6 +1,7 @@
+import {chase} from './cinema.js';
 import {encounter,repeat} from './exchanges.js';
 import {props,visitors} from './effects.js';
-import {cue,accent,words,noises} from './room.js';
+import {cue,accent,words,noises,captions} from './room.js';
 import {arc,distance} from './expression.js';
 // 標題卡的前奏、節拍、玩家定音與失控鼾聲分開。演奏時只讓節拍常駐。
 import {pull,pullJ} from './net.js';
@@ -139,6 +140,7 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null,comb
 }
 // 混音只寫入記憶體。播放器、殘響與漏拍收尾都留在真正命中的路徑。
 function render(turn,l,m,list,gap,dur,combo){
+  if(turn.reel!=null&&TU.n===7)return chase(AU,TU.b,TU.j,turn,l,timing(turn,gap),tier(combo));
   const J=TU.j;
   if(turn?.harmony&&TU.n===4&&J.family){
     const mix=marchBuffer(AU.ctx,TU.b,J,turn,l,gap,AU.solo,AU,TU,combo);
@@ -187,9 +189,10 @@ function trill(n,list,gap,dur,lane,combo){
     if(quiet)continue;
     const gain=v*depth*(n.ty==='co'||n.ty==='ges'?.45:n.pair?.72:1);
     if(n.hush)continue;
-    const backing=gain*(n.rise&&!n.golden?.48+.52*n.rise:1);
+    const cinema=s===7&&q.b>=40&&q.b<130;
+    const backing=gain*(cinema?.70:1)*(n.rise&&!n.golden?.48+.52*n.rise:1);
     shade(AU,TU,q,lane,at,d,backing,left,right);
-    rally(AU,TU,combo,n,q,lane,at,d,gain,left,right);
+    rally(AU,TU,combo,n,q,lane,at,d,gain*(cinema?.65:1),left,right);
     chorus(s,TU.j,lane,q,d,backing,(sample,delay,len,g,side)=>{
       const dt=delay+(i?.014:0),pos=Math.round((at+dt)*rate);
       const start=Math.round((bank.o+sample[0])*rate);
@@ -450,6 +453,17 @@ function trade(game,n,l){
   }
 }
 
+// 只在玩家放完長音這一下敲桶口，不受一般過關提示音的開關影響。
+export function bucketRelease(game,n){
+  if(!MU.on||MU.n!==7||AU.mute||AU.solo||!AU.vol.scene||!AU.vol.mus)return;
+  const sound=objectNote('bucket',7);
+  if(sound){
+    const [bank,start,d,v]=sound;
+    phrase(bank,Math.max(now(),at(n.e)),start,d,v*AU.vol.scene*AU.vol.mus,AU.sfx,n.b===8?-.36:.36)
+  }
+  game.st.burst?.(2)
+}
+
 export function answerRoom(game,n,level,l=n.l){
   trade(game,n,l);
   if(!MU.on||AU.solo||AU.mute||!AU.vol.scene||game.mini||game.seeking||!game.run||game.dead||
@@ -477,6 +491,14 @@ export function answerRoom(game,n,level,l=n.l){
       phrase(AU.S,w+delay,AU.Sj.foot1[0],.095,.42*gain,AU.sfx,-.56);
       phrase(AU.S,w+delay+Math.min(.115,step*.21),AU.Sj.foot0[0],.058,.35*gain,AU.sfx,.56)
     }
+    if(song===7&&b>=16&&b<=22&&b%2===0){
+      // 點餐的空拍用一左一右的爆米花接成馬蹄聲，不跨到下一個可按的頭。
+      for(const [i,part] of [.50,.75].entries()){
+        const away=n.t+step*part-when,hit=objectNote(i?'corn2':'corn0',7);
+        if(hit&&away>delay+.04&&when+away+.06<=n.boundary)
+          phrase(hit[0],w+away,hit[1],hit[2],hit[3]*AU.vol.scene*AU.vol.mus*1.25,AU.sfx,i?.44:-.44)
+      }
+    }
     game.lastFoley=when+delay;
     game.foley={tap,t:when+delay,side:Math.sign(pan)}
   }
@@ -495,29 +517,25 @@ export function answerRoom(game,n,level,l=n.l){
     cut(previous.s,.028)
   }
   const amount=Math.min(1,AU.vol.vo*AU.vol.scene);
-  const weight=song===3?1.07:song===8?(key==='attention'?1.07:1.24):song===5||song===7?1.35:1.24;
-  const husky=song===7&&key==='sleepless';
+  const weight=song===3?1.07:song===8?(key==='attention'?1.07:1.24):song===5?1.35:song===7?1.21:1.24;
   const clinic=song===8&&['nextPlease','doctor','dreaming','cured','callWho','mo','mister'].includes(key);
   const whispers=song===3&&['him','sir','youSir','meSir'].includes(key);
   const reply=key==='liveSir'||key==='liveYou';
-  const volume=gain*weight*(whispers?1.46:reply?1.22:1)*AU.vol.vo*AU.vol.scene*(husky?1.18:1);
+  const volume=gain*weight*(whispers?1.46:reply?1.22:1)*AU.vol.vo*AU.vol.scene;
   const s=phrase(bank,w,offset,length,volume,AU.vo,pan);
   if(key==='trainDrop'||key==='quietHat'){
     const wait=(game.bm.T(b+1)-n.t)*(key==='trainDrop'?.46:.23);
     s.echo=phrase(bank,w+wait,offset,Math.min(.15,length),volume*.74,AU.vo,-pan)
   }
-  // 電影院半拍後的「我沒」是同一次擊中的短回聲，不排下一句。
-  if(key==='iNo'){
-    const wait=Math.min(.46,(game.bm.T(b+1)-n.t)*.86);
-    if(b===158||b===178)s.echo=phrase(bank,w+wait,offset,length,.83*volume,AU.vo,-.57)
-  }
   // 只在字頭進來時讓出空間，不動節拍和語音速度。說話音量為零時完全不衰減。
   const env=AU.sn.gain;
   env.cancelScheduledValues(w);
-  env.setTargetAtTime(1-amount*(clinic?.50:whispers?.66:reply?.69:key==='liveYan'||key==='whoSnored'?.52:husky?.52:song===8?.16:.31),w,.016);
+  env.setTargetAtTime(1-amount*(clinic?.50:whispers?.66:reply?.69:key==='liveYan'||key==='whoSnored'?.52:song===7?(n.reel!=null?.14:.32):song===8?.16:.31),w,.016);
   env.setTargetAtTime(1,w+length-.055,.045);
   const who=id.split('_')[0];
-  game.aside={key,text,t:when,d:length,s,who,guest};
+  const caption=song===7?captions.get(b):null;
+  const show=caption?Math.max(.64,Math.min(1.16,game.bm.T(caption.until)-when+.06)):0;
+  game.aside={key,text,t:when,d:length,s,who,guest,caption,show};
   n.spoken=key;
   MU.aside=game.aside;
   const p=game.st.S?.by[who];

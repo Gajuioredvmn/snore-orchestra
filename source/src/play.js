@@ -1,4 +1,5 @@
 import {point,takeScene,stray} from './review.js';
+import {cinemaMelody,gallop} from './cinema.js';
 import {parts} from './exchanges.js';
 // 節奏引擎：譜面 → 鼾團 → 泡泡 → 判定；長按、滑、搓、指揮手勢、手電筒
 import {padLane,learnReach} from './thumb.js';
@@ -9,7 +10,7 @@ import {finish} from './answers.js';
 import {arrange} from './march.js';
 import {sung,drawMelody} from './melody.js';
 import {emit,emitWord,im,plate,AT} from './fx.js';
-import {answerRoom,AU,TU,snore,tune,air,grind,runaway,cut,resumeHold,sfx,at,songT} from './audio.js';
+import {answerRoom,bucketRelease,AU,TU,snore,tune,air,grind,runaway,cut,resumeHold,sfx,at,songT} from './audio.js';
 import {cl,sm,mix} from './rig.js';
 const SV={p:1.34};
 const REGRAB=.100,CHORD=.050;
@@ -28,10 +29,16 @@ export class Game{
     this.feedback={early:0,late:0,wrong:0};
     this.AP=(hard?1.44:1.8)*(st.ap||1);
     let id=0;this.N=ch.map(a=>({i:id++,b:a[0],ty:a[1],l:a[2],d:a[3],m:a[4],v:a[5],k:a[6],g:a[7],mh:a[8],voice:a[1]==='tap'?a[9]:null,partner:a[10],t:T_(a[0]),e:T_(a[0]+a[3]),s:0}));
-    this.mt=mel.mel.map(([b,d,m,v])=>({b,t:T_(b),e:T_(b+d),m,T:m+TU.tr(b),v}));
+    const score=st.song===7?cinemaMelody(mel.mel,this.N):mel.mel;
+    this.mt=score.map(([b,d,m,v,source])=>{
+      const note={b,t:T_(b),e:T_(b+d),m,T:m+TU.tr(b),v};
+      if(st.song===7)note.reel=source??(b>=130&&b<194?b:null);
+      return note
+    });
     // 第四關接入中段時有兩個聲部共用同一拍，主旋律採上聲部。
     this.mt=this.mt.filter((n,i,a)=>!i||n.t!==a[i-1].t);
     for(const [i,n] of this.mt.entries())n.next=this.mt[i+1]?.t??Infinity;
+    const cuts=st.song===7?new Map(this.mt.map((q,i)=>[q.b,i])):null;
     this.strays=new Map();this.streak=[];this.unruly=0;
 
     for(const n of this.N){
@@ -41,7 +48,11 @@ export class Game{
       // 磨牙與狂點由手勢觸發，不排入背景旋律。
       if(!['tap','hold','fl','sw','ges','co'].includes(n.ty))continue;
       let match=null;
-      if(n.mh)for(const q of this.mt)if(Math.abs(q.b-n.b)<.13&&q.m===n.m&&
+      const clip=cuts?.get(n.b);
+      if(clip!=null&&this.mt[clip].reel!=null){
+        match=this.mt[clip];
+        n.reel=match.reel;n.source=clip;n.m=match.m;n.T=match.T;n.v=match.v;n.mh=1
+      }else if(n.mh)for(const q of this.mt)if(Math.abs(q.b-n.b)<.13&&q.m===n.m&&
           (!match||Math.abs(q.b-n.b)<Math.abs(match.b-n.b)))match=q;
       if(match){
         n.md=match.e-n.t;
@@ -53,7 +64,9 @@ export class Game{
         n.md=current?current.e-n.t:0;n.mh=0
       }
     }
-    groupNotes(this,until);parts(this);
+    groupNotes(this,until);
+    if(st.song===7)gallop(this,until);
+    parts(this);
     if(st.song===4)arrange(this.N,this.bm,TU.j);
     else for(const n of this.N)if(n.voice==='bass'){
       n.next=n.boundary;
@@ -569,6 +582,10 @@ export class Game{
     else if(t>n.t+len*.55){n.s=1;this.gain(n,'G',99);P.puff(.8);this.word(L_.i,false,1)}
     else{n.s=2;this.lose(n,L_.i,.8)}}
   burst(l,n,q){
+    if(n.cadence&&!n.auto&&!this.mini&&!this.dead&&this.run&&!this.seeking){
+      this.sing(n.cadence,q==='P'?1:.88);
+      bucketRelease(this,n)
+    }
     this.launch(n,true);
     const p=this.st.P[l],o=this.ball(p,{},1);
     p.murmur(.86);

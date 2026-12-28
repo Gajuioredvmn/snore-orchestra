@@ -36,7 +36,7 @@ export function inflection(au, key, target, high, burst = false) {
   return { bank, pos, len, speed: 2 ** ((target - pitch) / 12) };
 }
 
-function mixer(sr, begin, span, strength, left, right) {
+export function mixer(sr, begin, span, strength, left, right) {
   return (source, amount, delay, seconds, pan) => {
     if (!source || delay >= span - 0.032) return;
     const { bank, pos, len, speed } = source;

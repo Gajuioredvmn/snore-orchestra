@@ -69,10 +69,23 @@ function hud(g,t){
   const start=g.start??0;
   if(g.D)hudDuo(g);
   const aside=g.aside;
-  const line=aside&&!aside.s.cut&&t>=aside.t&&t<aside.t+Math.max(.5,aside.d+.10);
+  const line=aside&&!aside.s.cut&&t>=aside.t&&t<aside.t+Math.max(aside.show||.5,aside.d+.10);
   const part=line&&!$('#sub').classList.contains('on')&&!$('#tip').classList.contains('on')?aside.text:'';
   const adlib=$('#adlib');
-  if(adlib.textContent!==part)adlib.textContent=part;
+  const current=part&&aside.caption;
+  if(current){
+    if(adlib.caption!==current){
+      adlib.replaceChildren(...current.text.map((word,i)=>{
+        const beat=document.createElement('span');
+        beat.className=i===current.i?'now':i<current.i?'past':'';
+        beat.textContent=word;
+        return beat
+      }));
+      adlib.caption=current
+    }
+  }else if(adlib.caption||adlib.textContent!==part){
+    adlib.caption=null;adlib.textContent=part
+  }
   const level=A.tier(g.blend);
   const meter=$('#blend');
   const bout=g.mini?-1:roundAt(g.st.song,g.bt);
