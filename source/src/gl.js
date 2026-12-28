@@ -7,7 +7,7 @@ export const R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:
 R.autoClear=false;R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.setPixelRatio(1);
 export const scene=new T.Scene(),over=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.5,60);cam.up.set(0,0,1);
 scene.matrixWorldAutoUpdate=false;
-export const V={w:1,h:1,dpr:1,a:.5,s:1,cx:0,cy:0,z:1,x:0,y:0,r:0,kick:0,safe:[-.46,.46,-.65,.8],q:1,E:0,o:0,ny:0,gy:0,B:0,dip:0};
+export const V={w:1,h:1,dpr:1,a:.5,s:1,cx:0,cy:0,z:1,x:0,y:0,r:0,kick:0,safe:[-.46,.46,-.65,.8],q:1,E:0,o:0,ny:0,gy:0,B:0};
 const HF=T.HalfFloatType;let main,b1,b2,b3,b4;
 const fsq=new T.Mesh(new T.PlaneGeometry(2,2)),fsc=new T.Scene();fsq.frustumCulled=false;fsc.add(fsq);const fcam=new T.OrthographicCamera(-1,1,1,-1,0,1);
 const vs=`out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -35,13 +35,13 @@ export function fit(){const[x0,x1,y0,y1]=V.safe,a=V.a;let s=Math.min(2*a/(x1-x0)
 export const M2=new T.Matrix4(),P0=new T.Matrix4();
 export function setCam(c){const e=c.el*Math.PI/180,a=c.at;cam.position.set(a[0],a[1]-Math.cos(e)*c.dist,a[2]+Math.sin(e)*c.dist);if(c.pos)cam.position.set(...c.pos);cam.lookAt(a[0],a[1],a[2]);cam.updateMatrixWorld();const h=Math.tan(c.fov*Math.PI/360)*.5;P0.makePerspective(-h,h,h,-h,.5,60)}
 export function applyView(){// 半高單位 → 螢幕
-  const k=V.kick,a=V.a,ar=Math.abs(V.r),z=Math.max(V.z,1)*(1+ar*(.55+a*.2)+(k>.02?.012*Math.min(1.5,k):0)),s=V.s*z,c=Math.cos(V.r),n=Math.sin(V.r),mx=Math.max(0,PA-a/s),my=Math.max(0,1-1/s),cx=Math.max(-mx,Math.min(mx,V.cx+V.x)),o=V.o*(1-V.dip),B=V.B=V.cy+(V.gy-V.cy)*o,cy=Math.max(-my,Math.min(my+V.E*o,B+V.y)),X=cx+(k?(Math.random()-.5)*k*.018:0),Y=cy+(k?(Math.random()-.5)*k*.018:0);V.S=s;V.X=cx;V.Y=cy;
+  const k=V.kick,a=V.a,ar=Math.abs(V.r),z=Math.max(V.z,1)*(1+ar*(.55+a*.2)+(k>.02?.012*Math.min(1.5,k):0)),s=V.s*z,c=Math.cos(V.r),n=Math.sin(V.r),mx=Math.max(0,PA-a/s),my=Math.max(0,1-1/s),cx=Math.max(-mx,Math.min(mx,V.cx+V.x)),o=V.o,B=V.B=V.cy+(V.gy-V.cy)*o,cy=Math.max(-my,Math.min(my+V.E*o,B+V.y)),X=cx+(k?(Math.random()-.5)*k*.018:0),Y=cy+(k?(Math.random()-.5)*k*.018:0);V.S=s;V.X=cx;V.Y=cy;
   M2.set(c*s/a,-n*s/a,0,(-X*c+Y*n)*s/a, n*s,c*s,0,(-X*n-Y*c)*s, 0,0,1,0, 0,0,0,1);cam.projectionMatrix.multiplyMatrices(M2,P0);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}
 const _v=new T.Vector3();
 export function toScreen(p,out){_v.copy(p).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);out.x=(_v.x*.5+.5)*V.w;out.y=(.5-_v.y*.5)*V.h;return out} // CSS px（畫布內）
 export const pxPerU=()=>V.h*.5*(V.S||V.s*V.z); // 半高單位 → px
 function pass(m,rt){fsq.material=m;R.setRenderTarget(rt);R.render(fsc,fcam)}
-export function draw(bgs){R.setRenderTarget(main);R.setClearColor(window.__wide?(window.__bg??0x1a2140):0x05060c,1);R.clear(true,true,false);for(const b of bgs)R.render(b,cam);R.render(scene,cam);R.render(over,cam);
+export function draw(bgs){R.setRenderTarget(main);R.setClearColor(window.__wide?(window.__bg??0x1a2140):0x05060c,1);R.clear(true,true,false);for(const b of bgs)R.render(b,cam);if(bgs.length>1)R.clearDepth();R.render(scene,cam);R.render(over,cam);
   Mdown.uniforms.t.value=main.texture;Mdown.uniforms.px.value.set(1/main.width,1/main.height);Mdown.uniforms.th.value=.75;pass(Mdown,b1);
   const bl=(a,b)=>{Mblur.uniforms.t.value=a.texture;Mblur.uniforms.d.value.set(1.3/a.width,0);pass(Mblur,b);Mblur.uniforms.t.value=b.texture;Mblur.uniforms.d.value.set(0,1.3/a.height);pass(Mblur,a)};
   bl(b1,b2);Mdown.uniforms.t.value=b1.texture;Mdown.uniforms.px.value.set(1.5/b1.width,1.5/b1.height);Mdown.uniforms.th.value=0;pass(Mdown,b3);bl(b3,b4);bl(b3,b4);

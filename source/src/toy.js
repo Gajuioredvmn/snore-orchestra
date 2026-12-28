@@ -7,7 +7,6 @@ out vec3 P,N,N0,O;centroid out vec3 C,B0,B1,B2,B3;flat out int mat;
 ${SHV}void main(){vec3 v=p*q,m=n.xyz;mat=int(n.w*127.+.5);O=v;vec3 nn=m;
  for(int i=0;i<2;i++){vec3 k=vec3(float(i*2-1)*W*.60,-.36,.44),d=v-k;float w=exp(-dot(d,d)*4.2);v+=normalize(d*.45+vec3(k.x*.55,-.10,.62))*gA.x*.27*w;nn=normalize(nn+d*gA.x*.9*w);}
  float lo=smoothstep(.35,-.45,v.y);v.xz*=1.+gA.x*.055*lo;
- if(mat==3){v.x*=1.-.42*gA.y;v.z+=.05*gA.y;v.y-=.01*gA.y;}
  v.y-=gA.z*.15*smoothstep(-.18,-.78,O.y)*smoothstep(-.35,.35,O.z);
  v.y*=1.-gA.w;v.xz*=1.+gA.w*.55;
  vec4 w=M*vec4(v,1.);P=w.xyz;N=Nm*nn;N0=Nm*m;C=c.rgb;B0=bN;B1=bL;B2=bD;B3=bM;gl_Position=VP*w;${SHM}}`;
@@ -31,8 +30,6 @@ vec3 face(vec3 a,vec2 q){ // 回傳畫好五官的底色
  vec2 e=vec2(ax-uA.x,q.y-uA.y);float es=uA.z,op=s<0.?eA.x:eA.y;
  // 黑眼圈
  if(uF.x>.01){float d=ell2(e-vec2(0.,-es*.62),vec2(es*1.12,es*.84));a=mix(a,vec3(.27,.17,.42),uF.x*.62*smoothstep(.045,-.075,d));a=mix(a,vec3(.22,.13,.36),uF.x*.70*cv(arc(e-vec2(0.,-es*.80),es*.86,-es*.60)-.011));}
- // 面膜
- if(uE.w>.01){float d=ell2(q-vec2(0.,-.06),vec2(.83*W,.80));d=max(d,-ell2(e-vec2(.01,0.),vec2(es*1.42,es*.98)));d=max(d,-ell2(q-vec2(0.,uD.y-mA.y*.4),vec2(uD.x*1.6+mA.x*.5,.095+mA.y)));vec3 mk=vec3(.90,.95,.97);a=mix(a,a*.72,.8*smoothstep(.030,.0,d));a=mix(a,mk,cv(d));}
  // 眉毛
  {float an=uB.w-bA.y*.62+bA.z*.3;vec2 b=vec2(ax-uA.x,q.y-(uB.x+bA.x*.085-bA.y*.035));b.y+=an*b.x;float d=arc(b,uB.y,.030)-uB.z*(1.-.30*abs(b.x)/uB.y);float c_=cv(d);if(uF.z>.01&&s<0.){float g=seg(q,vec2(-.30,.36),vec2(-.46,.02));c_*=1.-cv(g-.024);a=mix(a,mix(sk,vec3(1.,.78,.70),.7),cv(g-.013));}a=mix(a,cB,c_);}
  // 眼睛
@@ -60,13 +57,36 @@ vec3 face(vec3 a,vec2 q){ // 回傳畫好五官的底色
 void main(){vec3 n=normalize(N),n0=normalize(N0),alb=C*C;float g=mat==0?.50:mat==1?.34:mat==3?.58:.62,sh=mat==1?.55:.30;
  vec3 c=lit(alb,B0,B1,B2,B3,n,n0,P,g,sh);
  if(mat==0){vec3 E=c/max(alb,vec3(.03));float m=smoothstep(-.02,.22,O.z);vec3 a=face(alb,O.xy);c=mix(c,E*a,m);}
+ #ifdef JIE
+ // 莫煩原本的白鼻尖也烘進了四種光源，光照後一併換回暖膚色。
+ if(mat==3)c*=vec3(1.095,.567,.413);
+ #endif
  if((mat==0||mat==3)&&red>.001){float m=smoothstep(.75,-.35,O.y)*.65+.35;c=mix(c,c*vec3(1.32,.46,.38),clamp(red,0.,1.)*m);}
  o=vec4(min(max(c,vec3(0.)),vec3(6.)),1.);}`;
+// 診所的口罩和配件共用材質 2。留下侯珍的金耳環和郝瑪的護理帽，
+// 只過濾三角形，讓原有光照和表情仍對應到相同頂點。
+const faceIndices=new WeakMap();
+function visibleHead(d){
+  const {m:{k},a:{i,n,p,c}}=d;
+  if(k!=='hou'&&k!=='hao')return i;
+  if(faceIndices.has(d))return faceIndices.get(d);
+  const keep=v=>k==='hao'?p[3*v+1]>0:c[4*v]-c[4*v+2]>60;
+  const out=new i.constructor(i.length);
+  let size=0;
+  for(let t=0;t<i.length;t+=3){
+    const a=i[t],b=i[t+1],z=i[t+2];
+    if(n[4*a+3]===2&&!(keep(a)&&keep(b)&&keep(z)))continue;
+    out[size++]=a;out[size++]=b;out[size++]=z;
+  }
+  const faces=out.subarray(0,size);
+  faceIndices.set(d,faces);
+  return faces;
+}
 export class Head{
-  constructor(d,bk,m,sh){const{m:q,a}=d,g=new T.BufferGeometry(),F=q.P;this.q=q;att(g,'p',a.p,3,true);att(g,'n',a.n,4,true);att(g,'c',a.c,4,true);for(const s of'NLDM')att(g,'b'+s,(bk&&bk[s])||(bk&&bk.N)||dummy(q.nv*3),3,true);g.setIndex(new T.BufferAttribute(a.i,1));
+  constructor(d,bk,m,sh){const{m:q,a}=d,g=new T.BufferGeometry(),F=q.P;this.q=q;att(g,'p',a.p,3,true);att(g,'n',a.n,4,true);att(g,'c',a.c,4,true);for(const s of'NLDM')att(g,'b'+s,(bk&&bk[s])||(bk&&bk.N)||dummy(q.nv*3),3,true);g.setIndex(new T.BufferAttribute(visibleHead(d),1));
     this.M0=new T.Matrix4();if(m)this.M0.set(...m.flat());this.R=new T.Matrix4();this.s=Math.hypot(...[0,1,2].map(i=>this.M0.elements[i]));const v4=(...x)=>({value:new T.Vector4(...x)}),c3=h=>({value:new T.Vector3(...hx(h))});this.F=F;
-    this.u={M:{value:new T.Matrix4()},VP,Nm:{value:new T.Matrix3()},q:{value:q.q},W:{value:F.W},gA:v4(0,0,0,0),nz:v4(F.ny,F.nz,F.nr,0),red:{value:0},uA:v4(F.ex,F.ey,F.es,F.la),uB:v4(F.by,F.bl,F.bt,F.ba),uC:v4(F.bx,F.byy,F.br,F.ba_),uD:v4(F.mw,F.my,F.lip,F.tee),uE:v4(F.st,F.wr,F.fr,F.mask),uF:v4(F.bag,F.mole,F.scar,0),cE:c3(F.ec),cB:c3(F.bc),cC:c3(F.bco),cM:c3(F.mc),cS:c3(F.stc),eA:v4(0,0,0,0),eB:v4(0,0,0,0),bA:v4(0,0,0,0),mA:v4(F.mw,.02,0,0),mB:v4(0,0,0,0),...LU(),...(sh?shU(sh):{})};
-    this.mesh=new T.Mesh(g,new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:vs,fragmentShader:fs,uniforms:this.u,defines:sh?{SHL:1}:{}}));this.mesh.frustumCulled=false;this.set()}
+    this.u={M:{value:new T.Matrix4()},VP,Nm:{value:new T.Matrix3()},q:{value:q.q},W:{value:F.W},gA:v4(0,0,0,0),nz:v4(F.ny,F.nz,F.nr,0),red:{value:0},uA:v4(F.ex,F.ey,F.es,F.la),uB:v4(F.by,F.bl,F.bt,F.ba),uC:v4(F.bx,F.byy,F.br,F.ba_),uD:v4(F.mw,F.my,F.lip,F.tee),uE:v4(F.st,F.wr,F.fr,0),uF:v4(F.bag,F.mole,F.scar,0),cE:c3(F.ec),cB:c3(F.bc),cC:c3(F.bco),cM:c3(F.mc),cS:c3(F.stc),eA:v4(0,0,0,0),eB:v4(0,0,0,0),bA:v4(0,0,0,0),mA:v4(F.mw,.02,0,0),mB:v4(0,0,0,0),...LU(),...(sh?shU(sh):{})};
+    this.mesh=new T.Mesh(g,new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:vs,fragmentShader:fs,uniforms:this.u,defines:{...(sh?{SHL:1}:{}),...(q.k==='jie'?{JIE:1}:{})}}));this.mesh.frustumCulled=false;this.set()}
   wo=new T.Vector3();
   set(rx=0,ry=0,rz=0,dx=0,dy=0,dz=0,sc=1){const m=this.u.M.value,p=this._p||(this._p=new T.Matrix4());p.makeRotationFromEuler(_e.set(rx,ry,rz)).scale(_s.set(sc,sc,sc));const a=this.pv||(this.pv=new T.Vector3(0,-.85,-.2));_a.makeTranslation(a.x+dx,a.y+dy,a.z+dz);_b.makeTranslation(-a.x,-a.y,-a.z);m.copy(this.M0).multiply(_a).multiply(p).multiply(_b);m.elements[12]+=this.wo.x;m.elements[13]+=this.wo.y;m.elements[14]+=this.wo.z;this.u.Nm.value.getNormalMatrix(m)}
   pt(x,y,z,o){return o.set(x,y,z).applyMatrix4(this.u.M.value)}

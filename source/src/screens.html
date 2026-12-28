@@ -1,8 +1,15 @@
  <div class="scr" id="title"><div id="tlens"></div><img id="logo" alt="打呼交響樂團" src="a/logo.webp"><p id="tag">把全台灣打呼的人，指揮成一個樂團</p>
-  <div id="tbtn"><button class="pat rd" id="b-start" style="--r:-1.5deg">開始失眠</button><button class="pat" id="b-cont" style="--r:1deg">回到床頭櫃</button></div><div id="tsm"><button class="pat sm bl" data-go="gal" style="--r:-1deg">鼾聲圖鑑</button><button class="pat sm" id="b-open" style="--r:.6deg">重看開場</button><button class="pat sm pk" data-go="set" style="--r:1.5deg">設定</button></div></div>
- <div class="scr" id="desk"><div id="items"></div><div id="dk"><button class="pat sm bl" data-go="gal" style="--r:-2deg">鼾聲圖鑑</button><button class="pat sm pk" data-go="set" style="--r:1deg">設定</button><button class="pat sm" data-go="title" style="--r:-1deg">標題</button></div></div>
- <div class="scr" id="pick"><div class="sheet"><div class="tape"></div><h3></h3><p class="tu"></p><p class="ds"></p><div class="wh"><button data-w="0"><img src="a/f_mo.webp" alt="">一個人</button><button data-w="1"><img src="a/f_mo.webp" alt=""><img src="a/f_ao.webp" alt="">兩個人</button></div><div class="df"><button data-h="0"><b>熟睡</b><span>大家睡很沉<br>第一次玩選這個</span></button><button data-h="1"><b>淺眠</b><span>音很多<br>一碰就醒</span></button></div><label class="st"><input type="checkbox" id="ck" checked><i></i><span id="ckt">要看劇情</span></label><div class="rw"><button class="pat sm" id="p-x" style="--r:-1deg">再想想</button><button class="pat rd" id="p-go" style="--r:1deg">出發</button></div></div></div>
- <div class="scr" id="res"><div class="form"><div class="hole"></div><div class="hd"></div><div class="bg"><span id="r-n">0</span><em>隻羊</em></div><p id="r-c"></p><div id="r-2"></div><dl></dl><div id="stamp"></div></div><div class="rw" id="r-b"></div></div>
+  <button class="reel-link" data-theatre="0">▶　夢境放映室</button><div id="tbtn"><button class="pat rd" id="b-start" style="--r:-1.5deg">開始失眠</button><button class="pat" id="b-cont" style="--r:1deg">回到床頭櫃</button></div><div id="tsm"><button class="pat sm mint" data-album>夢境相簿</button><button class="pat sm bl" data-go="gal" style="--r:-1deg">鼾聲圖鑑</button><button class="pat sm" id="b-open" style="--r:.6deg">重看開場</button><button class="pat sm pk" data-go="set" style="--r:1.5deg">設定</button></div></div>
+ <div class="scr" id="desk"><button class="reel-link" data-theatre="0">▶　夢境放映室</button><div id="items"></div><div id="dk"><button class="pat sm mint" data-album>夢境相簿</button><button class="pat sm bl" data-go="gal" style="--r:-2deg">鼾聲圖鑑</button><button class="pat sm pk" data-go="set" style="--r:1deg">設定</button><button class="pat sm" data-go="title" style="--r:-1deg">標題</button></div></div>
+ <div class="scr" id="relay"><div class="sheet">
+  <div class="tape"></div><h3>全家接唱</h3>
+  <p class="tu" id="relay-result"></p>
+  <div class="relay-keys"><span>媽媽<b>F</b></span><span>姊姊<b>J</b></span><span>爸爸<b>D</b></span><span>狗狗<b>K</b></span></div>
+  <p class="ds">中段接唱<br><small>按住姊姊，另一手點爸爸。<br>漏了長音也能接著敲低鼾。</small></p>
+  <div class="rw col"><button class="pat rd" id="relay-go">開始練習</button><button class="pat sm" id="relay-full">回第四關選單</button></div>
+ </div></div>
+ <div class="scr" id="pick"><div class="sheet"><div class="tape"></div><h3></h3><p class="tu"></p><p class="ds"></p><button hidden id="relay-try">♪　練習中段接唱　›</button><div class="wh"><button data-w="0"><img src="a/f_mo.webp" alt="">一個人</button><button data-w="1"><img src="a/f_mo.webp" alt=""><img src="a/f_ao.webp" alt="">兩個人</button></div><div class="df"><button data-h="0"><b>熟睡</b><span>大家睡很沉<br>第一次玩選這個</span></button><button data-h="1"><b>淺眠</b><span>音很多<br>一碰就醒</span></button></div><label class="st"><input type="checkbox" id="ck" checked><i></i><span id="ckt">要看劇情</span></label><div class="rw"><button class="pat sm" id="p-x" style="--r:-1deg">再想想</button><button class="pat rd" id="p-go" style="--r:1deg">出發</button></div></div></div>
+ <div class="scr" id="res"><div class="form"><div class="hole"></div><div class="hd"></div><div class="bg"><span id="r-n">0</span><em>隻羊</em></div><p id="r-c"></p><div id="r-2"></div><dl></dl><div id="stamp"></div></div><div id="r-souvenir"><button id="r-photos">謝幕紀念照</button><button id="r-replay">▶　重播演奏</button><button id="r-best">▶ 十秒精華</button><button id="r-save">☆ 收藏這場</button><small id="r-note"></small></div><div class="rw" id="r-b"></div></div>
  <div class="scr" id="fail"><h2></h2><p></p><div class="rw col"></div></div>
  <div class="scr" id="pause"><div class="sheet sm"><div class="tape"></div><h3>先別吵</h3><div class="rw col"><button class="pat rd" data-p="go">繼續</button><button class="pat" data-p="re">重來</button><button class="pat bl" data-p="desk">回床頭櫃</button></div></div></div>
  <div class="scr" id="gal"><div class="book"><div class="ghd"><h3>鼾聲圖鑑</h3><p id="g-c"></p></div><div id="g-l"></div></div><div id="g-d"><img alt=""><div><h4></h4><p></p></div><div id="keys"></div></div><button class="pat sm" id="g-x" style="--r:-1deg">闔上</button></div>
@@ -10,3 +17,31 @@
  <div class="scr" id="cred"><div id="cr"></div></div>
  <div class="scr" id="news" style="pointer-events:none"><div id="np"><div class="nh"><span>民國不眠年十二月廿四日</span><b>晨起日報</b><span>零售十五元</span></div><h1></h1><h2></h2><div class="nb"><div class="ph"></div><div class="tx"></div></div></div></div>
  <div id="shout"></div>
+
+ <div class="scr" id="bows">
+  <div id="bow-label"></div>
+  <div id="bow-footer"><span id="bow-name"></span><button id="bow-skip">略過 ›</button></div>
+  <i id="bow-progress"></i>
+ </div>
+ <div id="watch-bar" hidden>
+  <span>演奏重播</span><button id="watch-pause">暫停</button><button id="watch-exit">回結算</button>
+  <i></i>
+ </div>
+ <div class="scr" id="dream-album" role="dialog" aria-modal="true" aria-labelledby="album-title">
+  <header><span id="album-count"></span><h2 id="album-title"></h2><button id="album-x" aria-label="關閉相簿">×</button></header>
+  <div id="album-grid"></div>
+  <div id="album-page">
+   <button data-step="-1" aria-label="上一張">‹</button>
+   <img id="album-picture" alt="">
+   <button data-step="1" aria-label="下一張">›</button>
+  </div>
+  <div id="album-actions"><button class="pat sm" id="album-index">全部照片</button><a class="pat sm rd" id="album-store" download>下載照片</a></div>
+  <p id="album-hint"></p>
+ </div>
+
+ <section class="scr" id="theatre" role="dialog" aria-modal="true" aria-labelledby="reel-title">
+  <header><div>打呼交響樂團　✦　深夜場</div><h2 id="reel-title">夢境放映室</h2><button id="reel-x" aria-label="關閉放映室">×</button></header>
+  <nav id="reel-tabs"><button>純欣賞</button><button>搞笑事件</button><button>我的收藏</button></nav>
+  <div id="reel-list"></div><p id="reel-note"></p>
+ </section>
+ <section id="coda" hidden><canvas></canvas><button>略過　›</button></section>

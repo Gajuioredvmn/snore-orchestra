@@ -9,11 +9,10 @@ for i,tt in enumerate(TS):
     if isinstance(tt,str): tt=b.js('b=>__g.G.g.bm.T(b)',float(tt[1:]))
     b.js('''([tt])=>{const g=__g,m=g.G.g;let t=Math.max(window.__lt||0,tt-1.0);window.__lt=tt;const V=g.V,F=1/24;
      const go=t=>{g.AU.fake=t;window.__ts+=F*1000;
-      for(const n of m.N){if(n.s===1||n.s===2||n.t>t+.01)continue;if(n.t<t-1.2&&!n.s&&n.ty!=='ear'){n.s=1;continue}
-       if((n.ty==='tap'||n.ty==='sw')&&!n.s){n.s=1;m.gain(n,'P',99);m.boom(n,'P');m.st.onHit&&m.st.onHit(m,n,'P');if(n.ty==='sw'){const P=m.st.P[n.l];P.rT=n.G.dir*-.16}}
+      for(const n of m.N){if(n.s===1||n.s===2||n.t>t+.01)continue;if(n.t<t-1.2&&!n.s){n.s=1;continue}
+       if((n.ty==='tap'||n.ty==='sw')&&!n.s){n.s=1;m.sing(n);m.gain(n,'P',99);m.boom(n,'P');m.st.onHit&&m.st.onHit(m,n,'P');if(n.ty==='sw'){const P=m.st.P[n.l];P.rT=n.G.dir*-.16}}
        if(n.ty==='fl'&&!n.s)m.flick(n,0);if(n.ty==='mash'&&!n.s&&t<n.e&&Math.random()<.4)m.mashHit(n,80+Math.random()*230,400+Math.random()*200,t);
-       if((n.ty==='foot'||n.ty==='ges')&&!n.s){n.s=1;m.gain(n,'P',0);if(n.ty==='foot'){m.clap(1,n.k===2);m.st.footWord(n,'P')}else m.st.onGes(m,n)}
-       if(n.ty==='ear'&&!m.ptr.has(901)&&t>n.t-.4&&t<n.e){m.ptr.set(901,{x:10,y:400,h:[]});m.ptr.set(902,{x:380,y:400,h:[]})}if(n.ty==='ear'&&t>n.e+.2){m.ptr.delete(901);m.ptr.delete(902)}
+       if(n.ty==='ges'&&!n.s){n.s=1;m.gain(n,'P',0);m.st.onGes(m,n)}
        if(n.ty==='hold'&&!n.s){const p=g.plate(m.st.P[n.l].nose(new g.T.Vector3()),{});const s=V.S,x=((p.x-V.X)*s/V.a*.5+.5)*V.w;m.down(100+n.i,x,V.h*.6,0)}
        if(n.ty==='hold'&&n.s===3&&t>=n.e)m.up(n.p,0)}
       g.step(window.__ts)};

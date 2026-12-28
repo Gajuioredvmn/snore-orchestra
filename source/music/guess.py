@@ -1,6 +1,6 @@
 # 盲猜測驗：只聽打呼段的一小段，抽出最突出的旋律，從 48 首裡面猜是哪一首（8 首真的＋40 首把音符打亂的假歌；不管調子高低、快慢差 15% 以內）
 #   guess.py 資料夾 [秒數=8]
-import sys,glob,re,os,numpy as np,soundfile as sf; sys.path.insert(0,'/home/claude/snore/music'); from mel_eval import clock,track,HOP,SR; from band import tr_
+import sys,glob,re,os,numpy as np,soundfile as sf; from mel_eval import clock,track,HOP,SR,tr_
 H=.03
 def ref(n,shuf=None):
     L,T=clock(n); M=[list(q) for q in L['mel']]

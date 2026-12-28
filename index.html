@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>打呼交響樂團</title>
-<meta name="claude:search" content="打呼交響樂團，直式手機節奏遊戲。失眠的指揮家把全台灣打呼的人指揮成交響樂團：小羊撐著降落傘飄下來，落到鼻涕泡泡上就點、曬衣夾夾鼻子、過彎一筆滑過去、磨牙來回搓、腳掌打拍子、替寶寶摀耳朵。五個樂章、兩種難度，有劇情、配音與鼾聲圖鑑，圓滾滾公仔風格的 3D 畫面。A snoring-orchestra rhythm game with story mode, five stages and two difficulties.">
+<meta name="claude:search" content="打呼交響樂團，直式手機節奏遊戲。失眠的指揮家把全台灣打呼的人指揮成交響樂團：小羊撐著降落傘飄下來，落到鼻涕泡泡上就點、橘色長音按住、過彎一筆滑過去、磨牙來回搓、全家用鼾聲哄寶寶入睡。五個樂章、三場安可、兩種難度，有劇情、配音與鼾聲圖鑑，圓滾滾公仔風格的 3D 畫面。A snoring-orchestra rhythm game with story mode, eight stages and two difficulties.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23182046'/%3E%3Cpath d='M41 9a24 24 0 1 0 14 34A20 20 0 0 1 41 9z' fill='%23ffd873'/%3E%3Cpath d='M38 24h12L39 38h12' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><meta name="theme-color" content="#0a0d1c"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 .i4:before{content:"";position:absolute;left:0;right:0;top:0;height:17%;background:linear-gradient(180deg,#c9252a,#a51419);clip-path:polygon(0 0,100% 0,100% 45%,50% 100%,0 45%)}.i4 small{display:block;font-family:Huninn;font-size:.36em;margin-top:.8em;line-height:1.4}
 .i5{width:56%;left:20%;top:70.5%;--r:-2deg;background:linear-gradient(135deg,#fffaf0,#f1e4c6);color:#5a431c;text-align:center;padding:14px 10px 12px;border-radius:3px;box-shadow:inset 0 0 0 1px #d2ad57,inset 0 0 0 5px #fffaf0,inset 0 0 0 6px #d2ad57;font-size:clamp(12px,3.4vmin,16px);line-height:1.6}.i5 b{display:block;font-family:YujiBoku;font-weight:400;font-size:1.9em;color:#9a7420;line-height:1.25}
 .gh{position:absolute;border:2px dashed rgba(255,230,190,.28);border-radius:6px;transform:rotate(var(--r));display:flex;align-items:center;justify-content:center;color:rgba(255,230,190,.45);font-family:Iansui,Huninn;font-size:15px}
-#pick,#pause,#set{background:rgba(8,8,22,.62);display:flex;align-items:center;justify-content:center}
+#pick,#pause,#set,#relay{background:rgba(8,8,22,.62);display:flex;align-items:center;justify-content:center}
 .sheet{position:relative;width:min(88%,380px);padding:30px 22px 24px;color:var(--ink);background:#f6ead0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(120,80,40,.06) 0 1px,transparent 1px 4px);border-radius:14px 18px 13px 17px;box-shadow:0 14px 34px rgba(0,0,0,.5);transform:rotate(-.6deg)}
 .sheet:after{content:"";position:absolute;inset:8px;border:2px dashed rgba(150,60,50,.42);border-radius:9px 12px 8px 12px;pointer-events:none}.sheet>*{position:relative;z-index:1}
 .sheet.sm{width:min(74%,300px)}.tape{position:absolute!important;left:50%;top:-13px;width:96px;height:27px;margin-left:-48px;background:rgba(238,176,189,.86);transform:rotate(-3deg);box-shadow:0 2px 4px rgba(0,0,0,.2)}
@@ -100,7 +100,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 #cred{background:rgba(6,7,20,.88);overflow:hidden}#cr{position:absolute;left:8%;right:8%;top:100%;text-align:center;font-size:16px;line-height:1.9;color:#dfe3f5}#cr b{display:block;font-family:DelaGothicOne;font-weight:400;font-size:21px;color:#ffe08a;margin:26px 0 4px}#cr small{font-size:13px;color:#a9b2d4;line-height:1.7;display:block}
 #news{display:flex;align-items:center;justify-content:center;background:rgba(6,6,16,.72)}#np{width:min(88%,380px);background:#ddd6c4;color:#1d1a18;padding:12px 14px 16px;box-shadow:0 16px 40px #000;transform:rotate(-3deg)}#news.on #np{animation:np 1s cubic-bezier(.2,.9,.3,1)}@keyframes np{from{transform:rotate(-740deg) scale(.05)}}
 .nh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px double #1d1a18;font-size:11px;padding-bottom:4px}.nh b{font-family:NSerif,YujiBoku,serif;font-size:27px;letter-spacing:.12em;font-weight:400}#np h1{font-family:NSerif,serif;font-weight:400;font-size:clamp(31px,9.7vmin,43px);line-height:1.22;margin:9px 0 2px;text-align:center}#np h2{font-family:NSerif,serif;font-weight:400;font-size:15px;margin:0 0 8px;text-align:center;border-bottom:1px solid #1d1a18;padding-bottom:7px}.ph{height:176px;background:#888 center 30%/cover;filter:grayscale(1) contrast(1.35) sepia(.12)}.tx{font-size:12.5px;line-height:1.6;margin-top:7px;columns:2;column-gap:12px;text-align:justify}
-#shout{position:absolute;z-index:8;left:0;right:0;top:33%;text-align:center;font-family:DelaGothicOne;font-size:clamp(38px,12.5vmin,60px);color:#fff;text-shadow:0 5px 0 #7a1018,3px 0 0 #7a1018,-3px 0 0 #7a1018,0 -3px 0 #7a1018,0 0 26px rgba(0,0,0,.6);opacity:0;pointer-events:none}#shout.on{animation:sh 1.15s}@keyframes sh{0%{opacity:0;transform:scale(2.2) rotate(-6deg)}12%{opacity:1;transform:scale(.95) rotate(-6deg)}20%{transform:scale(1.04) rotate(-5deg)}80%{opacity:1;transform:scale(1) rotate(-5deg)}100%{opacity:0;transform:scale(1.05) rotate(-5deg)}}#shout.gd{color:#fff6c8;text-shadow:0 5px 0 #7a3a08,3px 0 0 #7a3a08,-3px 0 0 #7a3a08,0 -3px 0 #7a3a08}
+#shout{position:absolute;z-index:8;left:0;right:0;top:33%;text-align:center;font-family:DelaGothicOne;font-size:clamp(38px,12.5vmin,60px);color:#fff;text-shadow:0 5px 0 #7a1018,3px 0 0 #7a1018,-3px 0 0 #7a1018,0 -3px 0 #7a1018,0 0 26px rgba(0,0,0,.6);opacity:0;pointer-events:none}#shout.on{animation:sh 1.15s}
+.lo #shout{top:auto;bottom:calc(5% + var(--sb));font-size:clamp(22px,6.2vmin,32px)}
+.lo #shout.on{animation:stage-shout 1s}
+@keyframes stage-shout{0%,100%{opacity:0;transform:translateY(4px)}10%,76%{opacity:1;transform:translateY(0)}}
+@keyframes sh{0%{opacity:0;transform:scale(2.2) rotate(-6deg)}12%{opacity:1;transform:scale(.95) rotate(-6deg)}20%{transform:scale(1.04) rotate(-5deg)}80%{opacity:1;transform:scale(1) rotate(-5deg)}100%{opacity:0;transform:scale(1.05) rotate(-5deg)}}#shout.gd{color:#fff6c8;text-shadow:0 5px 0 #7a3a08,3px 0 0 #7a3a08,-3px 0 0 #7a3a08,0 -3px 0 #7a3a08}
 @media (max-height:640px){#tag{bottom:27%}.book{bottom:calc(214px + var(--sb))}#g-d{height:150px}#keys i{height:44px}.sheet{padding:24px 18px 18px}}
 
 #tip,#sub{text-wrap:balance}
@@ -130,7 +134,123 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
 .i7{width:62%;right:4%;top:51%;--r:5deg;background:#2a2440;color:#ffe9c4;padding:12px 16px 13px;border-radius:6px;font-size:clamp(13px,3.6vmin,16px);line-height:1.55;-webkit-mask:radial-gradient(circle 7px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat}.i7 .a{display:flex;gap:9px;align-items:center}.i7 .a i{font-style:normal;background:#e2604a;border-radius:5px;padding:1px 7px 2px;font-size:.95em}.i7 b{font-family:DelaGothicOne;font-weight:400;font-size:1.65em;letter-spacing:.04em}
 .i8{width:44%;left:9%;top:67%;--r:-4deg;background:#fffdf6;color:#33302c;text-align:center;padding:10px 8px 11px;font-size:clamp(12px,3.4vmin,15px);line-height:1.5;border-radius:3px}.i8 b{display:block;font-family:DelaGothicOne;font-weight:400;font-size:3.1em;line-height:1.12;letter-spacing:.06em;color:#d23a34}
 /* 演奏時人在畫面下面：提示放最下面、字幕放上面，不要蓋到臉 */
-.lo #tip{bottom:calc(4.5% + var(--sb))}.lo.nt #tip{bottom:calc(12% + var(--sb))}.lo.ft #tip{bottom:calc(21% + var(--sb))}.lo #sub{bottom:auto;top:calc(12.5% + var(--st));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(88%,14.5em);padding:5px 17px 8px;border-radius:17px 20px 16px 19px;background:rgba(16,11,30,.64)}.hf{transition:bottom .5s}.lo .hf{bottom:calc(2.5% + var(--sb))}
+.lo #tip{bottom:calc(4.5% + var(--sb))}.lo.nt #tip{bottom:calc(12% + var(--sb))}.lo #sub{bottom:auto;top:calc(12.5% + var(--st));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(88%,14.5em);padding:5px 17px 8px;border-radius:17px 20px 16px 19px;background:rgba(16,11,30,.64)}.hf{transition:bottom .5s}.lo .hf{bottom:calc(2.5% + var(--sb))}
+
+/* 小螢幕與橫放時讓設定仍能捲到最底。 */
+#set .sheet{max-height:calc(100% - var(--st) - var(--sb) - 14px);overflow-y:auto;touch-action:pan-y}
+@media(max-height:600px){#s-l{gap:7px 9px;margin:6px 0 12px}}
+
+#relay-try:not([hidden]){display:block;margin:-4px auto 12px;color:#2f3f7a;padding:6px 15px;background:#e4dbbd;border-radius:16px;font-size:15px}
+.relay-keys{display:flex;gap:6px;margin:14px 0}
+.relay-keys span{flex:1;padding:9px 1px 5px;text-align:center;border-radius:10px;font-size:15px;color:#ffdf8c;background:#342e50}
+.relay-keys b{display:block;font:23px DelaGothicOne}
+.relay-keys span:nth-child(3){color:#74f1d1}
+#relay .sheet,#pick .sheet{max-height:calc(100% - var(--st) - var(--sb) - 22px);overflow-y:auto;touch-action:pan-y}
+@media (max-height:600px){#pick .ds{margin-bottom:6px!important}#pick .sheet{padding:16px}#pick .df button{padding:6px}#pick .wh button{min-height:37px}}
+
+/* 謝幕與演奏重播 */
+.pat.mint{--c:#94d1bd}
+#tsm,#dk{gap:clamp(5px,2vmin,12px);justify-content:center;left:0;right:0}
+#tsm .pat,#dk .pat{font-size:clamp(12px,3.9vmin,17px);padding:6px clamp(9px,2.8vmin,16px);letter-spacing:0;white-space:nowrap}
+#bows{background:linear-gradient(#240d24a6,transparent 10%,transparent 85%,#1a0b21b8);pointer-events:none}
+#bow-label,#watch-bar{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);border-radius:32px;white-space:nowrap;border:1px solid #efbe78ba;color:#fff1c6;background:#260e23ec;box-shadow:0 4px 14px #200d2452;font-size:clamp(13px,4vmin,19px)}
+#bow-label{padding:7px 18px;letter-spacing:2px}
+#bow-footer{position:absolute;inset:auto 5% calc(13px + var(--sb));display:flex;justify-content:space-between;align-items:center;gap:6px}
+#bow-name{font:clamp(21px,6.3vmin,31px) YujiBoku,Huninn;text-shadow:0 2px 3px #140421;letter-spacing:.05em}
+#bow-skip{pointer-events:auto;border-radius:22px;background:#2a1828ca;padding:12px 14px;white-space:nowrap}
+#bows:not(.on) #bow-skip{pointer-events:none}
+#bow-progress,#watch-bar i{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ffde92;transform-origin:0 0;transform:scaleX(0)}
+#bows.taken:after{content:"";position:absolute;inset:0;animation:photo-flash .32s backwards;pointer-events:none}
+@keyframes photo-flash{from{background:#fff2cc80}to{background:transparent}}
+#watch-bar:not([hidden]){pointer-events:auto;display:flex;align-items:center;gap:4px;overflow:hidden;padding:2px 4px 3px 16px}
+#watch-bar span{color:#ffcf80;margin-right:12px}
+#watch-bar button{min-height:38px;color:#ffeccc;padding:0 13px;border-radius:19px;background:#ffffff17}
+#watch-bar button:active{background:#975148}
+#r-souvenir{margin-top:20px;background:#241428e8;border:1px solid #f6d995aa;color:#ffe6a8;display:flex;border-radius:16px;align-items:center;padding:5px}
+#r-souvenir button{padding:0 16px;min-height:36px;font-size:clamp(14px,4.3vmin,18px)}
+#r-souvenir button+button{border-left:1px solid #ffd89161}
+#r-souvenir button:active{color:white}
+#r-b{margin-top:12px}
+#res .pat{padding:9px 16px 10px;font-size:clamp(16px,4.7vmin,20px)}
+#res{overflow:auto;touch-action:pan-y;padding:calc(15px + var(--st)) 0 calc(15px + var(--sb))}
+#res>*{flex:none}
+#res .form{margin-top:auto}
+#r-b{margin-bottom:auto}
+/* 夢境羊相簿 */
+#dream-album{background:radial-gradient(ellipse at top,#5e3038,#2c1633 75%);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(var(--st) + 16px) 12px calc(10px + var(--sb));color:#ffedc4}
+#dream-album header{position:relative;display:flex;flex-direction:column;text-align:center;width:100%;gap:5px;justify-content:center}
+#album-count{font-size:14px;letter-spacing:.12em;color:#efc17e}
+#album-title{font:normal clamp(20px,6.4vmin,34px) YujiBoku,Huninn;margin:0;line-height:1.3;letter-spacing:.05em}
+#album-x,#album-page button{width:40px;height:40px;position:absolute;right:0;top:0;background:#2e132f;border-radius:50%;box-shadow:inset 0 0 0 1px #f4c08d76;font-size:26px;color:#ffdc9e}
+#album-grid{display:grid;align-content:start;grid-template-columns:1fr 1fr;gap:21px 17px;overflow:auto;touch-action:pan-y;width:100%;min-height:0;padding:7px 8px 12px}
+#album-grid button{font-size:15px;display:flex;gap:5px;align-items:center;flex-direction:column;letter-spacing:.08em}
+#album-grid img,#album-grid .empty-frame{display:grid;place-items:center;width:100%;aspect-ratio:720/946;background:#34182d;border:1.5px dashed #ffcc8e59;border-radius:3px}
+#album-grid img{border:0;box-shadow:0 5px 12px #14091eaa;transform:rotate(-2deg)}
+#album-grid button:nth-child(even) img{transform:rotate(2deg)}
+#album-grid .empty-frame{font:32px DelaGothicOne;color:#ffdc8e47;background:linear-gradient(120deg,#ffcb9214,#ffaac603)}
+#album-grid button:disabled{color:#d3ab9c}
+#album-hint{font-size:clamp(12px,3.4vmin,15px);margin:0;line-height:1.5;color:#ffe1b8;text-align:center}
+#album-actions,#album-page,#dream-album.enlarged #album-grid{display:none}
+#dream-album.enlarged #album-actions,#dream-album.enlarged #album-page{display:flex;align-items:center;justify-content:center;gap:12px}
+#album-page{flex:1;min-height:0;width:100%;position:relative}
+#album-page button{top:50%;margin-top:-20px;right:-6px;z-index:1}
+#album-page button:first-child{left:-6px}
+#album-page button:disabled{visibility:hidden}
+#album-picture{max-height:100%;max-width:95%;object-fit:contain;box-shadow:0 12px 26px #12061b99;transform:rotate(-1.5deg)}
+#album-store{text-decoration:none;touch-action:manipulation}
+@media(max-height:680px){#tbtn{bottom:calc(13.5% + var(--sb))}#tag{bottom:calc(26% + var(--sb))}#tsm{bottom:calc(3% + var(--sb))}#res .form{padding:13px 14px}#res dl{font-size:15px;line-height:22px}#res .bg{font-size:45px}#res .hd{font-size:14px}#r-souvenir{margin-top:10px}#r-b{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#bows.taken:after{animation:none}}
+#r-souvenir[hidden]{display:none}
+/* 放映室 */
+#title,#desk{isolation:isolate}
+#reel-list{overscroll-behavior:contain}
+#theatre input,#reel-list button{touch-action:pan-y}
+#reel-list button:focus-visible,#reel-tabs button:focus-visible,#reel-x:focus-visible{outline:2px solid #eba450;outline-offset:2px}
+.reel-link{position:absolute;z-index:1;padding:9px 15px;border-radius:30px;background:linear-gradient(#47263ef2,#271628f2);color:#ffe5a3;box-shadow:0 3px 8px #170d1b70,inset 0 0 0 1px #f3c078bb;letter-spacing:.08em;font-size:clamp(13px,3.8vmin,17px)}
+#title .reel-link{bottom:calc(30.5% + var(--sb))}
+#desk .reel-link{top:calc(4% + var(--st));right:6%}
+#theatre{color:#ffedc7;background:radial-gradient(ellipse at 50% 0,#693346,#32192f 55%,#1c1027);padding:calc(20px + var(--st)) 14px calc(12px + var(--sb));display:flex;flex-direction:column;gap:14px}
+#theatre header{position:relative;text-align:center}
+#theatre header div{color:#f5be83;font-size:13px;letter-spacing:.17em}
+#theatre h2{font:normal clamp(28px,8vmin,39px) YujiBoku,Huninn;letter-spacing:.08em;margin:5px 0 0}
+#reel-x{position:absolute;top:5px;right:0;background:#250f2c91;border:1px solid #fcda9a99;border-radius:100%;width:40px;height:40px;font-size:25px}
+#reel-tabs{display:flex;padding:4px;border-radius:24px;background:#180b23ad;box-shadow:inset 0 0 0 1px #efcc8c36}
+#reel-tabs button{flex:1;font-size:clamp(14px,4.2vmin,17px);min-height:38px;border-radius:23px}
+#reel-tabs button[aria-pressed=true],#reel-list .sun{background:#ffda91;color:#371a26}
+#reel-list{min-height:0;flex:1;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;padding:1px 1px 12px}
+#reel-list>*{flex:none}
+.theatre-story{display:flex;align-items:center;gap:7px;justify-content:center;min-height:34px;font-size:15px}
+.theatre-story input{width:19px;height:19px;accent-color:#ad4338;margin:0}
+.ticket{position:relative;background:#fff1d6;color:#482038;border-radius:11px;padding:11px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 4px #1d0c23aa,inset 0 0 0 2px #efdaa9}
+.ticket i{font:22px Huninn;display:grid;place-items:center;width:clamp(35px,10vmin,54px);aspect-ratio:1;background:#e2b687;border-radius:50%}
+.ticket img{width:100%;height:auto;display:block}
+.reel-main{flex:1;min-width:0;display:grid;gap:4px}
+.reel-main strong{font-size:clamp(15px,4.3vmin,19px);font-weight:400}
+.reel-main small{color:#895341;line-height:1.42;font-size:clamp(12px,3.5vmin,15px)}
+.ticket button{padding:8px 11px;border-radius:24px;font-size:clamp(13px,3.8vmin,16px);min-height:39px;background:#9b3740;color:#fff9e1}
+.ticket button:active,.reel-link:active{transform:scale(.95)}
+.ticket.unsigned{background:#ffe7b61b;color:#fad8a4;box-shadow:none;border:1px dashed #fcd08a70}
+.unsigned img{opacity:.65}
+.unsigned i{background:#452037}
+.unsigned small{color:#ecbfaf}
+.ticket button:disabled{background:#170d233d;color:#dbc2ab}
+.film-actions{display:flex;gap:8px;width:100%;justify-content:flex-end;border-top:1px dashed #ac703d64;padding-top:8px}
+.film-actions button+button{background:#533047}
+.film-actions button:last-child{background:none;color:#9b3740}
+#reel-note,.reel-blank{font-size:clamp(13px,3.7vmin,16px);color:#ffdeb2;text-align:center;margin:0;line-height:1.55}
+.reel-blank{padding:23% 0}
+#r-souvenir{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:13px;max-width:94%;width:min(90%,354px)}
+#r-souvenir button{font-size:clamp(14px,4.1vmin,18px);padding:0 6px;min-height:39px}
+#r-souvenir button:nth-child(3){border-left:none;color:#a9f0dd}
+#r-souvenir button:nth-child(n+3){border-top:1px dashed #ffe1ad4a}
+#r-souvenir small{grid-column:1/3;text-align:center;font-size:clamp(11px,3.15vmin,13px);color:#ffe7cc;padding:5px 2px}
+#watch-bar:not([hidden]){font-size:clamp(13px,3.7vmin,17px);z-index:1}
+#coda,#coda canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#coda:not([hidden]){display:block;pointer-events:auto;z-index:5}
+#coda button{position:absolute;right:14px;top:calc(14px + var(--st));padding:11px 16px;border:1px solid #f9dca15e;border-radius:25px;background:#180f26bf;font-size:14px;color:#ffe7b5}
+@media(max-height:690px){#theatre{gap:9px;padding-top:calc(11px + var(--st))}#tag{bottom:calc(26% + var(--sb))}#title .reel-link{bottom:calc(32% + var(--sb))}#r-souvenir button{min-height:34px}#r-souvenir{margin-top:10px}}
+#theatre.on{z-index:3}
+#theatre:not(.on){visibility:hidden;transition:none}
 
 </style></head><body><canvas id="c"></canvas>
 <div class="lay" id="lay">
@@ -139,10 +259,17 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div id="tip"></div><div id="dzs"></div><div id="sub"></div><div id="card"><div class="a"></div><div class="b"></div><div class="c"></div></div>
  <button id="skip" class="pat sm">跳過</button>
   <div class="scr" id="title"><div id="tlens"></div><img id="logo" alt="打呼交響樂團" src="a/logo.webp"><p id="tag">把全台灣打呼的人，指揮成一個樂團</p>
-  <div id="tbtn"><button class="pat rd" id="b-start" style="--r:-1.5deg">開始失眠</button><button class="pat" id="b-cont" style="--r:1deg">回到床頭櫃</button></div><div id="tsm"><button class="pat sm bl" data-go="gal" style="--r:-1deg">鼾聲圖鑑</button><button class="pat sm" id="b-open" style="--r:.6deg">重看開場</button><button class="pat sm pk" data-go="set" style="--r:1.5deg">設定</button></div></div>
- <div class="scr" id="desk"><div id="items"></div><div id="dk"><button class="pat sm bl" data-go="gal" style="--r:-2deg">鼾聲圖鑑</button><button class="pat sm pk" data-go="set" style="--r:1deg">設定</button><button class="pat sm" data-go="title" style="--r:-1deg">標題</button></div></div>
- <div class="scr" id="pick"><div class="sheet"><div class="tape"></div><h3></h3><p class="tu"></p><p class="ds"></p><div class="wh"><button data-w="0"><img src="a/f_mo.webp" alt="">一個人</button><button data-w="1"><img src="a/f_mo.webp" alt=""><img src="a/f_ao.webp" alt="">兩個人</button></div><div class="df"><button data-h="0"><b>熟睡</b><span>大家睡很沉<br>第一次玩選這個</span></button><button data-h="1"><b>淺眠</b><span>音很多<br>一碰就醒</span></button></div><label class="st"><input type="checkbox" id="ck" checked><i></i><span id="ckt">要看劇情</span></label><div class="rw"><button class="pat sm" id="p-x" style="--r:-1deg">再想想</button><button class="pat rd" id="p-go" style="--r:1deg">出發</button></div></div></div>
- <div class="scr" id="res"><div class="form"><div class="hole"></div><div class="hd"></div><div class="bg"><span id="r-n">0</span><em>隻羊</em></div><p id="r-c"></p><div id="r-2"></div><dl></dl><div id="stamp"></div></div><div class="rw" id="r-b"></div></div>
+  <button class="reel-link" data-theatre="0">▶　夢境放映室</button><div id="tbtn"><button class="pat rd" id="b-start" style="--r:-1.5deg">開始失眠</button><button class="pat" id="b-cont" style="--r:1deg">回到床頭櫃</button></div><div id="tsm"><button class="pat sm mint" data-album>夢境相簿</button><button class="pat sm bl" data-go="gal" style="--r:-1deg">鼾聲圖鑑</button><button class="pat sm" id="b-open" style="--r:.6deg">重看開場</button><button class="pat sm pk" data-go="set" style="--r:1.5deg">設定</button></div></div>
+ <div class="scr" id="desk"><button class="reel-link" data-theatre="0">▶　夢境放映室</button><div id="items"></div><div id="dk"><button class="pat sm mint" data-album>夢境相簿</button><button class="pat sm bl" data-go="gal" style="--r:-2deg">鼾聲圖鑑</button><button class="pat sm pk" data-go="set" style="--r:1deg">設定</button><button class="pat sm" data-go="title" style="--r:-1deg">標題</button></div></div>
+ <div class="scr" id="relay"><div class="sheet">
+  <div class="tape"></div><h3>全家接唱</h3>
+  <p class="tu" id="relay-result"></p>
+  <div class="relay-keys"><span>媽媽<b>F</b></span><span>姊姊<b>J</b></span><span>爸爸<b>D</b></span><span>狗狗<b>K</b></span></div>
+  <p class="ds">中段接唱<br><small>按住姊姊，另一手點爸爸。<br>漏了長音也能接著敲低鼾。</small></p>
+  <div class="rw col"><button class="pat rd" id="relay-go">開始練習</button><button class="pat sm" id="relay-full">回第四關選單</button></div>
+ </div></div>
+ <div class="scr" id="pick"><div class="sheet"><div class="tape"></div><h3></h3><p class="tu"></p><p class="ds"></p><button hidden id="relay-try">♪　練習中段接唱　›</button><div class="wh"><button data-w="0"><img src="a/f_mo.webp" alt="">一個人</button><button data-w="1"><img src="a/f_mo.webp" alt=""><img src="a/f_ao.webp" alt="">兩個人</button></div><div class="df"><button data-h="0"><b>熟睡</b><span>大家睡很沉<br>第一次玩選這個</span></button><button data-h="1"><b>淺眠</b><span>音很多<br>一碰就醒</span></button></div><label class="st"><input type="checkbox" id="ck" checked><i></i><span id="ckt">要看劇情</span></label><div class="rw"><button class="pat sm" id="p-x" style="--r:-1deg">再想想</button><button class="pat rd" id="p-go" style="--r:1deg">出發</button></div></div></div>
+ <div class="scr" id="res"><div class="form"><div class="hole"></div><div class="hd"></div><div class="bg"><span id="r-n">0</span><em>隻羊</em></div><p id="r-c"></p><div id="r-2"></div><dl></dl><div id="stamp"></div></div><div id="r-souvenir"><button id="r-photos">謝幕紀念照</button><button id="r-replay">▶　重播演奏</button><button id="r-best">▶ 十秒精華</button><button id="r-save">☆ 收藏這場</button><small id="r-note"></small></div><div class="rw" id="r-b"></div></div>
  <div class="scr" id="fail"><h2></h2><p></p><div class="rw col"></div></div>
  <div class="scr" id="pause"><div class="sheet sm"><div class="tape"></div><h3>先別吵</h3><div class="rw col"><button class="pat rd" data-p="go">繼續</button><button class="pat" data-p="re">重來</button><button class="pat bl" data-p="desk">回床頭櫃</button></div></div></div>
  <div class="scr" id="gal"><div class="book"><div class="ghd"><h3>鼾聲圖鑑</h3><p id="g-c"></p></div><div id="g-l"></div></div><div id="g-d"><img alt=""><div><h4></h4><p></p></div><div id="keys"></div></div><button class="pat sm" id="g-x" style="--r:-1deg">闔上</button></div>
@@ -151,8 +278,36 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;to
  <div class="scr" id="news" style="pointer-events:none"><div id="np"><div class="nh"><span>民國不眠年十二月廿四日</span><b>晨起日報</b><span>零售十五元</span></div><h1></h1><h2></h2><div class="nb"><div class="ph"></div><div class="tx"></div></div></div></div>
  <div id="shout"></div>
 
+ <div class="scr" id="bows">
+  <div id="bow-label"></div>
+  <div id="bow-footer"><span id="bow-name"></span><button id="bow-skip">略過 ›</button></div>
+  <i id="bow-progress"></i>
+ </div>
+ <div id="watch-bar" hidden>
+  <span>演奏重播</span><button id="watch-pause">暫停</button><button id="watch-exit">回結算</button>
+  <i></i>
+ </div>
+ <div class="scr" id="dream-album" role="dialog" aria-modal="true" aria-labelledby="album-title">
+  <header><span id="album-count"></span><h2 id="album-title"></h2><button id="album-x" aria-label="關閉相簿">×</button></header>
+  <div id="album-grid"></div>
+  <div id="album-page">
+   <button data-step="-1" aria-label="上一張">‹</button>
+   <img id="album-picture" alt="">
+   <button data-step="1" aria-label="下一張">›</button>
+  </div>
+  <div id="album-actions"><button class="pat sm" id="album-index">全部照片</button><a class="pat sm rd" id="album-store" download>下載照片</a></div>
+  <p id="album-hint"></p>
+ </div>
+
+ <section class="scr" id="theatre" role="dialog" aria-modal="true" aria-labelledby="reel-title">
+  <header><div>打呼交響樂團　✦　深夜場</div><h2 id="reel-title">夢境放映室</h2><button id="reel-x" aria-label="關閉放映室">×</button></header>
+  <nav id="reel-tabs"><button>純欣賞</button><button>搞笑事件</button><button>我的收藏</button></nav>
+  <div id="reel-list"></div><p id="reel-note"></p>
+ </section>
+ <section id="coda" hidden><canvas></canvas><button>略過　›</button></section>
+
  <div class="vb" id="blk"><i>Z</i><i>z</i><i>z</i><u></u></div>
  <div id="load"><div class="z"><span>Z</span><span>z</span><span>z</span></div><p>正在鋪床　<u></u></p></div>
 </div>
 <script>(function(){var g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}if(g){var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}else{var p=document.querySelector('#load p');p.style.cssText='text-align:center;line-height:1.8';p.innerHTML='這個瀏覽器開不了 3D 畫面<br>換成 Chrome 或 Safari 再打開一次'}})()</script>
-<script src="g.js"></script></body></html>
+<script src="g.js?v=touch1"></script></body></html>

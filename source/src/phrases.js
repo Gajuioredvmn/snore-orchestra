@@ -1,0 +1,75 @@
+import {colour} from './expression.js';
+// 同一隻羊唱的音共用時間軸。音頭跟譜，尾巴只延續已經按出的音。
+const breaths=[0,.14,.14,.12,.20,.18,.095,.105,.13];
+
+export function groupNotes(g,until){
+  const song=g.st.song,notes=g.N,finish=until==null?Infinity:g.bm.T(until);
+  for(const [i,n] of notes.entries()){
+    if(n.T==null)continue;
+    if(notes[i-1]?.t===n.t||notes[i+1]?.t===n.t)n.pair=true;
+    const next=notes.find((x,k)=>k>i&&x.t>n.t+.002);
+    n.boundary=next?.t??finish;
+    if(!n.mh||!['tap','fl','ges','co','sw','hold'].includes(n.ty))continue;
+    const hold=n.ty==='hold';
+    const keyEnd=hold?Math.min(n.boundary,n.e):n.boundary;
+    // 長按遇到另一個鍵就維持單音。單獨長按時可以順著原譜轉音。
+    if(hold&&keyEnd<n.e-.001)continue;
+    if(hold&&n.next>=n.e-.004){
+      // 長按獨唱原本只送出單聲道乾聲。讓低音與和聲在手指壓住時回應。
+      if(song!==4)n.line={span:Math.min(n.md,keyEnd-n.t),linked:false};
+      continue
+    }
+    const turns=[];
+    let prev=n.t,end=n.t+n.md;
+    if(n.ty!=='sw'||n.k===3&&[7,8].includes(song))for(const q of g.mt){
+      if(q.t<=n.t+.003)continue;
+      if(q.t>=keyEnd-.004||turns.length===(hold?7:n.ty==='sw'?4:3))break;
+      // 慢板兩個緊連的音也可一起唱。較遠的音前面有休止就換氣。
+      if(q.t-n.t>(hold?n.e-n.t:1.065)||((q.t-n.t>.525||q.t-prev>.51)&&q.t-end>.075))break;
+      turns.push(q);prev=q.t;end=q.e
+    }
+    if(hold&&!turns.length)continue;
+    if(turns.length)n.turns=turns;
+    // 青羊只管自己那一聲低音。既有的白羊長音可以越過低音鍵，但不能再起音。
+    const last=turns.at(-1)||n;
+    let stop=keyEnd;
+    if(!hold&&song===4&&next?.voice&&end>stop&&last.next>stop){
+      stop=notes.find(x=>!x.voice&&x.t>=n.boundary)?.t??finish
+    }
+    const limit=Math.min(stop,last.next);
+    const linked=limit-end<=breaths[song]&&limit-end<=(end-prev)*1.1;
+    n.line={span:(linked?limit:end)-n.t,linked:linked&&!hold}
+  }
+}
+
+// 遲按時只縮短這一口的間隔，取樣本身永遠等速。譜面顯示也用同一比例。
+export function timing(n,gap){
+  const step=(n.ty==='hold'?n.e:n.boundary)-n.t,span=n.line?.span||0;
+  const window=n.harmony?Math.min(.74,step):span;
+  const scale=window>0?Math.min(1,gap/window):1;
+  const late=Number.isFinite(step)?Math.max(0,step-gap):0;
+  const end=span>step?span-late:span*scale;
+  const tail=n.line?.linked?Math.min(.036,end*.20):0;
+  return {scale,end,tail}
+}
+
+// 主音保持原錄音的起音與喉音。連音短暫交疊，跳音在原譜收尾處開始退弱。
+export function lead(wave,pcm,rate,offset,clip,at,room,written,v,tail,light=false,song,lane,q,focus,right){
+  const pos=Math.round(at*rate),src=Math.round((offset+clip[1])*rate);
+  const count=Math.min(wave.length-pos,Math.round(Math.min(clip[2],room+tail)*rate));
+  // 鼾聲的起音已有 9 毫秒吸氣。讓前一音在相接時仍保有氣流，
+  // 只在最後一段做弧形收音，跳音或休止保留原本的換氣。
+  const voice=colour(song,lane,q,pcm,src,count,rate,focus);
+  const fade=Math.min((tail?tail+.003:.052)*rate,count*.36);
+  const start=Math.max(0,Math.min(room,written)*rate);
+  const soft=light?.50:.32;
+  const slope=soft/Math.max(1,room*rate-start);
+  for(let k=0;k<count;k++){
+    const a=k<=start?1:1-Math.min(soft,(k-start)*slope);
+    const x=Math.min(1,(count-k)/fade);
+    const release=tail?x*(2-x):x*x*(3-2*x);
+    const x0=(voice?voice[k]:pcm[src+k])*v*a*release;
+    wave[pos+k]+=x0;
+    if(right)right[pos+k]+=x0
+  }
+}

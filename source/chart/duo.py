@@ -1,6 +1,5 @@
 # 雙人譜：從淺眠譜分給左右兩邊、補平衡、加「一起點」的大羊、換邊。輸出進 ch.json 的 D（熟睡）X（淺眠）與 o（誰管哪張床）
-import json,numpy as np
-C=json.load(open('/home/claude/snore/chart/ch.json')); M={s:json.load(open(f'/home/claude/snore/music/out/s{s}_mel.json')) for s in C}
+import numpy as np
 def clock(L):
     g=np.arange(0,L['beats']+16,1/48); q=np.interp(g,[x for x,_ in L['tempo']],[y for _,y in L['tempo']]); t=np.concatenate([[0],np.cumsum(60/q[:-1]/48)]); return lambda b: float(np.interp(b,g,t))
 def obj(a): return dict(b=a[0],ty=a[1],l=a[2],d=a[3],m=a[4],v=a[5],k=a[6],g=a[7],h=a[8])
@@ -12,13 +11,13 @@ def arr(x):
 CF={'1':dict(ph=8,co=[15.5,31,47,63,79,95,111,127,143,159,175,190],sw=[96,160]),
     '2':dict(ph=8,co=[15,35,52,71,83,107,115,135,151],sw=[74,134]),
     '3':dict(ph=8,co=[12,28,44,60,76,92,108,124,140,152,168,184,196],sw=[84,148]),
-    '4':dict(ph=16,co=[4,12,44,76,110,142,190,206,222,254,300,334,346],sw=[78,190]),
+    '4':dict(ph=16,co=[4,18,44,80,108,144,204,220,254,300,336,348],sw=[]),  # 客廳兩人固定左右，換邊原先會刪掉兩段主題
     '5':dict(ph=16,co=[34,50,66,98,130,146,162,178,194,242,258,274,302],sw=[132,196]),
     '6':dict(ph=8,co=[7,14,22,30,39.5,48,60,80,88,96,103.5],sw=[40,72]),
     '7':dict(ph=8,co=[6,16,23,31,38,53,69,78,87,102,113,123,137,145,153,160,177,186,193],sw=[72,130]),
     '8':dict(ph=8,co=[32,54,70,80,88,96,108,124,132,140,172,180,188,196,204,218,248,252,258],sw=[56,142])}
-SPEC=('sw','rub','ear','ges','foot','mash')
-def make(s,hard):
+SPEC=('sw','rub','ges','mash')
+def make(s,hard,C,M):
     cf=CF[s]; T=clock(M[s]); N=[obj(a) for a in C[s]['H']]; n3=s=='1'
     for x in N: x['t']=T(x['b']); x['e']=T(x['b']+x['d'])
     # 山大王：旋律一句一句輪給孟華（左）方琵（右）；鼓也分一點
@@ -60,7 +59,7 @@ def make(s,hard):
     if s=='3': lock+=[(T(q+.30)-.25,T(q+1.72)+.25) for q in(150,154,166,170,182,186)]
     for i,(a,z) in enumerate(brk):
         full=(z-a)>2
-        N=[x for x in N if not((full or x['l']==1) and x['ty'] in('tap','hold') and a<x['t']<z) and not(full and x['ty'] in('foot',) and a<x['t']<z)]
+        N=[x for x in N if not((full or x['l']==1) and x['ty'] in('tap','hold') and a<x['t']<z)]
     # 熟睡：每一邊的間隔拉開
     G=.23 if hard else .44; keep=[]; la=[-9,-9]
     pr=lambda x:(x['ty'] in SPEC)*9+(x['ty']=='fl')*6+(x['ty']=='hold')*4+x['v']+(abs(x['b']%1)<.01)*.8+(abs(x['b']%2)<.01)*.4+x['h']*.5
@@ -78,6 +77,7 @@ def make(s,hard):
     for b in cf['co']:
         best=None
         for q in mel:
+            if s=='4' and q[0]!=b: continue  # 保留合奏位置
             if abs(q[0]-b)>3.2*(2 if s in'45' else 1): continue
             t=T(q[0])
             if any(a<t<z for a,z in lock) or any(a-.1<t<z+.1 for a,z in brk): continue
@@ -88,14 +88,24 @@ def make(s,hard):
         if not best: continue
         _,q,t=best; N=[x for x in N if not(x['ty'] in('tap','fl') and abs(x['t']-t)<gp)]
         co.append(dict(b=q[0],ty='co',l=9,d=0,m=q[2],v=max(.75,q[3]),k=0,g=0,h=1,t=t,e=t,s=q[2]))
-    N=sorted(N+co,key=lambda x:(x['b'],x['l'])); L=T(M[s]['beats']); w=dict(tap=1,hold=2,sw=.6,rub=2,co=1,foot=.5,ear=2,ges=.5,fl=1.2,mash=2); W=[0,0]; R=[[],[]]
+    N=sorted(N+co,key=lambda x:(x['b'],x['l'])); L=T(M[s]['beats']); w=dict(tap=1,hold=2,sw=.6,rub=2,co=1,ges=.5,fl=1.2,mash=2); W=[0,0]; R=[[],[]]
     for x in N:
         sd=side(x)
         for q in((0,1) if sd is None else (sd,)): W[q]+=w[x['ty']]; R[q].append(x['t'])
     pk=[max(sum(1 for y in r if a<=y<a+4) for a in r)/4 for r in R]; mg=[min([b-a for a,b in zip(r,r[1:]) if b-a>.02 ]) for r in R]
     print(s,'淺眠' if hard else '熟睡','音符',len(N),'大羊',len(co),[round(c['b'],1) for c in co],'左右權重',[round(q) for q in W],'每秒',[round(len(r)/L,2) for r in R],'最密',pk,'最短',[round(q,2) for q in mg],'分界',own)
     return [arr(x) for x in N],own
-for s in C:
-    if s in CF: 
-        C[s]['D'],a=make(s,False); C[s]['X'],b=make(s,True); C[s]['o']={'D':a,'X':b}
-json.dump(C,open('/home/claude/snore/chart/ch.json','w'),separators=(',',':'))
+def add_duets(C,M):
+    for s in C:
+        if s in CF:
+            C[s]['D'],a=make(s,False,C,M)
+            C[s]['X'],b=make(s,True,C,M)
+            C[s]['o']={'D':a,'X':b}
+
+if __name__=='__main__':
+    # 雙人譜須從未加伴奏的旋律生成，避免把單人的低音羊當作主旋律。
+    if __package__:
+        from .charts import generate
+    else:
+        from charts import generate
+    generate()
