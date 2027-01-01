@@ -45,7 +45,7 @@ export default (basic) => ({
   init(st, set) {
     basic(st, set); st.S = set; st.J = set.by.xin; st.JB = set.C.body_xin; st.C4 = st.lanes.map((k) => set.C['body_' + k]); st.film = null; st.write = 0; st.jx = 0; st.stepAt = 0; st.sec = START; st.tickAt = -1; st.shake = 0;
     st.board = st.board || new Sheet(...BOARD, 1330, 483); st.clock = st.clock || new Sheet(CLOCK[0], CLOCK[1], CLOCK[2] - CLOCK[3], CLOCK[3] * 2, CLOCK[3] * 2, 384, 384, 1);
-    scene.add(st.board.mesh, st.clock.mesh); const j = st.J; j.wake = 1; j.lidT = .8; j.wT = 0; j.mood = -.05; st.was = -1; st.awake = [0, 0, 0, 0];
+    scene.add(st.board.mesh, st.clock.mesh); const j = st.J; j.wake = 1; j.lidT = .8; j.wT = 0; j.feel = -.05; st.was = -1; st.awake = [0, 0, 0, 0];
     const inv = new T.Matrix4().copy(j.h.M0).invert(); j.h.pv = new T.Vector3(AX[0], AX[1], 1.0).applyMatrix4(inv); j.h.pv.y = -.9;
   },
   tick(st, t, dt, bt, g) {

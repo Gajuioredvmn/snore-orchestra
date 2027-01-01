@@ -18,7 +18,7 @@ export default (basic) => ({
   set: 's22', song: 22, spr: art, lanes: ['zgn', 'mza', 'adi', 'jna'], tx: [-.38, -.125, .125, .38], co: [0, .05], ly: -.08,
   name: '末班飛機', mv: '第二十二樂章', tune: '華格納〈女武神的騎行〉', amb: 'train', ambG: .30, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => [C['body_' + k]], side: [-1, 1, -1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.60, .66, 0], bpm: 84,
+  light: [.60, .66, 0], bpm: 84, mercy: .78,
   dreams: { adi: ['adi_22z'], jna: ['jna_22z'], zgn: ['zgn_22z'] },
   dreamRamp: (b) => sm(129, 133, b) * sm(300, 290, b),
   singer: (b, m) => m < 70 ? 3 : m < 75 ? 0 : m < 80 ? 1 : 2,
@@ -33,10 +33,11 @@ export default (basic) => ({
     st.vy += (-st.y * 46 - st.vy * 5.5) * dt; st.y += st.vy * dt; st.shake *= Math.exp(-dt * 1.8); const q_ = (F.shake ?? 0) + st.shake, sx = (Math.sin(t * 31) + Math.sin(t * 23.7)) * .0016 * q_, tilt = Math.sin(t * .7) * .010 + Math.sin(t * 27) * .004 * q_;
     st.P.forEach((p, i) => { const s = Math.sin(bt * Math.PI * 2 / 3 + i * .8), up = Math.max(-.012, st.y) * (1 + .18 * Math.sin(i * 2.4)), d = s * .004 + sx; (p.wo || (p.wo = new T.Vector3())).set(d, 0, up); p.rT = s * .018 + tilt + st.vy * .10 * (i % 2 ? 1 : -1); const c = st.C4[i]; if (c) c.u.M.value.copy(_m.makeTranslation(d * .5, 0, Math.max(0, up) * .18)); });
     if (live && real) g.kick = Math.max(g.kick || 0, st.shake * .12);
-    if (!real) return;
+    if (!real) { for (let i = 0; i < 3; i++) if (st.S.C['hh' + i]) st.S.C['hh' + i].mesh.visible = false; return; }
     // 牽著的手：相鄰兩個人都按住才會出現
     const on = (i) => F.hold ? F.hold[i] : g && g.lanes && g.lanes[i] && g.lanes[i].hold && g.lanes[i + 1] && g.lanes[i + 1].hold || g && g.lanes && g.lanes[0]?.hold && g.lanes[3]?.hold ? 1 : 0;
-    for (let i = 0; i < 3; i++) { st.held[i] += ((on(i) ? 1 : 0) - st.held[i]) * (1 - Math.exp(-dt * (on(i) ? 16 : 5))); const a = st.held[i]; if (a < .03) continue; const o = plate(Q.set(AX[i], -.36, .585), {}); im({ k: 'warm22', x: o.x, y: o.y, s: .16 * (1 + .06 * Math.sin(t * 4)), a: .55 * a }); im({ k: 'held22', x: o.x + sx, y: o.y + .004, s: .050 * (1 + .18 * (1 - a)), r: Math.sin(t * 2 + i) * .03, a }); }
+    for (let i = 0; i < 3; i++) { st.held[i] += ((on(i) ? 1 : 0) - st.held[i]) * (1 - Math.exp(-dt * (on(i) ? 16 : 5))); const a = st.held[i]; if (a < .03) continue; const o = plate(Q.set(AX[i], -.36, .585), {}); im({ k: 'warm22', x: o.x, y: o.y, s: .11 * (1 + .06 * Math.sin(t * 4)), a: .30 * a }); }
+    for (let i = 0; i < 3; i++) { const c = st.S.C['hh' + i]; if (c) { c.mesh.visible = st.held[i] > .25; c.u.M.value.copy(_m.makeTranslation(sx * .5, 0, .010 * (1 - st.held[i]))); } }
     if (live) { const u = t - st.wa; if (u < 1) im({ k: 'air22', x: 0, y: .47, s: .066 * (1 + .3 * Math.exp(-u * 9)), a: sm(0, .08, u) * sm(1, .7, u), r: Math.sin(t * 44) * .02 * sm(.6, 0, u) }); }
   },
   onFail() {},

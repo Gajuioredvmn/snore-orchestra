@@ -10,6 +10,8 @@ export class Person{
   nose(o){const q=this.dir,k=.03;return this.h.pt(this.tip.x+q.x*k,this.tip.y+q.y*k,this.tip.z+q.z*k,o)}
   mouth(o){return this.h.pt(this.mo.x,this.mo.y,this.mo.z,o)}
   top(o){return this.h.pt(0,this.topY,.1,o)}
+  set feel(v){this.sT=Math.max(0,v)*.85;this.mood=Math.max(0,-v)*.7} // 正的＝高興，負的＝不高興（mood 自己是皺眉）
+  get feel(){return this.sT>0?this.sT/.85:-this.mood/.7}
   puff(v=1){this.hit=this.t;this.hv=v;this.kv-=1.5*v;this.yv+=(Math.random()-.5)*1.2*v}
   blast(v=1){this.rel=this.t;this.rv=v;this.kv-=3.4*v;this.hold=0}
   // 點錯只皺眉，漏拍才鬆開長音。兩者都不挪動頭部或鼻尖。

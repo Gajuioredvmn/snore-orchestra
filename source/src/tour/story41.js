@@ -24,7 +24,7 @@ export default {
     camTo({ z: 1.5, x: 0, y: .10 }, 1.6); await s.sleep(1.5);
     camTo({ z: 2.3, x: -.06, y: .14 }, 1.3); await s.sleep(1.2); const g = P('guan'); zz(g, 1.1); g.puff(1); snore('du', 62, { g: .8 }); sfx('whistle', .25, 1.1); await s.sleep(.9);
     await line('me_41f', null, { gap: .5 }); await line('ao_41a', null, { gap: .2 });
-    const x = P('xiang'); up(x, .5); await face(s, x, 1.7, 1.0, .9); x.look = [.8, .25]; x.mood = .5; await s.sleep(.9);
+    const x = P('xiang'); up(x, .5); await face(s, x, 1.7, 1.0, .9); x.look = [.8, .25]; x.feel = .5; await s.sleep(.9);
     camTo({ z: 2.3, x: -.06, y: .14 }, 1.1); await s.sleep(.9); await line('guan_41v', undefined, { gap: .8 });
     await face(s, x, 1.6, .8, .9); x.lidT = .4; await s.sleep(.6); x.lidT = 0; x.wake = 0; x.look = [0, 0]; x.puff(1.1); snore('yan', 38, { g: .8 }); await s.sleep(.9);
     camTo({ z: 1, x: 0, y: 0 }, 1.0); await line('ao_41b', null, { gap: .5 }); await line('me_41g', null, { gap: .7 }); await line('ao_41c', null, { gap: .2 });

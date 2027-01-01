@@ -27,7 +27,7 @@ export default (basic) => ({
   init(st, set) {
     basic(st, set); st.S = set; st.K = set.by.kai; st.bust = set.C.bust_kai;
     st.yw = Math.PI; st.yv = 0; st.rz = 0; st.fL = .95; st.page = 0; st.pageAt = -9; st.up = 0; st.film = 0; st.seen = -1; st.glare = 0;
-    const k = st.K; k.yaw = k.yT = Math.PI; k.yv = 0; k.wake = 0; k.lidT = 0; k.mood = .3; k.wT = 0;
+    const k = st.K; k.yaw = k.yT = Math.PI; k.yv = 0; k.wake = 0; k.lidT = 0; k.feel = .3; k.wT = 0;
     // 頭繞著椅柱轉：把椅柱換算到頭自己的座標
     const inv = new T.Matrix4().copy(k.h.M0).invert(); k.h.pv = new T.Vector3(AXIS[0], AXIS[1], 1.4).applyMatrix4(inv);
     k.h.pv.y = -.85;
@@ -59,7 +59,7 @@ export default (basic) => ({
     const sit = look >= 0 ? sm(.15, .55, u) * sm(3.75, 3.35, u) : 0;
     if (look >= 0 || st.sat) {
       st.P.forEach((p, i) => {
-        if (sit > .3) { p.wake = 1; p.lidT = 1.12; p.look = [0, .1]; p.wT = .1; p.mood = 0; p.nd = Math.max(0, Math.sin(PI * cl((u - 1.95 - i * .06) / .5))) * .16 + Math.max(0, Math.sin(PI * cl((u - 2.75 - i * .06) / .5))) * .16; }
+        if (sit > .3) { p.wake = 1; p.lidT = 1.12; p.look = [0, .1]; p.wT = .1; p.feel = 0; p.nd = Math.max(0, Math.sin(PI * cl((u - 1.95 - i * .06) / .5))) * .16 + Math.max(0, Math.sin(PI * cl((u - 2.75 - i * .06) / .5))) * .16; }
         else { p.wake = 0; p.lidT = null; p.nd = 0; p.look = [0, 0]; }
       });
       st.sat = sit > .3 ? 1 : 0;

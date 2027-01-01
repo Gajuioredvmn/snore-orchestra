@@ -20,14 +20,14 @@ export default {
   async outro(k, s, st, d) {
     const { A, G, P, line, camTo, face, sfx, snore, pop, where } = k; const j = d.J, a = P('an');
     d.film = { p: 7.55, still: 1 }; d.jx = -2.3; A.amb('lib', .4); G.lt = [.62, .66, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } await s.sleep(.9);
-    await line('me_14e', null, { gap: .6 }); sfx('door', .3, 1.5); j.look = [.3, -.1]; j.lidT = .95; j.mood = -.1; d.film = { p: 7.6, still: 1, x: .55 }; await s.sleep(4.6);
+    await line('me_14e', null, { gap: .6 }); sfx('door', .3, 1.5); j.look = [.3, -.1]; j.lidT = .95; j.feel = -.1; d.film = { p: 7.6, still: 1, x: .55 }; await s.sleep(4.6);
     camTo({ z: 1.35, x: .10, y: .08 }, 1.2); d.film = { p: 7.8, still: 1, x: .55, yaw: 0 }; await s.sleep(.6);
     for (let i = 1; i <= 16; i++) { d.film = { ...d.film, bow: i / 16 }; await s.sleep(.03); } await s.sleep(.9); for (let i = 15; i >= 0; i--) { d.film = { ...d.film, bow: i / 16 }; await s.sleep(.03); } d.film = { p: 7.9, still: 1, x: 1.15 }; await s.sleep(1.2);
     // 背後傳來一句
     { const o = where(a); camTo({ z: 1.7, x: o.x * .9, y: o.y * .55 }, .9); } await s.sleep(.8); await line('an_14a', a, { gap: .6 });
     camTo({ z: 1.5, x: .30, y: .10 }, .9); d.film = { ...d.film, yaw: -.5 }; j.lidT = 1.12; j.wT = .5; await s.sleep(.8); await line('lia_14a', j, { gap: .5 });
     { const o = where(a); camTo({ z: 1.7, x: o.x * .9, y: o.y * .55 }, .9); } await s.sleep(.5); a.puff(.6); snore('yan', 43, { g: .6 }); await s.sleep(.9); await line('an_14b', a, { gap: .7 });
-    camTo({ z: 1.5, x: .30, y: .10 }, .9); j.wT = .1; j.lidT = .8; j.mood = .7; await s.sleep(.6); await line('lia_14b', j, { gap: .6 }); await line('lia_14c', j, { gap: .3 }); await line('me_14f', null, { gap: .5 });
+    camTo({ z: 1.5, x: .30, y: .10 }, .9); j.wT = .1; j.lidT = .8; j.feel = .7; await s.sleep(.6); await line('lia_14b', j, { gap: .6 }); await line('lia_14c', j, { gap: .3 }); await line('me_14f', null, { gap: .5 });
     d.film = { p: 7.97, still: 1, x: 2.4 }; sfx('door', .35, 1.1); await s.sleep(2.2);
     // 螢幕一台一台變成「無異常」
     camTo({ z: 1.25, x: 0, y: .30 }, 1.1); await s.sleep(.7); for (let i = 1; i <= 8; i++) { d.film = { p: 7.97, still: 1, clear: i }; sfx('tick2', .5, 1 + i * .04); await s.sleep(.17); } await s.sleep(.8);

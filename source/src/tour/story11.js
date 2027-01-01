@@ -6,11 +6,11 @@ export default {
     for (const p of d.P) { awake(p, 0); p.lidT = .72; p.look = [0, -.35]; } x.wake = 1; x.lidT = .85; x.look = [0, 0];
     camSet({ z: 1.0 }); camTo({ z: 1.05, y: .05 }, 8); sfx('bell2', .35); await s.sleep(1.2);
     await face(s, x, 1.7, .9, .9); await line('ao_11a', null, { gap: .15 }); await line('xin_11a', x, { gap: .15 }); await line('ao_11b', null, { gap: .5 }); x.look = [.6, .1]; x.lidT = .6; await line('xin_11b', x, { gap: .6 }); x.look = [0, -.2];
-    await face(s, du, 1.6, .9, .9); du.look = [0, .05]; du.lidT = .95; await line('du_11a', du, { gap: .2 }); await line('me_11a', null, { gap: .2 }); du.mood = .6; await line('du_11b', du, { gap: .5 });
+    await face(s, du, 1.6, .9, .9); du.look = [0, .05]; du.lidT = .95; await line('du_11a', du, { gap: .2 }); await line('me_11a', null, { gap: .2 }); du.feel = .6; await line('du_11b', du, { gap: .5 });
     { const o = where(bu); camTo({ z: 1.55, x: o.x * .9, y: o.y * .55 }, .8); } bu.look = [-.7, 0]; bu.lidT = .75; await s.sleep(.4); await line('bui_11a', bu, { gap: .2 }); du.look = [.7, 0]; await line('du_11c', du, { gap: .2 }); bu.look = [0, .7]; await line('bui_11b', bu, { gap: .6 });
     // 開始考：秒針一格，倒一個
     camTo({ z: 1, x: 0, y: 0 }, .9); bu.look = du.look = [0, -.4]; await line('xin_11c', x, { gap: .7 });
-    for (const [i, id] of ['tih', 'du', 'tug', 'bui'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.mood = 0; await s.sleep(.35); p.puff(.9); snore(['bao', 'fan', 'mi', 'lun'][i], [60, 43, 67, 62][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.65); }
+    for (const [i, id] of ['tih', 'du', 'tug', 'bui'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.feel = 0; await s.sleep(.35); p.puff(.9); snore(['bao', 'fan', 'mi', 'lun'][i], [60, 43, 67, 62][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.65); }
     await line('me_11b', null, { gap: .4 });
     // 老師走過去
     const see = async (i, px) => { d.film = { x: px, xin: 1, run: 1 }; x.look = [0, -.5]; await s.sleep(.9); const p = d.P[i]; awake(p, 0); p.lidT = .62; p.look = [0, -.8]; x.nd = .12; await s.sleep(1.0); x.nd = 0; p.wake = 0; p.lidT = 0; p.look = [0, 0]; };
@@ -43,7 +43,7 @@ export default {
     for (const [i, id] of ['tih', 'tug', 'du'].entries()) { P(id).puff(.9); snore(['bao', 'mi', 'fan'][i], [60, 67, 40][i], { g: .6 }); pop(P(id), id, 1); await s.sleep(.7); }
     d.film = { x: 1.9, dy: 3.30, xin: 1, run: 1 }; await line('me_11f', null, { gap: .2 }); await line('ao_11e', null, { gap: .6 }); d.jx = 1.6; d.film = { x: 0, xin: 1, run: 1 };
     await face(s, bu, 1.6, .9, .9); awake(bu, 0); bu.lidT = .6; bu.look = [0, .2]; await s.sleep(.4); await line('bui_11c', bu, { gap: .3 }); await line('xin_11g', x, { gap: .6 });
-    bu.look = [0, 0]; await line('bui_11d', bu, { gap: .2 }); await line('ao_11f', null, { gap: .3 }); bu.mood = .6; await line('bui_11e', bu, { gap: .5 }); bu.lidT = .45; await line('bui_11f', bu, { gap: .4 });
+    bu.look = [0, 0]; await line('bui_11d', bu, { gap: .2 }); await line('ao_11f', null, { gap: .3 }); bu.feel = .6; await line('bui_11e', bu, { gap: .5 }); bu.lidT = .45; await line('bui_11f', bu, { gap: .4 });
     bu.wake = 0; bu.lidT = 0; bu.puff(.8); snore('lun', 62, { g: .6 }); pop(bu, 'bui', 1); await s.sleep(.8);
     // 她坐不下來，就站著睡
     camTo({ z: 1.08, x: 0, y: .05 }, 3); x.look = [0, -.5]; x.lidT = .35; await s.sleep(.9); x.lidT = 0; x.wake = 0; x.nd = .12; await s.sleep(.5); x.puff(.7); snore('zhen', 69, { g: .5 }); await s.sleep(.9); await line('xin_z1', x, { gap: 1.2 }); x.nd = 0;

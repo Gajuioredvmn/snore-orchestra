@@ -34,7 +34,7 @@ export default (basic) => ({
     // 三拍一個呼吸：吸一小節、吐一小節
     const ph = play ? (bt / 6) % 1 : (t / 4.6) % 1, br = .5 - .5 * Math.cos(ph * Math.PI * 2), k = 1 - st.q * .85;
     st.P.forEach((p, i) => { const z = br * .010 * k; (p.wo || (p.wo = new T.Vector3())).set(0, 0, z); p.rT = Math.sin(t * .5 + i * 1.3) * .012 * k; if (!p.wake) p.nd = .05 - br * .03; const c = st.C4[i]; if (c) c.u.M.value.copy(_m.makeTranslation(0, 0, z * .5)); });
-    { const w = st.W, u = t - st.bw, z = br * .008 * k; w.h.mesh.visible = !!real; if (st.WB) { st.WB.mesh.visible = !!real; st.WB.u.M.value.copy(_m.makeTranslation(0, 0, z * .6)); } (w.wo || (w.wo = new T.Vector3())).set(0, 0, z); if (!F.free) { w.lidT = t - st.mv < 1.6 ? .9 : H ? .25 : .5; w.look = t - st.mv < 1.6 ? [[-.7, -.25, .25, .7][cl(st.ml ?? 1, 0, 3)], -.5] : [0, -.35]; w.mood = t - st.mv < 1.6 ? -.2 : .3; }
+    { const w = st.W, u = t - st.bw, z = br * .008 * k; w.h.mesh.visible = !!real; if (st.WB) { st.WB.mesh.visible = !!real; st.WB.u.M.value.copy(_m.makeTranslation(0, 0, z * .6)); } (w.wo || (w.wo = new T.Vector3())).set(0, 0, z); if (!F.free) { w.lidT = t - st.mv < 1.6 ? .9 : H ? .25 : .5; w.look = t - st.mv < 1.6 ? [[-.7, -.25, .25, .7][cl(st.ml ?? 1, 0, 3)], -.5] : [0, -.35]; w.feel = t - st.mv < 1.6 ? -.2 : .3; }
       if (u < 3 && real) { const o = plate(Q.set(-.04, .72, 1.20), {}); for (let i = 0; i < 3; i++) { const v = (u - i * .35) / 2.2; if (v > 0 && v < 1) im({ k: 'ring', x: o.x, y: o.y, s: .03 + v * .22, a: .34 * (1 - v) ** 1.5, c: [1, .92, .66] }); } } }
     st.O.h.mesh.visible = !!real; if (st.OB) st.OB.mesh.visible = !!real; if (!F.free) { st.O.look = [Math.sin(t * .4) * .4, H ? -.3 : .0]; }
     if (!real) return;

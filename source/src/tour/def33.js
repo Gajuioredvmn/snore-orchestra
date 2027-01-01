@@ -42,7 +42,7 @@ export default (basic) => ({
     { const m = st.CK.mesh; m.visible = real; const l = L.wN.value * .62 + L.wL.value * .85 + L.wM.value; st.CK.u.c.value.set(l, l * .95, l * .86); face(st.CK, F.clock ?? (play ? Math.round(750 + cl(bt, 0, 226) / 226 * 149) : 750)); }
     // 沒蓋住：大家眼皮動一下
     if (play && e > .32 && e < 2 && st.gi >= 0 && st.ck !== st.gi) { st.ck = st.gi; if (st.cov < st.ht) { st.bad = t; } }
-    st.P.forEach((p, i) => { const s = Math.sin(bt * Math.PI + i * .8); p.rT = (p.rT || 0) * 0 + s * .022 + .03 * Math.exp(-e * 6) * Math.sin(e * 30 + i); if (play && !p.wake) { const b = t - st.bad; p.mood = b < .9 ? -.6 : 0; } });
+    st.P.forEach((p, i) => { const s = Math.sin(bt * Math.PI + i * .8); p.rT = (p.rT || 0) * 0 + s * .022 + .03 * Math.exp(-e * 6) * Math.sin(e * 30 + i); if (play && !p.wake) { const b = t - st.bad; p.feel = b < .9 ? -.6 : 0; } });
     if (!real) return;
     if (e < 1.2) { const o = plate(Q.set(...GG), {}), c = st.cov >= st.ht, q = c ? sm(0, .22, t - st.cov) : 0; im({ k: 'gong33', x: cl(o.x + .01, -.34, .36), y: o.y + .085 + e * .02, s: mix(.060 * (1 + .5 * Math.exp(-e * 12)), .030, q), a: sm(0, .03, e) * sm(1.2, .8, e) * (1 - q * .85), r: Math.sin(t * 46) * .05 * Math.exp(-e * 3) });
       if (e < .05 && st.rg !== st.ht) { st.rg = st.ht; for (let i = 0; i < 3; i++) emit({ k: 'ring', x: o.x, y: o.y, s: .03 + i * .012, s1: .13 + i * .06, life: .5 + i * .15, a: .55, c: [1, .84, .4] }); }

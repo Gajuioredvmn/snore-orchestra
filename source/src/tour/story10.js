@@ -23,7 +23,7 @@ export default {
   },
   async outro(k, s, st, d) {
     const { A, G, P, line, camTo, face, up, sfx, snore, zz, pop } = k; const j = P('ji');
-    d.film = { names: 4, all: 1, back: 0, x: 0, ji: 1 }; d.self = 0; A.amb('lib', .4); G.lt = [1.0, .45, 0]; j.lidT = .9; j.look = [0, 0]; j.mood = .1; await s.sleep(1.1);
+    d.film = { names: 4, all: 1, back: 0, x: 0, ji: 1 }; d.self = 0; A.amb('lib', .4); G.lt = [1.0, .45, 0]; j.lidT = .9; j.look = [0, 0]; j.feel = .1; await s.sleep(1.1);
     await face(s, j, 1.8, .9, .9); await line('ji_10c', j, { gap: .6 });
     camTo({ z: 1, x: 0, y: 0 }, .8); sfx('paper', .7); await s.sleep(.6); await line('ao_10c', null, { gap: .5 });
     await face(s, j, 1.9, .9, .9); j.look = [.5, -.6]; j.lidT = .7; await line('ji_10d', j, { gap: .3 }); await line('ao_10d', null, { gap: .6 });

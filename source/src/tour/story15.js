@@ -29,7 +29,7 @@ export default {
     camTo({ z: 1.55, x: -.12, y: .10 }, .9); w.lidT = .65; await s.sleep(.9); await line('ray_15f', w, { gap: .6 }); await line('lia_15c', l, { gap: 1.1 });
     // 蓋章
     camTo({ z: 1.75, x: -.12, y: -.12 }, .9); await s.sleep(.6); sfx('paper', .4, 1); d.form = d.tt; await s.sleep(.9); d.seal = d.tt; sfx('stamp', .8, 1); G.kick = .35; await s.sleep(1.2);
-    camTo({ z: 1.5, x: -.12, y: .08 }, .9); w.mood = .5; await line('ray_15g', w, { gap: .7 }); w.look = [0, -.3]; d.film = { ...d.film, yaw: undefined, nod: 0, rx: -.12, ry: -1.15 }; await s.sleep(1.5); d.film = { ...d.film, rx: 0, ry: 0 }; await s.sleep(1.5); d.film = { snd: 1, calm: 1 }; camTo({ z: 1.1, x: 0, y: .03 }, 1.2); await s.sleep(.9);
+    camTo({ z: 1.5, x: -.12, y: .08 }, .9); w.feel = .5; await line('ray_15g', w, { gap: .7 }); w.look = [0, -.3]; d.film = { ...d.film, yaw: undefined, nod: 0, rx: -.12, ry: -1.15 }; await s.sleep(1.5); d.film = { ...d.film, rx: 0, ry: 0 }; await s.sleep(1.5); d.film = { snd: 1, calm: 1 }; camTo({ z: 1.1, x: 0, y: .03 }, 1.2); await s.sleep(.9);
     await line('me_15c', null, { gap: .2 }); await line('ao_15d', null, { gap: .5 }); { const o = where(P('gong')); camTo({ z: 1.55, x: o.x * .9, y: o.y * .5 }, .9); } await line('me_15d', null, { gap: .2 }); await line('ao_15e', null, { gap: .6 }); P('gong').puff(1); snore('lun', 62, { g: .8 }); pop(P('gong'), 'gong', 1.2); await s.sleep(1.2);
   },
 };

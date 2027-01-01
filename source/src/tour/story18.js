@@ -19,9 +19,9 @@ export default {
     const { A, G, P, line, camTo, face, sfx, snore, pop, where, awake } = k; const n_ = P('sin'), j = P('jan');
     d.gone = 9; d.film = { lean: 0, rest: 1, stop: 1, snd: 1, name: '廟口站' }; A.amb('train', .12); G.lt = [.36, .90, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } awake(j, 0); j.lidT = .8; await s.sleep(1.2); await line('ann_18b', null, { gap: .7 });
     { const a = where(n_), b = where(j); camTo({ z: 1.55, x: (a.x + b.x) * .5, y: a.y * .55 }, 1.0); } j.look = [-.7, -.1]; await s.sleep(1.1); await line('me_18b', null, { gap: .5 });
-    awake(n_, .2); n_.lidT = 1.1; n_.wT = .8; n_.look = [.8, .2]; d.film = { ...d.film, rest: 0 }; sfx('gasp', .25, 1.2); await s.sleep(.6); await line('sin_18b', n_, { gap: .4 }); j.look = [.5, .1]; await s.sleep(.3); await line('jan_18b', j, { gap: .6 }); n_.wT = .1; n_.lidT = .9; await line('sin_18c', n_, { gap: .5 }); j.look = [-.3, 0]; await line('jan_18c', j, { gap: .7 }); n_.mood = .8; await line('sin_18d', n_, { gap: .6 });
+    awake(n_, .2); n_.lidT = 1.1; n_.wT = .8; n_.look = [.8, .2]; d.film = { ...d.film, rest: 0 }; sfx('gasp', .25, 1.2); await s.sleep(.6); await line('sin_18b', n_, { gap: .4 }); j.look = [.5, .1]; await s.sleep(.3); await line('jan_18b', j, { gap: .6 }); n_.wT = .1; n_.lidT = .9; await line('sin_18c', n_, { gap: .5 }); j.look = [-.3, 0]; await line('jan_18c', j, { gap: .7 }); n_.feel = .8; await line('sin_18d', n_, { gap: .6 });
     // 她下車了
     { const o = where(j); camTo({ z: 1.8, x: o.x * .95, y: o.y * .6 }, .8); } j.look = [0, 0]; await s.sleep(.8); d.gone = 11; for (let i = 0; i < 6; i++) { sfx('foot' + (i % 2), .22 - i * .03, 1.4); j.look = [-.3 - i * .1, .05]; await s.sleep(.36); } await s.sleep(.8); j.look = [0, .5]; await line('ao_18c', null, { gap: .3 }); await line('me_18c', null, { gap: .3 }); await line('ao_18d', null, { gap: .7 });
-    camTo({ z: 1.15, x: 0, y: .04 }, 1.6); j.look = [0, -.2]; j.mood = .7; await s.sleep(1.4); await line('jan_18d', j, { gap: 1.0 }); await line('ao_18e', null, { gap: .8 }); d.gone = 0;
+    camTo({ z: 1.15, x: 0, y: .04 }, 1.6); j.look = [0, -.2]; j.feel = .7; await s.sleep(1.4); await line('jan_18d', j, { gap: 1.0 }); await line('ao_18e', null, { gap: .8 }); d.gone = 0;
   },
 };

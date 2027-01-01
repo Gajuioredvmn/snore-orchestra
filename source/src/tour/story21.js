@@ -17,7 +17,7 @@ export default {
   },
   async outro(k, s, st, d) {
     const { A, G, P, line, camTo, face, sfx, snore, pop, where } = k; const m = P('kma');
-    d.film = { v: .9, eye: .8 }; d.frown = [0, 0, 0, 0]; A.amb('train', .16); G.lt = [.60, .62, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; p.mood = 0; } await s.sleep(1.2);
+    d.film = { v: .9, eye: .8 }; d.frown = [0, 0, 0, 0]; A.amb('train', .16); G.lt = [.60, .62, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; p.feel = 0; } await s.sleep(1.2);
     camTo({ z: 1.35, x: .10, y: .22 }, 1.3); await line('kle_21f', null, { gap: .5 }); await line('me_21b', null, { gap: .4 }); d.film = { v: .9, eye: 1, lx: .6 }; await line('kle_21g', null, { gap: .9 }); await line('ao_21c', null, { gap: .5 }); d.film = { v: .9, eye: .6, lx: 0 }; await line('kle_21h', null, { gap: .9 });
     // 大家都開得很慢
     camTo({ z: 1.1, x: 0, y: .06 }, 1.5); d.film = { v: .25, eye: .55 }; await s.sleep(1.2); d.P.forEach((p, i) => setTimeout(() => { p.puff(.9); pop(p, d.lanes[i], 1); }, i * 180)); snore('zhen', 60, { g: .8 }); await s.sleep(1.5); { const o = where(m); camTo({ z: 1.6, x: o.x * .9, y: o.y * .55 }, 1.1); } await s.sleep(.8); await line('kma_21b', m, { gap: .6 }); await line('kle_21i', null, { gap: .8 });

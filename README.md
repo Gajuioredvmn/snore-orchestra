@@ -26,6 +26,7 @@
 | [19](https://gajuioredvmn.github.io/snore-orchestra/#play-19) | 進香遊覽車 | 登札〈登山纜車〉 | 麥克風傳到誰誰就唱，唱完照箭頭撥給隔壁 |
 | [20](https://gajuioredvmn.github.io/snore-orchestra/#play-20) | 夜車 | 小約翰・史特勞斯〈雷電波爾卡〉 | 列車長停在誰前面，就往上撥，把票舉起來 |
 | [21](https://gajuioredvmn.github.io/snore-orchestra/#play-21) | 連假塞車 | 奧芬巴哈〈康康舞〉 | 後面一按喇叭，按住皺眉頭的小孩，摸到他睡回去 |
+| [22](https://gajuioredvmn.github.io/snore-orchestra/#play-22) | 末班飛機 | 華格納〈女武神的騎行〉 | 亂流把頭彈起來，落下時兩個人一起按住，把手牽好 |
 | [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 晚上七點垃圾車倒進巷子，往上撥把手上那包丟進去 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 

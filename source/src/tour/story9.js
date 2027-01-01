@@ -29,7 +29,7 @@ export default {
     A.amb('lib', .45); G.lt = [.3, .55, .55]; await s.sleep(.8); sfx('bell2', .6); d.page = 0;
     for (const id of d.lanes) up(P(id), .35);
     await face(s, P('cheng'), 1.6, .7, .9); P('cheng').look = [0, .1]; await line('cheng_o1', undefined, { gap: .5 });
-    await face(s, P('jia'), 1.5, .6, .9); P('jia').mood = .7; await line('jia_o1', undefined, { gap: .5 });
+    await face(s, P('jia'), 1.5, .6, .9); P('jia').feel = .7; await line('jia_o1', undefined, { gap: .5 });
     camTo({ z: 1, x: 0, y: 0 }, .7); await line('me_k6', null, { gap: .4 });
     // 莫眠把椅子轉過來：這次沒有反光
     d.film = 1; { const o = where(d.K); camTo({ z: 2.0, x: o.x * .8, y: o.y * .72 }, 1.0); } sfx('door', .5, 1.2); d.up = 1; d.K.lidT = 0; d.K.sT = .4; zz(d.K, 1.1);
@@ -43,7 +43,7 @@ export default {
     await line('me_9c', null, { gap: .2 }); await line('ao_9a', null, { gap: .2 }); await line('me_9d', null, { gap: .7 });
     // 賈班的手機亮了：帶到第十關
     const j = P('jia'); sfx('ring', .5); await s.sleep(.9); awake(j, .1); j.lidT = .8; j.look = [0, -.7]; await face(s, j, 1.7, .9, .9); await line('jia_9a', undefined, { gap: .4 }); j.look = [0, 0]; await line('jia_9b', undefined, { gap: .2 });
-    await line('ao_9b', null, { gap: .3 }); j.look = [0, -.5]; j.lidT = .55; await line('jia_9c', undefined, { gap: .7 }); await line('ao_9c', null, { gap: .2 }); j.mood = .6; await s.sleep(.9);
+    await line('ao_9b', null, { gap: .3 }); j.look = [0, -.5]; j.lidT = .55; await line('jia_9c', undefined, { gap: .7 }); await line('ao_9c', null, { gap: .2 }); j.feel = .6; await s.sleep(.9);
     d.up = 0;
   },
 };

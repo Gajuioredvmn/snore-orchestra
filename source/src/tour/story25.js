@@ -35,8 +35,8 @@ export default {
     // 垃圾車經過巷口
     camTo({ z: 1, x: 0, y: 0 }, .8); d.drive('pass', 1.3); A.box25(.30); sfx('horn', .4, 1.5); for (const p of d.P) p.look = [0, .7]; await s.sleep(2.2);
     sub('qing', TX.qing_25u[1]); { const v = say('qing_25u'); await s.line(v.d + .3); } sub('qing', TX.qing_25v[1]); { const v = say('qing_25v'); await s.line(v.d + .4); } sub(); d.drive('leave');
-    await face(s, P('xib'), 1.6, .7, .8); P('xib').look = [-.8, .1]; await line('xib_25u', undefined, { gap: .2 }); P('dab').look = [.8, .1]; P('dab').mood = .2; await line('dab_25u', undefined, { gap: .2 }); P('xib').mood = 1; G.kick = .4; await line('xib_25v', undefined, { gap: .6 });
+    await face(s, P('xib'), 1.6, .7, .8); P('xib').look = [-.8, .1]; await line('xib_25u', undefined, { gap: .2 }); P('dab').look = [.8, .1]; P('dab').feel = .2; await line('dab_25u', undefined, { gap: .2 }); P('xib').feel = 1; G.kick = .4; await line('xib_25v', undefined, { gap: .6 });
     const l = P('lin'); await face(s, l, 1.7, .7, .9); l.look = [0, 0]; await line('ltai_25p', undefined, { gap: .3 }); await line('me_25e', null, { gap: .2 }); await line('ltai_25r', undefined, { gap: .2 }); await line('me_25f', null, { gap: .6 });
-    l.mood = .5; await line('ltai_25t', undefined, { gap: .9 });
+    l.feel = .5; await line('ltai_25t', undefined, { gap: .9 });
   },
 };
