@@ -1,4 +1,5 @@
 import def9 from './tour/def9.js';
+import def10 from './tour/def10.js';
 import def17 from './tour/def17.js';
 import def25 from './tour/def25.js';
 import def41 from './tour/def41.js';
@@ -21,7 +22,7 @@ const own=pre=>(k,C)=>[C[pre+k]];
 const basic=(st,set)=>{st.S=set;st.P=st.lanes.map(k=>set.by[k]);st.path_=st.P.map((p,i)=>polyPath(set.m.paths[st.lanes[i]]));st.path=(i,u,o)=>st.path_[i](u,o);st.lump=()=>{};st.qs=st.P.map(p=>p.cl[0]);st.quilt=i=>st.qs[i]&&st.qs[i].dent?st.qs[i]:null;st.pick=byPath(st)};
 const ringCue=(g,n,x,y,s,c)=>{const r=n.t-g.t,a=sm(g.AP*.72,g.AP*.5,r)*(r>-.12?1:0);if(a<=0)return;const k=1+cl(r/.62,0,1.6)*1.5;im({k:'dash',x,y,s,r:g.t*1.4,a:a*.9,c});im({k:'ring',x,y,s:s*k,a:a*sm(1.1,.3,r)*.95+.05*a,c:Math.abs(r)<.07?[1,1,1]:c})};
 export const DEF={
- 9:def9(basic),17:def17(basic),25:def25(basic),41:def41(basic),
+ 9:def9(basic),10:def10(basic),17:def17(basic),25:def25(basic),41:def41(basic),
  // ---------------- 山屋 ----------------
  1:{set:'s1',song:1,spr:()=>gagArt(1),dreamRamp:b=>sm(23,32,b),lanes:['fan','zhen','xia'],tx:[-.30,0,.30],bx:[0,-.155,.155],ly:.06,name:'山屋通鋪',mv:'第一樂章',tune:'莫札特〈小夜曲〉',amb:'hut',ambG:1,o:{safe:[-.435,.435,-.74,.88],own:own('quilt_')},light:[1,.62,0],bpm:60,moonAt:[.034,.886,.058],moonBar:[.815,.8385],
   singer:(b,m)=>m>=83?2:m>=78?1:0,init:basic,

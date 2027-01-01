@@ -40,7 +40,10 @@ export default {
     for (const p of d.P) { p.look = [0, 0]; p.kv -= .9; } await line('all_q1', null, { gap: .5 });
     for (const p of d.P) { p.wake = 0; p.lidT = 0; p.wT = 0; } camTo({ z: 1.08, y: .03 }, 6);
     await line('ao_k5', null, { gap: .4 }); await line('me_k7', null, { gap: .3 }); await line('ao_k6', null, { gap: .7 });
-    await line('me_9c', null, { gap: .2 }); await line('ao_9a', null, { gap: .2 }); await line('me_9d', null, { gap: .9 });
+    await line('me_9c', null, { gap: .2 }); await line('ao_9a', null, { gap: .2 }); await line('me_9d', null, { gap: .7 });
+    // 賈班的手機亮了：帶到第十關
+    const j = P('jia'); sfx('ring', .5); await s.sleep(.9); awake(j, .1); j.lidT = .8; j.look = [0, -.7]; await face(s, j, 1.7, .9, .9); await line('jia_9a', undefined, { gap: .4 }); j.look = [0, 0]; await line('jia_9b', undefined, { gap: .2 });
+    await line('ao_9b', null, { gap: .3 }); j.look = [0, -.5]; j.lidT = .55; await line('jia_9c', undefined, { gap: .7 }); await line('ao_9c', null, { gap: .2 }); j.mood = .6; await s.sleep(.9);
     d.up = 0;
   },
 };

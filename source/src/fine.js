@@ -47,6 +47,7 @@ export function weave(g,j,hand=0){
   function seat(b,t,double){
     let best=null;
     for(const l of seats){
+      if(g.st.may&&!g.st.may(l,b))continue;                       // 這一關還沒輪到他
       const s=side(l,t);
       if(busy.some(([a,z,h,lane])=>a<t&&t<z&&(h===9||h===-2&&(lane===l||lane===9)||lane===l||h===s&&h>=0||s<0&&h!==-2)))continue;
       let cost=0,ok=true;

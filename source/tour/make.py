@@ -156,6 +156,8 @@ def add(C, melodies):
             miss = [x[:3] for x in line if not x[8]]
             if miss:
                 print('  沒對到旋律', n, mode, miss)
+            if getattr(s, 'STRICT', 0):          # 旋律休息的地方不留音符
+                line = [x for x in line if x[8]]
             C[key][mode], k = caiyin.enrich(key, mode, line, L)
             if hasattr(s, 'tune'):
                 s.tune(mode, C[key][mode], L)
