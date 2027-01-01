@@ -1,12 +1,12 @@
-import {chase} from './cinema.js';
+import {LAST,TOUR} from './tour.js';
 import {encounter,repeat} from './exchanges.js';
 import {props,visitors} from './effects.js';
 import {cue,accent,words,noises,captions} from './room.js';
-import {arc,distance} from './expression.js';
+import {arc} from './expression.js';
 // 標題卡的前奏、節拍、玩家定音與失控鼾聲分開。演奏時只讓節拍常駐。
 import {pull,pullJ} from './net.js';
-import {responseBank,shade,rally,inflection} from './answers.js';
-import {chorus} from './ensemble.js';
+import {responseBank,shade,inflection} from './answers.js';
+import {band} from './ensemble.js';
 import {timing,lead,clearTimbres} from './phrases.js';
 import {marchBuffer} from './march.js';
 import {phrasing} from './timbre.mjs';
@@ -85,13 +85,15 @@ export function sfx(k,g=1,rate=1,pan=0,when=0){
 }
 // ---- 鼾聲樂器 ----
 export const RG={fan:[38,61],zhen:[52,73],xia:[67,89],lai:[47,69],du:[55,77],cai:[57,79],ke:[74,95],hu:[38,61],meng:[48,71],fang:[33,56],yan:[33,57],ba:[36,59],ma:[55,76],jie:[62,85],dog:[48,73],baby:[72,93],mo:[41,64],wen:[53,75],bao:[40,63],lun:[60,82],tong:[70,92],yu:[38,61],mi:[43,66],lei:[64,87],bian:[50,73],hou:[55,77],gan:[43,66],guo:[62,84],liu:[67,89],ao:[62,85],mian:[36,59],jing:[58,81]};
-const iu=[];export const loadInst=async ks=>{for(const k of ks)if(RG[k]){AU['i_'+k]=await get(`i_${k}.mp3`);const j=iu.indexOf(k);if(j>=0)iu.splice(j,1);iu.push(k)}while(iu.length>9){const k=iu.shift();delete AU['i_'+k];drop(`i_${k}.mp3`)}}; // 手機記憶體：只留最近用到的九種
+// 巡迴關的新角色借用音色相近的鼾聲，不另外增加下載量
+const LEND={};for(const s of Object.values(TOUR))for(const k in s.people){LEND[k]=s.people[k][3];RG[k]=RG[LEND[k]]}
+const iu=[];export const loadInst=async q=>{const ks=q.map(k=>LEND[k]||k);for(const k of ks)if(RG[k]){AU['i_'+k]=await get(`i_${k}.mp3`);const j=iu.indexOf(k);if(j>=0)iu.splice(j,1);iu.push(k)}while(iu.length>9){const k=iu.shift();delete AU['i_'+k];drop(`i_${k}.mp3`)}}; // 手機記憶體：只留最近用到的九種
 export function fold(k,m){const[a,b]=RG[k];while(m>b)m-=12;while(m<a)m+=12;return m>b?m-12:m}
-export function snore(k,m,{q='s',g=1,when=0,pan=0,dur}={}){if(MU.on)return;const b=AU['i_'+k];if(!b||AU.mute)return;m=fold(k,m);let L=AU.I[k][q];if(!L||!L.length)L=AU.I[k].s;let j=L[0];for(const x of L)if(Math.abs(x[0]-m)<Math.abs(j[0]-m))j=x;const r=2**((m-j[0])/12),w=when||now(),s=src(b,w,j[1],dur?Math.min(dur*r,j[2]):j[2],r,g*AU.vol.sn,AU.sn,pan);if(dur&&dur*r<j[2]){const e=s.w+dur;s.n.gain.setValueAtTime(g*AU.vol.sn,Math.max(now(),e-.06));s.n.gain.linearRampToValueAtTime(.0001,e)}return s}
+export function snore(k,m,{q='s',g=1,when=0,pan=0,dur}={}){if(MU.on)return;k=LEND[k]||k;const b=AU['i_'+k];if(!b||AU.mute)return;m=fold(k,m);let L=AU.I[k][q];if(!L||!L.length)L=AU.I[k].s;let j=L[0];for(const x of L)if(Math.abs(x[0]-m)<Math.abs(j[0]-m))j=x;const r=2**((m-j[0])/12),w=when||now(),s=src(b,w,j[1],dur?Math.min(dur*r,j[2]):j[2],r,g*AU.vol.sn,AU.sn,pan);if(dur&&dur*r<j[2]){const e=s.w+dur;s.n.gain.setValueAtTime(g*AU.vol.sn,Math.max(now(),e-.06));s.n.gain.linearRampToValueAtTime(.0001,e)}return s}
 // 旋律用的打呼聲：每首歌一組，每顆音都錄在旋律真正的音高上，曲子才聽得出來
 export const TU={n:0,j:null,b:null,tr(b){let r=0;for(const[x,t]of(this.j&&this.j.tr)||[])if(b>=x-1e-6)r=t;return r}}; // tr：這一段旋律整個移到哪個八度唱
 export async function loadTune(n){
-  for(let i=1;i<=8;i++)if(i!==n)for(const bank of ['live','t'])drop(bank+i+'.mp3');
+  for(let i=1;i<=LAST;i++)if(i!==n)for(const bank of ['live','t'])drop(bank+i+'.mp3');
   rack.clear();clearTimbres();TU.n=0;TU.b=TU.j=null;
   try{
     const [b,j]=await Promise.all([get('live'+n+'.mp3'),json('live'+n+'.json'),responseBank(n,loadInst)]);
@@ -140,27 +142,18 @@ export function tune(l,m,{q='s',g=1,when=0,pan=0,dur,gap=Infinity,turn=null,comb
 }
 // 混音只寫入記憶體。播放器、殘響與漏拍收尾都留在真正命中的路徑。
 function render(turn,l,m,list,gap,dur,combo){
-  if(turn.reel!=null&&TU.n===7)return chase(AU,TU.b,TU.j,turn,l,timing(turn,gap),tier(combo));
   const J=TU.j;
   if(turn?.harmony&&TU.n===4&&J.family){
     const mix=marchBuffer(AU.ctx,TU.b,J,turn,l,gap,AU.solo,AU,TU,combo);
     return mix&&{...mix,pan:.81}
   }
   if(turn?.voice==='bass'&&J.res){
-    // 主旋律休息時可敲出的低聲部，取這一拍的原譜低音和同音八度。
+    // 主旋律休息時可敲出的低聲部，一口完整的呼嚕。
     if(AU.solo==='leads')return null;
-    const length=Math.min(gap,turn.md),rate=TU.b.b.sampleRate;
-    const mix=AU.ctx.createBuffer(1,Math.ceil(length*rate),rate),out=mix.getChannelData(0);
-    const raw=TU.b.b.getChannelData(0);
-    for(const [pitch,v,delay] of [[m,1,0],[m+12,.59,.024]]){
-      const clip=J.res[pitch];
-      if(!clip)continue;
-      const at=Math.round(delay*rate),off=Math.round((TU.b.o+clip[0])*rate);
-      const count=Math.min(out.length-at,Math.round(clip[1]*rate));
-      for(let k=0;k<count;k++)out[at+k]+=raw[off+k]*v*Math.min(1,(count-k)/(.043*rate))
-    }
-    rally(AU,TU,combo,turn,turn,l,0,length,.8,out);
-    return {buffer:mix,length,pan:.72}
+    const rate=TU.b.b.sampleRate,length=Math.min(gap+.25,turn.breath??.9);
+    const mix=AU.ctx.createBuffer(2,Math.ceil(length*rate),rate);
+    band.bass(TU,mix.getChannelData(0),mix.getChannelData(1),m,0,length,1.05);
+    return {buffer:mix,length,pan:.30}
   }
   return trill(turn,list,gap,dur,l,combo)
 }
@@ -169,18 +162,21 @@ function render(turn,l,m,list,gap,dur,combo){
 function trill(n,list,gap,dur,lane,combo){
   const tones=[n,...(n.turns||[])];
   const {scale:ratio,end,tail}=timing(n,gap);
-  const length=n.line?end+tail:Math.min(gap,phrasing(TU.n,dur,gap).end);
-  if(length<.012)return null;
+  const sung=n.line?end+tail:Math.min(gap,phrasing(TU.n,dur,gap).end);
+  if(sung<.012)return null;
+  // 低音和句尾的吐氣可以唱得比這一鍵長一點，不佔用下一鍵的主音。
+  const quiet=n.soloist!=null||AU.solo==='leads';
+  const under=quiet?0:n.low?.d||0,rest=quiet||n.ty==='hold'&&gap<n.e-n.t?0:Math.min(.6,(n.pause||0)-.05,Math.max(0,(n.boundary??1e9)-n.t-sung-.02));
+  const length=Math.max(sung,under,rest>.14?sung+rest:0);
   const bank=TU.b,rate=bank.b.sampleRate,data=bank.b.getChannelData(0);
   const buffer=AU.ctx.createBuffer(2,Math.ceil(length*rate),rate);
   const left=buffer.getChannelData(0),right=buffer.getChannelData(1);
-  const quiet=n.soloist!=null||AU.solo==='leads',voices=AU.solo!=='parts';
-  const s=TU.n, depth=distance(s,n.b);
+  const voices=AU.solo!=='parts',s=TU.n;
   for(const [i,q] of tones.entries()){
     const clip=list.find(x=>x[0]===q.T);
     if(!clip)continue;
     const at=(q.t-n.t)*ratio,next=tones[i+1];
-    const d=next?(next.t-q.t)*ratio:(n.line?end:length)-at;
+    const d=next?(next.t-q.t)*ratio:(n.line?end:sung)-at;
     const written=(i?q.e-q.t:n.md)*ratio;
     const v=(i?.92:1)*(.73+.27*q.v/n.v);
     const release=next?Math.min(.014,d*.2):tail;
@@ -195,25 +191,12 @@ function trill(n,list,gap,dur,lane,combo){
         lead(left,data,rate,bank.o,answer,at+join,d-join,d-join,v*.68,release,false,s,partner,q,AU.focus,right,overlap)
       }else lead(left,data,rate,bank.o,clip,at,d,written,v*.70,release,false,s,lane,q,AU.focus,right)
     }
-    if(quiet)continue;
-    const gain=v*depth*(n.ty==='co'||n.ty==='ges'?.45:n.pair?.72:1);
-    if(n.hush)continue;
-    const cinema=s===7&&q.b>=40&&q.b<130;
-    const backing=gain*(cinema?.70:1)*(n.rise&&!n.golden?.48+.52*n.rise:1);
-    shade(AU,TU,q,lane,at,d,backing,left,right);
-    rally(AU,TU,combo,n,q,lane,at,d,gain*(cinema?.65:1),left,right);
-    chorus(s,TU.j,lane,q,d,backing,(sample,delay,len,g,side)=>{
-      const dt=delay+(i?.014:0),pos=Math.round((at+dt)*rate);
-      const start=Math.round((bank.o+sample[0])*rate);
-      const count=Math.min(left.length-pos,Math.round(Math.min(d-dt,len,sample[1])*rate));
-      const fade=Math.min(.037*rate,count*.31);
-      const lv=g*Math.sqrt((1-side)*.5),rv=g*Math.sqrt((1+side)*.5);
-      for(let j=0;j<count;j++){
-        const x=data[start+j]*Math.min(1,(count-j)/fade);
-        left[pos+j]+=x*lv;right[pos+j]+=x*rv
-      }
-    })
+    if(quiet||n.hush)continue;
+    shade(AU,TU,q,lane,at,d,.62,left,right);
+    band(TU,n,q,lane,at,d,v,tier(combo),left,right)
   }
+  if(n.low&&!quiet)band.bass(TU,left,right,n.low.m,0,under,n.hush?.3:.6);
+  if(rest>.14)band.exhale(TU,left,right,lane,sung-.03,rest,.40);
   return {buffer,length,pan:.46}
 }
 function playMix({buffer,length},v,when,pan){
@@ -247,7 +230,7 @@ function lookup(n,l,gap,combo){
   const a=rack.get(n)?.get(l);
   if(!a||a.bank!==TU.b||a.ctx!==AU.ctx||a.grade!==tier(combo)||a.focus!==AU.focus||AU.solo)return;
   if(gap===a.gap)return a;
-  if(n.voice==='bass'&&!n.harmony)return gap>=n.md?a:null;
+  if(n.voice==='bass'&&!n.harmony)return gap+.25>=(n.breath??.9)?a:null;
   const {scale,end}=timing(n,gap);
   if((n.line||n.harmony)&&scale===1&&end===a.end)return a
 }
@@ -373,19 +356,13 @@ function trade(game,n,l){
     game.soloCue={l:n.soloist,t,d:Math.min(1.05,gap+.42)};
     const p=game.st.P[n.soloist];
     if(p&&l!==n.soloist)p.puff(.57);
-    // 連音中的細顫和收尾再咬一次都用同一人的原樣本。
-    if(!n.turns?.length&&n.ty==='tap'&&gap>.28){
-      pitched(n.soloist,n.T,gap*.47,.118,.52,game.pan(n.soloist));
-      if(gap>.47)pitched(n.soloist,n.T,gap*.73,.092,.40,game.pan(n.soloist))
-    }
   }
   const imitation=repeat(game,n,l);
   if(imitation&&volume&&n.T!=null){
     const {seat,delay,gap:spacing}=imitation;
-    const answer=pitched(seat,n.T,delay,Math.min(.255,spacing*.48),.79,game.pan(seat));
+    const answer=pitched(seat,n.T,delay,Math.min(.255,spacing*.48),.42,game.pan(seat));
     if(answer){
       game.echoCue={l:seat,t:t+delay,d:.39};
-      if(spacing<.38&&gap>delay+.16)pitched(seat,n.T,delay+spacing*.43,.1,.48,game.pan(seat))
     }
   }
   // 漏拍那個人的怪聲只留一個音頭，下一次按中才從隔壁傳回來。
@@ -439,7 +416,6 @@ function trade(game,n,l){
       // 這是士兵手機裡的錄音。巡房本人的表情、口令和尾奏照舊。
       fx('ring',0,.153,.73,.63,1.12);
       if(volume)phrase(yan.bank,w+.065,yan.pos,Math.min(yan.len/yan.speed,.27,gap-.06),.93*volume*scene,AU.sn,.65,yan.speed);
-      if(gap>.34&&volume)phrase(yan.bank,w+.247,yan.pos,Math.min(yan.len/yan.speed,.14,gap-.246),.74*volume*scene,AU.sn,.65,yan.speed);
       mark('phone');break
     }
     case 4:
@@ -587,7 +563,7 @@ export function runaway(k,pan=0,streak=1,roll=Math.random){
 export const MU={on:false,t0:0,L:[],buf:[],card:null};
 const mg=()=>AU.vol.mus;
 export const loadSong=async n=>{
-  for(let i=1;i<9;i++)if(i!==n){drop('curtain'+i+'.mp3');drop('pulse'+i+'.mp3')}
+  for(let i=1;i<=LAST;i++)if(i!==n){drop('curtain'+i+'.mp3');drop('pulse'+i+'.mp3')}
   MU.buf=[];
   const room=noises[n];
   if(n!==7&&n!==8)drop('visitors.mp3');
@@ -642,9 +618,9 @@ export const at=t=>MU.t0+t; // 歌曲時間 → 排程時間
 // ---- 環境音、配音 ----
 let am=null;export async function amb(k,g=1,f=1.2){if(am&&am.k===k){am.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),f/3);return}if(am){cut(am.s,k?f:.08);am=null}if(!k)return;const q={k};am=q;const b=await get(`amb_${k}.mp3`);if(am!==q)return;const L=b.b.duration-b.o-.1-.24;q.s=src(b,now()+.05,.22,0,1,0,AU.amb,0,[.22,.22+(AMB[k]||Math.floor(L))]);q.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),f/3)}
 const AMB={hut:12,train:9,barrack:10,home:10,hall:8,lib:10,store:10,cine:10,clinic:10};
-export async function loadVoice(k){try{for(const q of'12345')if(q!==k&&k!=='0'){delete AU['v_'+q];drop(`v_${q}.mp3`)}if(!AU.V)AU.V=await json('vo.json');return AU['v_'+k]=await get(`v_${k}.mp3`)}catch(e){return null}} // 配音載不到也要能玩
+export async function loadVoice(k){try{for(const q of Object.keys(AU).map(x=>x.match(/^v_(\d+)$/)?.[1]).filter(q=>q&&q!=='0'))if(q!==k&&k!=='0'&&!(k==='9'&&q==='8')){delete AU['v_'+q];drop(`v_${q}.mp3`)}if(!AU.V)AU.V=await json('vo.json');return AU['v_'+k]=await get(`v_${k}.mp3`)}catch(e){return null}} // 配音載不到也要能玩
 export function voice(id,{g=1,pan=0,when=0,inPlay=false,maxDuration=Infinity}={}){
-  if(MU.on&&(!inPlay||AU.solo||!AU.vol.vo||!(/^(yan_|[a-z]+_z|hao_n4[5-8]$)/.test(id))))return null;
+  if(MU.on&&(!inPlay||AU.solo||!AU.vol.vo||!(/^(yan_|kai_|all_|[a-z]+_z|hao_n4[5-8]$)/.test(id))))return null;
   let v=AU.V&&AU.V.L[id];if(!v||!AU.ctx)return null;if(!AU['v_'+v.f]&&AU.V.L[id+'@5'])v=AU.V.L[id+'@5'];// 可以只播放原錄音的完整首句，不改其他角色共用的語音庫。
   if(v.d>maxDuration)v={...v,d:maxDuration};
   const b=AU['v_'+v.f];if(!b)return{d:v.d,id,t0:now(),v};const s=AU.mute?null:src(b,when||now(),v.o,v.d,1,g*AU.vol.vo,AU.vo,pan);

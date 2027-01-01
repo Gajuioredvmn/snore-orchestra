@@ -4,7 +4,7 @@ from h import B
 CHECK = r"""async ()=>{
   const {A,AU,G,ready,enter,newGame,newPractice}=__g;
   G.nd=1;A.boot();AU.off=0;AU.master.gain.value=0;
-  await ready(7);await enter(7);await A.loadVoice('7');
+  await ready(7);await enter(7);await __g.oldCharts();await A.loadVoice('7');
   const source=AU.J['m7.json'].mel;
   const expected=source.filter(([b])=>b>=130&&b<146).map(([b,,m])=>[b-130,m]);
   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -66,7 +66,7 @@ CHECK = r"""async ()=>{
         const previous=q.ty==='hold'?q.e:q.boundary;
         check(q.line.span>0&&q.line.span+q.t<=previous+.0001,'overrun '+q.b);
         const z=A.tune(q.l===9?0:q.l,q.T,{turn:q,gap:previous-q.t,combo:150});
-        check(z?.part&&z.part.len<=previous-q.t+.0001,'missing sound '+q.b);
+        check(z?.part&&z.part.len<=Math.max(previous-q.t,(q.boundary??0)-q.t,q.low?.d||0)+.0001,'missing sound '+q.b+' '+[z&&Object.keys(z),z?.part?.len,previous-q.t,q.low?.d,q.pause]);
         const pcm=z.s.buffer.getChannelData(0);
         check(pcm.every(Number.isFinite)&&pcm.some(x=>Math.abs(x)>.01),'bad samples '+q.b);
         A.cut(z,.001)

@@ -25,7 +25,7 @@ def check_all():
     b = B(port=8157)
     try:
         b.js('()=>{__g.G.nd=1}')
-        for n in range(1,9):
+        for n in (1,2,3,4,5,6,7,8,9):
             for duo in (False, True):
                 for hard in (False, True):
                     mode = 'EHDX'[duo * 2 + hard]

@@ -208,12 +208,20 @@ def generate():
     if __package__:
         from .duo import add_duets
         from .family import add_family
+        from .caiyin import enrich,bass
     else:
         from duo import add_duets
         from family import add_family
+        from caiyin import enrich,bass
     melodies={str(n):M(n) for n in NS}
     R=build(melodies)
     C={str(n):{D:[[round(x['b'],3),x['ty'],x['l'],round(x['d'],3),x['m'],x['v'],x.get('k',0),x.get('g',0),x['hit']] for x in R[n][D]] for D in R[n]} for n in R}
+    # 採音：原本由前一下順便唱掉的旋律，還給玩家自己按。第四關另有家人的和聲譜，不動。
+    for song in C:
+        if song=='4':continue
+        for mode in 'EH':
+            C[song][mode],n=enrich(song,mode,C[song][mode],melodies[song])
+            print('採音',song,mode,'補',n)
     add_duets(C,melodies)
     add_family(C['4'], melodies['4']['mel'])
     # 淺眠單人以兩拇指完成同音齊奏。第三人由右側按鍵帶出，雙人譜保持原樣。
@@ -233,6 +241,16 @@ def generate():
                 assert not any(x[0]<=b<=x[0]+x[3] for x in line)
                 line.append([b,'tap',lane,0,h[2],.84,0,0,0,'bass'])
                 line.sort(key=lambda a:(a[0],a[2]))
+    for song in C:
+        if song=='4':continue
+        harmony=json.loads((CHART.parents[1]/f'music/breaths/h{song}.json').read_text())
+        for mode in 'EH':
+            C[song][mode],n=bass(song,mode,C[song][mode],melodies[song],harmony)
+            print('採低音',song,mode,'補',n)
+    import sys
+    sys.path.insert(0,str(CHART.parents[1]))
+    from tour.make import add
+    add(C,melodies)
     CHART.write_text(json.dumps(C,separators=(',',':')),encoding='utf8')
 
 if __name__=='__main__':

@@ -16,12 +16,13 @@ import {SP,emit,im,plate,AT,word} from './fx.js';
 import * as A from './audio.js';import {AU,MU,sfx,snore,voice} from './audio.js';
 import {Set as Stage,bg,words,headData,loadProps,WD} from './stage.js';
 import {DEF} from './defs.js';import {cl,sm,mix} from './rig.js';import {WN} from './duo.js';
-import {G,quality,camTo,camSet,enter,ready,newGame,newPractice,step,charts} from './main.js';
+import {G,quality,camTo,camSet,enter,ready,newGame,newPractice,step,charts,oldCharts} from './main.js';
 import {$,el,sub,dream,tip,show,hide,wait,black,store,NM} from './ui.js';
+import {TOUR,LAST,STAGES} from './tour.js';import TOURS,{CHAPTERS} from './tour/stories.js';
 import TX from './tx.json';import {prefetch} from './net.js';
 // 依網址直接試玩指定關卡，成績和解鎖只保留在這次試玩裡。
 const screenings=location.hash==='#theatre'||location.hash==='#finale';
-const previewLevel=screenings?8:['#family','#relay'].includes(location.hash)?4:Number(location.hash.match(/^#(?:play|practice)-([1-8])$/)?.[1]||0);
+const previewLevel=screenings?8:['#family','#relay'].includes(location.hash)?4:Number(location.hash.match(/^#(?:play|practice)-(\d+)$/)?.[1]||0);
 if(previewLevel)G.sv={seen:1,u:5,pg:previewLevel>=6?1:0,hand:G.sv.hand,smooth:G.sv.smooth,adapt:G.sv.adapt,reach:structuredClone(G.sv.reach||{}),speed:G.sv.speed,speaker:G.sv.speaker,guides:G.sv.guides,vibrate:G.sv.vibrate,v:{mus:1,sn:1,vo:1,scene:1,...G.sv.v},off:G.sv.off,man:G.sv.man,q:G.sv.q,focus:G.sv.focus,t1:1};
 const Q=new T.Vector3(),sv=G.sv;sv.r=sv.r||{};sv.u=sv.u||1;sv.v=sv.v||{mus:1,sn:1,vo:1};sv.g=sv.g||{};const save=()=>{G.sv=sv;if(!previewLevel&&!spectating)store.set(sv);document.body.classList.toggle('saved',!!sv.seen)};
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+(b-a)*Math.random();
@@ -32,7 +33,7 @@ let S=null;class Scene{constructor(){this.dead=false;this.w=[];S=this}
   poke(){const a=this.w.filter(o=>o.line);a.forEach(o=>o.r())}
   line(s){return new Promise((r,j)=>{if(this.dead)return j(new Skip);const o={line:1,r:()=>{clearTimeout(o.t);this.w=this.w.filter(x=>x!==o);r()},j};o.t=setTimeout(o.r,s*1000);this.w.push(o)})}
   tap(){return new Promise((r,j)=>{if(this.dead)return j(new Skip);const o={r:x=>{G.tap=()=>this.poke();this.w=this.w.filter(y=>y!==o);r(x)},j:e=>{G.tap=null;j(e)}};G.tap=(x,y)=>{o.r([x,y])};this.w.push(o)})}
-  kill(){if(this.dead)return;this.dead=true;for(const o of this.w){clearTimeout(o.t);o.j(new Skip)}this.w=[];sub();tip();hide('#news');G.tap=null;if(this.v&&this.v.s)A.cut(this.v.s,.1);if(this.oc)A.cut(this.oc,.3)}}
+  kill(){if(this.dead)return;this.dead=true;for(const o of this.w){clearTimeout(o.t);o.j(new Skip)}this.w=[];sub();tip();hide('#news');hide('#rx');G.tap=null;if(this.v&&this.v.s)A.cut(this.v.s,.1);if(this.oc)A.cut(this.oc,.3)}}
 async function play(fn,{skip=true}={}){if(AU.ctx)A.bgm(false);const s=new Scene();if(skip)show('#skip');G.tap=()=>s.poke();try{await fn(s)}catch(e){if(!(e instanceof Skip))throw e}finally{s.kill();hide('#skip');S=null;$('#dzs').innerHTML='';G.on.length=0;camSet({o:G.tw?G.tw.b.o:G.cam.o});A.duck(1);post.lid.value=0;post.gray.value=0}}
 const dur=t=>.9+t.length*.17;
 // 說一句：配音＋字幕＋對嘴
@@ -169,7 +170,7 @@ async function intro8(){await Promise.all([A.loadBase(),insts(['hou','gan','guo'
 async function outro8(s,st,d){insts(['mian','ao']);d.film=1;A.amb('clinic',.6);await s.sleep(.7);for(const k of d.lanes)up(P(k),.5);const j=d.J;awake(j,.3);j.lidT=.9;await line('hou_o1');P('gan').wT=.9;await line('gan_o1');{const o=plate(j.mouth(Q),{});camTo({z:1.6,x:o.x*.9,y:o.y*.6},.6)}j.mood=0;j.lidT=1.05;await line('hao_o2',j);j.lidT=.85;await s.sleep(.3);sfx('bell2',.8);await s.sleep(.5);await line('hao_o1',j);
   await shot('cb',[.46,.66,0],{cam:{z:1.0}});const mo=P('mo'),ao=P('ao'),dr=P('mian');awake(mo,.2);awake(ao,0);ao.lidT=.42;A.amb('clinic',.6);zz(dr,1.1);let t0=0;const sn=t=>{if(t>t0&&!dr.talk){t0=t+2.6;dr.puff(.7);snore('mian',43,{g:.55})}};G.on.push(sn);camTo({z:1.15,y:.04},10);mo.look=[.5,0];mo.yT=.2;await s.sleep(1.5);await line('me_j7');await line('mian_z1',dr);mo.look=[0,0];mo.yT=0;mo.lidT=1.05;await line('me_j8');ao.look=[-.3,0];await line('ao_j3');await line('ao_j4');ao.look=[0,0];await line('mian_z2',dr);await s.sleep(.3);await line('mian_z3',dr);mo.mood=0;mo.lidT=1.1;await s.sleep(.4);await line('me_j9');ao.lidT=.24;await line('ao_j5');ao.wake=0;ao.lidT=0;ao.wT=0;await s.sleep(1.1);G.on.splice(G.on.indexOf(sn),1);
   await face(s,ao,1.55,.9,.85);zz(ao,1.1);ao.puff(.9);snore('ao',76,{g:.9});sfx('door',.35);await s.sleep(1.5);ao.puff(.9);snore('ao',72,{g:.9});await s.sleep(1.1);camTo({z:1.35,x:plate(mo.mouth(Q),{}).x*.6,y:.02},.8);mo.look=[.55,0];mo.yT=.22;mo.mood=.5;await line('me_j10');await s.sleep(.6);mo.lidT=.8;mo.mood=.2;mo.sT=.6;await line('me_j11');mo.look=[0,0];mo.yT=0;await s.sleep(.9);
-  await shot('cc',[.40,.62,0],{cam:{z:1.0},black:.6});{const m2=P('mo'),dc=P('mian');awake(m2,0);m2.lidT=.58;awake(dc,.1);dc.lidT=.7;A.amb('store',1);camTo({z:1.12,y:.03},9);await s.sleep(.6);sfx('door',.9);await s.sleep(.7);await line('me_j12');dc.look=[-.4,0];dc.yT=-.15;dc.mood=0;await line('mian_o1');await s.sleep(.4);m2.look=[.5,0];m2.yT=.2;m2.mood=.5;await line('me_j13');await s.sleep(.6);await s.sleep(.55)}sv.end2=1;save()}
+  await shot('cc',[.40,.62,0],{cam:{z:1.0},black:.6});{const m2=P('mo'),dc=P('mian');awake(m2,0);m2.lidT=.58;awake(dc,.1);dc.lidT=.7;A.amb('store',1);camTo({z:1.12,y:.03},9);await s.sleep(.6);sfx('door',.9);await s.sleep(.7);await line('me_j12');dc.look=[-.4,0];dc.yT=-.15;dc.mood=0;await line('mian_o1');await s.sleep(.4);m2.look=[.5,0];m2.yT=.2;m2.mood=.5;await line('me_j13');await s.sleep(.7);await A.loadVoice('9');$('#rx').classList.add('on');sfx('paper',.9);await s.sleep(.8);await line('me_j14',m2,{gap:.5});await line('ao_j6',null,{gap:.9});hide('#rx')}sv.end2=1;save()}
 const sc=p=>{const o=plate(p.top(Q),{});return{x:((o.x-V.X)*V.S/V.a*.5+.5)*V.w,y:(.5-(o.y-V.Y)*V.S*.5)*V.h}};
 // ---- 收尾 ----
 async function morning(n,s){G.g=null;G.lt=[0,0,1.05];G.drT=0;sfx('rooster',.5);await s.sleep(1.4)}
@@ -178,7 +179,7 @@ async function outro(n){camTo({z:1,x:0,y:0,o:0},1.6);await play(async s=>{const 
   if(n===1){A.amb('hut',.6);await morning(1,s);sub('hut',TX.hut_o1[1]);const v=say('hut_o1');await s.line(v.d+.2);for(const p of st.P)up(p,.4);await line('fan_o1');await line('zhen_o1');P('xia').wT=1;P('xia').puff(1);await line('xia_o1');await shot('c1',[0,0,1.05],{cam:{z:1.2,y:.04}});const mo=P('mo');awake(mo,0);mo.lidT=.62;mo.mood=.2;await s.sleep(.5);await line('me_a1');mo.sT=.6;await line('me_a2');mo.sT=.2;await line('me_a3')}
   if(n===2){d.stop=1;d.sta=1;G.lt=[0,.4,1];sfx('horn',.6);sub('car',TX.car_s3[1]);const v=say('car_s3');await s.line(v.d+.3);const w=async(k,id,t)=>{up(P(k),t);await line(id)};await w('lai','lai_o1',1);await w('du','du_o1',.2);await w('ke','ke_o1',.6);const q=await shot('c2',[.1,.4,1],{cam:{z:1.08,y:.08}});q.C.leek1.mesh.visible=false;const mo=P('mo'),ca=P('cai');awake(mo,0,[.5,0]);mo.yT=.2;awake(ca,0,[-.5,0]);ca.yT=-.2;ca.sT=.8;await s.sleep(.4);await line('cai_o1');sfx('swish',.6);q.C.leek0.mesh.visible=false;q.C.leek1.mesh.visible=true;const o={x:-.16,y:.0};for(let i=0;i<8;i++)emit({k:'star',x:o.x+rnd(-.1,.1),y:o.y+rnd(-.05,.2),vy:.1,s:.016,life:.7,c:[.7,1,.5]});mo.look=[0,-.4];mo.yT=0;mo.wT=.3;await s.sleep(.9);mo.look=[0,0];await line('me_b5')}
   if(n===3){await morning(3,s);d.sleep=0;d.up=1;const y=d.yan;up(y,.4);y.mood=1;y.sT=0;y.lidT=null;for(const k of d.lanes)up(P(k),.2);sfx('stamp',.8);await line('yan_o1',y);P('hu').look=[0,-.4];await line('hu2_o1',P('hu'));y.mood=0;y.wT=.9;y.cT=0;await line('yan_o2',y);await s.sleep(.5);await shot('c3',[0,0,1.0],{cam:{z:1.15,x:-.12,y:.05}});const mo=P('mo');awake(mo,0);mo.sT=.8;await s.sleep(.3);await line('me_c7')}
-  if(n===6)await outro6(s,st,d);if(n===7)await outro7(s,st,d);if(n===8)await outro8(s,st,d);
+  if(n===6)await outro6(s,st,d);if(n===7)await outro7(s,st,d);if(n===8)await outro8(s,st,d);if(TOURS[n])await TOURS[n].outro(KIT,s,st,d);
   if(n===4){
     const baby=d.baby,o=plate(baby.mouth(Q),{});
     bg.u.tv.value=0;baby.lidT=0;baby.sT=.9;zz(baby);
@@ -203,7 +204,7 @@ async function ending(){await play(async s=>{A.amb('hall',1);await Promise.all([
   G.lt=[1,.10,0];camTo({z:1.5,y:-.02},5);mo.snT=0;let nt=0;G.on.push(t=>{if(t>nt){nt=t+2.4;mo.puff(.8);snore('mo',50,{g:.55});emit({k:'z3',x:.04,y:.30,vy:.10,vx:.03,s:.03,s1:.05,life:2,sway:[2,.05,0]})}});await s.sleep(2.2);
   $('#np h1').innerHTML='全場站著<br>指揮睡著';$('#np h2').textContent='打呼交響樂團一夕爆紅　安可聲不敢太大';$('.ph').style.backgroundImage='url(a/news2.webp)';$('.tx').textContent='昨晚音樂廳掌聲長達十二分鐘，全程以氣音進行。團長莫眠演出後於指揮台就寢，截稿前仍未醒來。家屬表示：「讓他睡。」院方已將椅子換硬。';show('#news');sfx('paper',1);voice('news_h2');await s.sleep(5.2);hide('#news');await s.sleep(.6)});sv.end=1;save();await credits(true)}
 const CASTA=[['mo','莫眠','指揮'],['fan','范統','低音號'],['zhen','甄會睡','中提琴'],['xia','夏一跳','短笛'],['lai','賴床','法國號'],['du','杜估','小號'],['cai','蔡籃','雙簧管'],['ke','柯艾','口哨'],['hu','胡嚕','低音鼓'],['meng','孟華','長號'],['fang','方琵','低音管'],['yao','姚亞','沙鈴'],['yan','嚴肅','低音長號'],['ba','莫吵','上低音號'],['ma','莫念','單簧管'],['jie','莫煩','長笛'],['baby','莫哭','三角鐵'],['dog','莫吠','薩克斯風'],['wen','溫書','豎笛'],['bao','鮑旨','大提琴'],['lun','倫雯','長笛'],['tong','童樺','鋼片琴'],['yu','余告','低音管'],['mi','包米華','定音鼓'],['bian','卞偉','中音號'],['lei','雷翩','英國管'],['hou','侯珍','中提琴'],['gan','甘茂','長號'],['guo','郭敏','第二小提琴'],['liu','劉畢水','三角鐵']];
-export const CR=()=>{const CAST=CASTA.filter(c=>(WH[c[0]]||0)<6||OP[WH[c[0]]]);return`<img class="cl" src="a/logo.webp" alt="打呼交響樂團">一齣給睡不著的人的喜劇<b>演出</b><div class="cast">${CAST.map(([k,n,p],i)=>`<div style="--d:${(i*.37%2.4).toFixed(2)}s"><img src="a/f_${k}.webp" alt=""><u>${n}</u><small>${p}</small></div>`).join('')}</div><div class="fl">${'<i></i>'.repeat(7)}</div>以及六十隻羊<b>曲目</b>莫札特《小夜曲》K. 525<br>宜蘭民謠〈丟丟銅仔〉<br>葛利格《皮爾金組曲》〈山大王的宮殿〉<br>老約翰・史特勞斯〈拉德茨基進行曲〉<br>貝多芬第九號交響曲〈快樂頌〉<br>柴可夫斯基《胡桃鉗》〈糖梅仙子之舞〉<br>${OP[7]?'羅西尼《威廉・泰爾》序曲<br>':''}${OP[8]?'貝多芬第五號交響曲〈命運〉<br>':''}巴達捷芙絲卡〈少女的祈禱〉<b>企劃</b>你<b>編劇　美術　程式　編曲</b>Claude<b>聲音素材</b><small>管弦樂取樣：Versilian Studios VSCO 2 Community Edition（CC0）<br>鼾聲與環境音：ESC-50 資料集中的 CC0 錄音（freesound.org）<br>樂譜：Mutopia、PDMX、Essen Folksong 公有領域資料<br>配音：VoxCPM2 語音合成<br>字型：粉圓、Dela Gothic One、Rampart One、佑字肅、霞鶩、芫荽（SIL OFL）</small><b>本遊戲沒有任何人被吵醒</b>除了你`};
+export const CR=()=>{const CAST=CASTA.filter(c=>(WH[c[0]]||0)<6||OP[WH[c[0]]]||c[3]&&cleared(c[3]));return`<img class="cl" src="a/logo.webp" alt="打呼交響樂團">一齣給睡不著的人的喜劇<b>演出</b><div class="cast">${CAST.map(([k,n,p],i)=>`<div style="--d:${(i*.37%2.4).toFixed(2)}s"><img src="a/f_${k}.webp" alt=""><u>${n}</u><small>${p}</small></div>`).join('')}</div><div class="fl">${'<i></i>'.repeat(7)}</div>以及六十隻羊<b>曲目</b>莫札特《小夜曲》K. 525<br>宜蘭民謠〈丟丟銅仔〉<br>葛利格《皮爾金組曲》〈山大王的宮殿〉<br>老約翰・史特勞斯〈拉德茨基進行曲〉<br>貝多芬第九號交響曲〈快樂頌〉<br>柴可夫斯基《胡桃鉗》〈糖梅仙子之舞〉<br>${OP[7]?'羅西尼《威廉・泰爾》序曲<br>':''}${OP[8]?'貝多芬第五號交響曲〈命運〉<br>':''}巴達捷芙絲卡〈少女的祈禱〉<b>企劃</b>你<b>編劇　美術　程式　編曲</b>Claude<b>聲音素材</b><small>管弦樂取樣：Versilian Studios VSCO 2 Community Edition（CC0）<br>鼾聲與環境音：ESC-50 資料集中的 CC0 錄音（freesound.org）<br>樂譜：Mutopia、PDMX、Essen Folksong 公有領域資料<br>配音：VoxCPM2 語音合成<br>字型：粉圓、Dela Gothic One、Rampart One、佑字肅、霞鶩、芫荽（SIL OFL）</small><b>本遊戲沒有任何人被吵醒</b>除了你`};
 async function credits(final){await black(true,.6);const c=$('#cr');c.innerHTML=CR();show('#cred');await black(false,.4);const h=c.offsetHeight+innerHeight,D=final?72:48;c.style.transition='none';c.style.transform='none';void c.offsetHeight;c.style.transition=`transform ${D}s linear`;c.style.transform=`translateY(${-h}px)`;
   await play(async s=>{await A.loadBase();const b=await A.get('credits.mp3').catch(()=>null);let m;if(b&&AU.ctx){const x=AU.ctx.createBufferSource();x.buffer=b.b;const g=AU.ctx.createGain();g.gain.value=.8*AU.vol.mus;x.connect(g);g.connect(AU.mus);x.start();m={s:x,n:g}}try{await s.sleep(D-1)}finally{if(m)A.cut(m,.8)}});hide('#cred');
   if(final){await play(async s=>{ // 彩蛋：垃圾車
@@ -217,7 +218,7 @@ function performing(){
 }
 let lastV=0;export function UI(n,mini){const d=DEF[n];const C=(id,gap=9)=>{const t=performance.now()/1000;if(mini||MU.on||!AU.vol.vo||t-lastV<gap)return;lastV=t;const v=say(id,null,{g:1.05});if(v.s)A.hush(v.d)};
   return{flash:(l,q)=>halo(d,l,q),man:!!sv.man,off:o=>{if(!sv.man){sv.off=o;save()}},dim:a=>{G.dT=a},light:a=>{G.lt=[...a]},cam:(c,t)=>camTo(c,t||1),shake(){G.g&&(G.g.kick=1.6)},tip:(h,s)=>tip(h,s),combo:k=>{const D=G.g&&G.g.D;if(k===25)C(D?'ao_d3':'me_go3');else if(k%50===0)C(k%100===0&&D?'ao_d3':'me_go4')},
-   say:(id,w)=>{lastV=performance.now()/1000;const p=w?d.S&&d.S.by[w]||P(w):null;const v=say(id,p,{g:1.3,inPlay:performing()||id.startsWith('yan_got')});if(v.s)A.hush(v.d);sub(v.x[0],v.x[1],v.d+.25)},
+   say:(id,w)=>{lastV=performance.now()/1000;const p=w?d.S&&d.S.by[w]||P(w):null;const v=say(id,p,{g:1.3,inPlay:performing()||/^(yan_got|kai_|all_)/.test(id)});if(v.s)A.hush(v.d);sub(v.x[0],v.x[1],v.d+.25)},
    shout:t=>{const e=$('#shout');e.textContent=t;e.classList.remove('on','gd');void e.offsetWidth;e.classList.add('on')},good:t=>{const e=$('#shout');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on','gd');sfx('gold',.6)},
    zz:i=>{const k=d.lanes[i],p=d.P[i],a=Object.keys(TX).filter(x=>x.startsWith(k+'_z'));if(!a.length||!p)return;const id=a[(G.g?.roll?.()??Math.random())*a.length|0];if(!mini&&!G.g?.watch&&!spectating)sv.g[id]=1;say(id,p,{g:1.25,inPlay:performing()});{const o=plate(p.mouth(Q),{});dream({x:((o.x-V.X)*V.S/V.a*.5+.5)*V.w,y:(.5-(o.y-.115-V.Y)*V.S*.5)*V.h},TX[id][1],2.2,p.side*-2,1)}},
    ready:()=>{const e=$('#shout');e.textContent='準備換邊';e.classList.remove('gd','on');void e.offsetWidth;e.classList.add('on','gd');sfx('tick',.9)},swap:s=>{const e=$('#shout');e.textContent='換邊！';e.classList.remove('gd','on');void e.offsetWidth;e.classList.add('on');sfx('boing',.7);sfx('swish',.9);lastV=performance.now()/1000;say('ao_d2',null,{g:1.1});document.body.classList.toggle('dsw',!!s);halves(1.9);G.kick=1},
@@ -279,6 +280,7 @@ async function screenTake(take,mode='record'){
     await enter(n);G.bpm=DEF[n].bpm;camSet({o:1});
     const ui=UI(n);
     ui.ready=ui.swap=ui.tip=ui.combo=ui.off=()=>{};
+    if(tape&&!(tape.layout>=9))await oldCharts();
     const g=current=newGame(n,hard,ui,duo,!!tape&&!tape.layout,tape?.hand||0,tape?(tape.layout||0):undefined);
     const data=tape||demonstration(g);
     playback(g,data);AU.off=data.off;
@@ -360,12 +362,12 @@ const calm=()=>{const d=G.def;if(d&&d.lump&&d.P){for(let i=0;i<d.lanes.length;i+
 const rank=s=>s>=930?'ZZZ':s>=780?'ZZ':s>=560?'Z':'z';
 const cm=R=>R.s>=985?'連羊都睡著了':R.s>=930?'管理員說沒聽過這麼整齊的':R.s>=780?'大家都睡得很香':R.s>=560?'有人翻了幾次身':'能撐完全場已經很了不起';
 async function results(n,hard,duo){
-  ({n,hard,duo}=cur);const R=cur.R,k=n+(duo?'d':'')+(hard?'h':'e'),o=sv.r[k]||{s:0},nw=R.s>o.s;if(nw)sv.r[k]={s:R.s,x:R.x};if(n<5&&sv.u<n+1){sv.u=n+1;sv.nu=n+1}award(n,R,sv);save();if(n<4)later('c'+(n+1),'s'+(n+1),n+1);else if(n===4)later('s5',5);else if(n===6&&OP[7])later('c9','s7',7);else if(n===7&&OP[8])later('ca','s8',8);const F=$('#res');
+  ({n,hard,duo}=cur);const R=cur.R,k=n+(duo?'d':'')+(hard?'h':'e'),o=sv.r[k]||{s:0},nw=R.s>o.s;if(nw)sv.r[k]={s:R.s,x:R.x};if(n<5&&sv.u<n+1){sv.u=n+1;sv.nu=n+1}award(n,R,sv);save();if(n>=8){const m=STAGES.find(x=>x>n);if(m)later('s'+m,m)}else if(n<4)later('c'+(n+1),'s'+(n+1),n+1);else if(n===4)later('s5',5);else if(n===6&&OP[7])later('c9','s7',7);else if(n===7&&OP[8])later('ca','s8',8);const F=$('#res');
   $('#r-b').replaceChildren();
   $('#r-souvenir').hidden=true;
   $('#r-replay').onclick=$('#r-photos').onclick=null;
   F.querySelector('.hd').innerHTML=`<span>${DEF[n].mv}　${DEF[n].name}</span><span>${duo?'雙人・':''}${hard?'淺眠':'熟睡'}</span>`;$('#r-c').textContent=cm(R)+(nw&&o.s?'（刷新紀錄）':'');{const e=$('#r-2'),D=R.D;e.innerHTML='';if(D){const d=D[0].s-D[1].s,lo=Math.abs(d)<=6?-1:d<0?0:1;e.innerHTML=`<div class="two">${D.map((q,i)=>`<div class="${i===lo?'lamp':''}" style="--p:${['#6fb4ff','#ff9a4c'][i]}"><img src="a/f_${['mo','ao'][i]}.webp" alt=""><b>${q.s}</b><small>最長連鼾 ${q.max}</small><small>漏掉 ${q.M}　點錯 ${q.W}</small></div>`).join('')}</div>`;$('#r-c').textContent='';e.innerHTML+=`<p class="vd">${lo<0?'差不到幾隻羊，一起去關燈':`${WN[lo]}少數了 ${Math.abs(d)} 隻，請去關燈`}</p>`}}
-  F.querySelector('dl').innerHTML=(R.D?[]:[['剛剛好',R.p],['命中',R.g],['漏掉',R.m],['最長連鼾',R.x],['吵醒',R.k+' 次'],...(n===3?[['被班長抓到',R.c+' 次']]:[])]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');const st=$('#stamp');st.classList.remove('on');st.textContent=rank(R.s);show('#res');F.scrollTop=0;sfx('paper',.7);
+  F.querySelector('dl').innerHTML=(R.D?[]:[['剛剛好',R.p],['命中',R.g],['漏掉',R.m],['最長連鼾',R.x],['吵醒',R.k+' 次'],...(n===3?[['被班長抓到',R.c+' 次']]:TOUR[n]&&DEF[n].haz?[['被抓到',R.c+' 次']]:[])]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');const st=$('#stamp');st.classList.remove('on');st.textContent=rank(R.s);show('#res');F.scrollTop=0;sfx('paper',.7);
   await new Promise(r=>{let t0=null;const f=ts=>{t0??=ts;const u=cl((ts-t0)/1300),v=Math.round(R.s*(1-(1-u)**3));$('#r-n').textContent=v;if(((ts/90)|0)%2===0&&u<1&&Math.random()<.3)sfx('baa'+(Math.random()*4|0),.16,rnd(.9,1.3),rnd(-.5,.5));u<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});st.classList.add('on');sfx('stamp',.9);if(duo)say('ao_d5');await wait(.35);
   $('#r-souvenir').hidden=false;
   $('#r-photos').textContent=photoReady()?'謝幕紀念照':'夢境羊相簿';
@@ -457,8 +459,29 @@ function relayMenu(result=null){
   hide('#pick');show('#relay')
 }
 const INTRO=[0,intro1,intro2,intro3,intro4,intro5,intro6,intro7,intro8];
+// 巡迴關的過場各自一個檔，這裡把演出的工具交給它們
+const KIT={A,AU,G,V,T,P,Q,DEF,TX,line,main,shot,awake,face,camTo,camSet,doze,sfx,shout,tip,drill,note,until,sv,save,pop,snore,sub,say,black,up,zz,emit,im,plate,rnd,pick,later,where:p=>plate(p.mouth(Q),{})};
+for(const n in TOURS)INTRO[n]=async()=>{const d=DEF[n];await Promise.all([A.loadBase(),insts(TOUR[n].cast),A.loadVoice(String(n))]);words(d.lanes.concat(TOUR[n].extras||[]),d.spr);await play(s=>TOURS[n].intro(KIT,s))};
+const cleared=n=>['e','h','de','dh'].some(x=>sv.r[n+x]);
+const openTo=()=>STAGES.find(n=>n>=8&&!cleared(n))??LAST;
+// 巡迴行程表：處方箋上的八十個家
+function route(){
+  const L=$('#route-list');L.replaceChildren();const top=openTo();
+  for(const [name,a,b] of CHAPTERS){
+    if(!STAGES.some(n=>n>=a&&n<=b))continue;
+    L.append(el('h4','',name));
+    for(const n of STAGES.filter(n=>n>=a&&n<=b)){
+      const on=n<=top&&(n<=8?cleared(n)||n<=sv.u:cleared(8)||!!previewLevel);
+      const r=[sv.r[n+'h'],sv.r[n+'e'],sv.r[n+'dh'],sv.r[n+'de']].filter(Boolean).sort((x,y)=>y.s-x.s)[0];
+      const b_=el('button','stop'+(on?'':' no')+(on&&!r?' new':''));
+      b_.append(el('i','',String(n)),el('span','',on?DEF[n].name:'還沒到'),el('small','',on?DEF[n].tune:''),el('u','',r?rank(r.s):''));
+      b_.disabled=!on;b_.onclick=()=>{sfx('paper',.7);hide('#route');ask(n)};L.append(b_)
+    }
+  }
+  show('#route');const f=L.querySelector('.new');f?.scrollIntoView({block:'center'})
+}
 export async function run(n,hard,story,duo=false){await black(true,.3);if(story){if(n===1){await prologue();sv.seen=1;save()}await INTRO[n]();if(n===1&&!sv.t1)await teach1()}else if(n===1&&!sv.t1)await teach1();
-  if(duo&&!sv.td)await teachDuo(n);let r=await perform(n,hard,duo);while(r==='ok'){if(story){await outro(n);story=false;await black(true,.3)}if(n===8){await epilogue();sv.end2=1;save();await black(true,.2)}if(!G.st||G.st.name!==DEF[n].set){await main(n,{li:RL[n]||[0,0,1]})}else{G.g=null;G.drT=n===5?1:0;G.lt=RL[n]||[0,0,1]}await black(false,.3);A.amb(DEF[n].amb,.5);const q=await results(n,hard,duo);if(q==='retry'){r=await perform(n,hard,duo);continue}
+  if(duo&&!sv.td)await teachDuo(n);let r=await perform(n,hard,duo);while(r==='ok'){if(story){await outro(n);story=false;await black(true,.3)}if(n===8){await epilogue();sv.end2=1;sv.rx=1;save();await black(true,.2)}if(!G.st||G.st.name!==DEF[n].set){await main(n,{li:RL[n]||[0,0,1]})}else{G.g=null;G.drT=n===5?1:0;G.lt=RL[n]||[0,0,1]}await black(false,.3);A.amb(DEF[n].amb,.5);const q=await results(n,hard,duo);if(q==='retry'){r=await perform(n,hard,duo);continue}
     if(q==='drill')r=q;
     break
   }
@@ -469,17 +492,17 @@ export async function run(n,hard,story,duo=false){await black(true,.3);if(story)
     cur=null;
     return relayPractice()
   }
-  if(r==='end')await outro(5);cur=null;awakeScreen(false);await desk()}
+  if(r==='end')await outro(5);cur=null;awakeScreen(false);await desk(n>8?1:undefined);if(n>8)route()}
 // ---- 床頭櫃 ----
 const IT={0:`<b>統一發票</b><u>大夜班　敖葉</u><br>茶葉蛋　1<br>安可場　白天也打呼`,6:`<div class="a"><b>借閱證</b><i>市立圖書館</i></div>莫眠<br>可借十冊　可睡一下午`,7:`<div class="a"><i>早場</i><b>威廉泰爾</b></div>蘋果末日<br>三廳　七排七號<br>附沙發一張`,8:`安眠診所<b>088</b>目前看診　003<br>前面還有　84 人`,1:`<b>睡不著山屋　床位單</b>姓名　<u>莫眠</u><br>床位　<u>通鋪四號（中間）</u><br>備註　<u>會打呼請自備耳塞</u>`,2:`<div class="a"><i>末班</i><b>區間車</b></div>3 車 4 座　不劃位但會睡死<br>當日有效　請自行下車`,3:`<b>教育召集令</b>莫眠　先生：<br>請攜帶私章、內褲五件<br>及良好睡眠<i>准予<br>失眠</i>`,4:`過年<br>回家<small>媽給<br>先別拆</small>`,5:`<b>敬邀</b>莫眠老師　再登本廳<br>椅子已換硬`};
 const GH=['','','width:50%;height:12%;right:3%;top:39.5%;--r:7deg','width:48%;height:14%;left:5%;top:50%;--r:4deg','width:27%;height:24%;right:9%;top:56%;--r:-9deg','width:56%;height:13%;left:20%;top:70.5%;--r:-2deg'];
-export async function desk(pg){pg=pg??(sv.pg||0);if(!OP.some(Boolean))pg=0;sv.pg=pg;save();await black(true,.3);$('#desk').classList.toggle('st2',!!pg);for(const q of['#title','#res','#fail','#hud','#gal'])hide(q);G.g=null;G.st=null;G.def=null;G.stop=true;A.stop(.2);A.amb('hut',.35);A.bgm(true);tip();sub();const I=$('#items');I.innerHTML='';for(let n=pg?6:1;n<=(pg?8:5);n++){if(pg?OP[n]:n<=sv.u){const b=el('button',`it i${n}`+(sv.nu===n?' new':''),IT[n]);const r=[sv.r[n+'h'],sv.r[n+'e'],sv.r[n+'dh'],sv.r[n+'de']].filter(Boolean).sort((a,b)=>b.s-a.s)[0];if(r)b.append(el('span','rk',rank(r.s)));b.onclick=()=>{sfx('paper',.7);ask(n)};I.append(b)}else if(!pg){const g=el('div','gh');g.style.cssText=GH[n];I.append(g)}}if(!pg&&OP.some(Boolean)){const b=el('button','it i0'+(sv.s2?'':' new'),IT[0]);b.onclick=()=>{sfx('door',.7);sv.s2=1;desk(1)};I.append(b)}$('#dk [data-go=title]').textContent=pg?'床頭櫃':'標題';if(sv.nu){setTimeout(()=>sfx('paper',1),350);sv.nu=0;save()}show('#desk');await black(false,.35)}
-let pk=null;function ask(n){section=0;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','騎兵快板・爆米花失竊案','號碼由左至右是 45 到 48'][n];P_.querySelector('.ds').append(el('br'),el('small','',[
+export async function desk(pg){pg=pg??(sv.pg||0);if(!OP.some(Boolean))pg=0;sv.pg=pg;save();await black(true,.3);$('#desk').classList.toggle('st2',!!pg);for(const q of['#title','#res','#fail','#hud','#gal'])hide(q);G.g=null;G.st=null;G.def=null;G.stop=true;A.stop(.2);A.amb('hut',.35);A.bgm(true);tip();sub();const I=$('#items');I.innerHTML='';for(let n=pg?6:1;n<=(pg?8:5);n++){if(pg?OP[n]:n<=sv.u){const b=el('button',`it i${n}`+(sv.nu===n?' new':''),IT[n]);const r=[sv.r[n+'h'],sv.r[n+'e'],sv.r[n+'dh'],sv.r[n+'de']].filter(Boolean).sort((a,b)=>b.s-a.s)[0];if(r)b.append(el('span','rk',rank(r.s)));b.onclick=()=>{sfx('paper',.7);ask(n)};I.append(b)}else if(!pg){const g=el('div','gh');g.style.cssText=GH[n];I.append(g)}}if(!pg&&OP.some(Boolean)){const b=el('button','it i0'+(sv.s2?'':' new'),IT[0]);b.onclick=()=>{sfx('door',.7);sv.s2=1;desk(1)};I.append(b)}if(pg&&(cleared(8)||previewLevel>8)){const b=el('button','it irx'+(cleared(9)?'':' new'),'<b>處方箋</b>莫眠　每晚一次<i>80 home</i><small>安眠醫師　眠</small>');b.onclick=()=>{sfx('paper',.7);route()};I.append(b)}$('#dk [data-go=title]').textContent=pg?'床頭櫃':'標題';if(sv.nu){setTimeout(()=>sfx('paper',1),350);sv.nu=0;save()}show('#desk');await black(false,.35)}
+let pk=null;function ask(n){section=0;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','騎兵快板・爆米花失竊案','號碼由左至右是 45 到 48'][n]??TOUR[n].pick[0];P_.querySelector('.ds').append(el('br'),el('small','',[
     '','羊到圈就點整顆頭，橘羊按到「放！」','從第一隻滑到最後一隻，換向再滑回來',
     '磨牙按住左右搓，或按住 K 交替按 ← →','點頭就能唱，同拍用兩指，長音按住',
     '箭頭進圈就揮，橘羊按到「放！」','館員探頭時，等泡泡碰到圈再點',
     '橘羊一起按到「放！」，大羊爆開再連點','到拍點數字羊，也可點同號的人'
-  ][n]));$('#ckt').textContent=n===1?'要看劇情（從開場播起）':'要看劇情';$('#ck').checked=!sv.r[n+'e']&&!sv.r[n+'h']&&!sv.r[n+'de']&&!sv.r[n+'dh']||!!sv.sty;pk.d=sv.d?1:0;seg();show('#pick')}
+  ][n]??TOUR[n].pick[1]));$('#ckt').textContent=n===1?'要看劇情（從開場播起）':'要看劇情';$('#ck').checked=!sv.r[n+'e']&&!sv.r[n+'h']&&!sv.r[n+'de']&&!sv.r[n+'dh']||!!sv.sty;pk.d=sv.d?1:0;seg();show('#pick')}
 const seg=()=>{
   $('#pick-hand').hidden=!!pk.d;
   $('#pick-hand').value=String(sv.hand||0);
@@ -490,11 +513,13 @@ const seg=()=>{
   if(pk.n===5)$('#pick .ds small').textContent=pk.d?'左右一起揮，鍵盤用 WASD 和方向鍵':'箭頭進圈就揮，鍵盤用方向鍵';
   document.querySelectorAll('.df button').forEach(b=>b.classList.toggle('on',+b.dataset.h===pk.h));document.querySelectorAll('.wh button').forEach(b=>b.classList.toggle('on',+b.dataset.w===pk.d));const s=document.querySelectorAll('.df span');s[0].innerHTML=pk.d?'一人管一半的床<br>大羊要一起點':'大家睡很沉<br>第一次玩選這個';s[1].innerHTML=pk.d?'固定左右<br>輪流接快音':'音很多<br>一碰就醒'};
 // ---- 圖鑑 ----
+for(const n in TOUR)for(const k in TOUR[n].people)CASTA.push([k,...TOUR[n].people[k].slice(0,2),+n]);
 const WH={fan:1,zhen:1,xia:1,lai:2,du:2,cai:2,ke:2,hu:3,meng:3,fang:3,yao:3,yan:3,ba:4,ma:4,jie:4,dog:4,baby:4,wen:6,bao:6,lun:6,tong:6,yu:7,mi:7,lei:7,bian:7,hou:8,gan:8,guo:8,liu:8};
 const GL=[['fan','范統','夢裡永遠在點餐。音域：低音號到地板。'],['zhen','甄會睡','髮捲是她的共鳴箱，買一送一。'],['xia','夏一跳','門牙缺縫，天生的短笛。被自己的鼾聲嚇醒過。'],['lai','賴床','鼾聲裡聽得出 KPI。'],['du','杜估','會在每一小節的第四拍點頭。'],['cai','蔡籃','八十歲，顫音是歲月給的。'],['ke','柯艾','身高一八八，打呼像小貓。請保密。'],['hu','胡嚕','有人以為是坦克車。'],['meng','孟華','睡著還在答數，節奏感全連最好。'],['fang','方琵','不是他。真的不是他。'],['yao','姚亞','用臼齒打沙鈴的工程師。'],['yan','嚴肅','站著也能睡的低音長號。他本人不知道。'],['ba','莫吵','唯一比電視大聲的東西。'],['ma','莫念','鼾聲是連音，中間不換氣。'],['jie','莫煩','高音一飆，連狗狗都想跟唱。'],['dog','莫吠','會跟著救護車唱二部。'],['baby','莫哭','奶嘴一吸一放，全團最準。'],['mo','莫眠','終於睡著的那天才錄到。'],['wen','溫書','讀到第一頁就睡著，三年都是第一頁。'],['bao','鮑旨','報紙是他的棉被，頭版最保暖。'],['lun','倫雯','夢裡也在按存檔。'],['tong','童樺','故事講到一半，換她講夢話。'],['yu','余告','看過的電影只剩片名，打呼倒是很完整。'],['mi','包米華','爆米花是他的枕頭，甜的那一邊比較軟。'],['bian','卞偉','每一部片，都從片尾開始看。'],['lei','雷翩','帶了三包面紙，睡到散場一張沒用。'],['hou','侯珍','早上五點來排隊。看診三分鐘，睡覺三小時。'],['gan','甘茂','他說他沒有感冒。鼻子說有。'],['guo','郭敏','對貓過敏，對花過敏，對早起最過敏。'],['liu','劉畢水','看到針筒會哭。看到醫生睡著，就不哭了。']].filter(g=>(WH[g[0]]||0)<6||OP[WH[g[0]]]);
+for(const n in TOUR)for(const k in TOUR[n].people){WH[k]=+n;GL.push([k,TOUR[n].people[k][0],TOUR[n].people[k][2]])}
 let gs='fan';async function gallery(){show('#gal');G.stop=false;await A.loadBase();const L_=$('#g-l');L_.innerHTML='';const has=k=>k==='mo'?sv.end:['e','h','de','dh'].some(x=>sv.r[WH[k]+x]);let c=0;for(const[k,n]of GL){const h=has(k);c+=h?1:0;const b=el('button',(h?'':'no')+(k===gs?' on':''),`<img src="a/f_${k}.webp" alt=""><span>${h?n:'還沒聽過'}</span>`);b.onclick=()=>{if(!h){sfx('back',.6);return}gs=k;L_.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');gd()};L_.append(b)}$('#g-c').textContent=`收集 ${c}／${GL.length}`;if(!has(gs))gs=(GL.find(g=>has(g[0]))||[''])[0];gd()}
 async function gd(){const g=GL.find(g=>g[0]===gs),D=$('#g-d');if(!g){D.querySelector('img').src='';D.querySelector('h4').textContent='先去聽一場';D.querySelector('p').textContent='演完一個樂章，那一床的人就會進圖鑑。';return}D.querySelector('img').src=`a/f_${gs}.webp`;D.querySelector('h4').textContent=g[1];D.querySelector('p').textContent=g[2];if(gs!=='yao')await A.loadInst([gs]);else await A.loadGrit();tone(3)}
-const SCALE=[0,2,4,5,7,9,11,12];function tone(i){const k=gs;if(!k)return;const im_=$('#g-d img');im_.style.transform='scale(1.12)';setTimeout(()=>im_.style.transform='',110);if(k==='yao'){A.grind(i,0,1.06);return}const r=A.RG[k];if(AU['i_'+k])snore(k,r[0]+((r[0]%12)?12-r[0]%12:0)+SCALE[i],{g:.95})}
+const SCALE=[0,2,4,5,7,9,11,12];function tone(i){const k=gs;if(!k)return;const im_=$('#g-d img');im_.style.transform='scale(1.12)';setTimeout(()=>im_.style.transform='',110);if(k==='yao'){A.grind(i,0,1.06);return}const r=A.RG[k];if(A.RG[k])snore(k,r[0]+((r[0]%12)?12-r[0]%12:0)+SCALE[i],{g:.95})}
 function keys(){const K=$('#keys');for(let i=0;i<8;i++){const e=el('i');K.append(e)}const hit=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.parentNode===K?[...K.children].indexOf(e):-1};const cur_=new Map();const d=(e)=>{e.preventDefault();const i=hit(e.clientX,e.clientY),o=cur_.get(e.pointerId);if(i===o)return;if(o>=0)K.children[o]?.classList.remove('dn');cur_.set(e.pointerId,i);if(i>=0){K.children[i].classList.add('dn');tone(i)}};K.addEventListener('pointerdown',e=>{try{K.setPointerCapture(e.pointerId)}catch(_){}cur_.delete(e.pointerId);d(e)});K.addEventListener('pointermove',e=>{if(cur_.has(e.pointerId))d(e)});for(const q of['pointerup','pointercancel'])K.addEventListener(q,e=>{const o=cur_.get(e.pointerId);cur_.delete(e.pointerId);if(o>=0)K.children[o]?.classList.remove('dn')})}
 // ---- 設定 ----
 function settings(){const B=$('#s-l');B.innerHTML='';const row=(n,k,a,b,s,f,fmt)=>{B.append(el('span','',n));const i=el('input');i.setAttribute('aria-label',n);i.type='range';i.min=a;i.max=b;i.step=s;i.value=k();const o=el('output','',fmt(k()));i.oninput=()=>{f(+i.value);o.textContent=fmt(k());save()};B.append(i,o)};const pc=v=>Math.round(v*100)+'%';row('節拍',()=>sv.v.mus,0,1.3,.05,v=>{sv.v.mus=v;AU.vol.mus=v;A.vols()},pc);row('打呼',()=>sv.v.sn,0,1.3,.05,v=>{sv.v.sn=v;AU.vol.sn=v},pc);row('說話',()=>sv.v.vo,0,1.3,.05,v=>{sv.v.vo=v;AU.vol.vo=v},pc);row('場景',()=>sv.v.scene??1,0,1.3,.05,v=>{sv.v.scene=v;AU.vol.scene=v},pc);row('對拍',()=>AU.off*1000,-150,420,5,v=>{AU.off=v/1000;sv.off=AU.off;sv.man=1},v=>(v>0?'+':'')+Math.round(v)+'ms');
@@ -518,6 +543,7 @@ export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,
   let busy=0;const guard=f=>async(...a)=>{if(busy)return;busy=1;try{await A.unlock();await f(...a)}catch(e){console.error(e);err(e);if($('#title').classList.contains('on')||$('#desk').classList.contains('on'))return;try{await desk()}catch(_){}}finally{busy=0}};
   on('#b-open',guard(async()=>{await A.loadBase();sfx('ui');hide('#title');G.on.length=0;busy=0;await black(true,.3);await prologue();await title()}));on('#b-start',guard(async()=>{sfx('ui');hide('#title');G.on.length=0;busy=0;await run(1,false,true)}));on('#b-cont',guard(async()=>{await A.loadBase();sfx('ui');G.on.length=0;busy=0;await desk()}));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=guard(async()=>{await A.loadBase();sfx('ui');const g=b.dataset.go;if(g==='gal')await gallery();if(g==='set'){settings();show('#set');$('#set .sheet').scrollTop=0}if(g==='title')await($('#desk').classList.contains('on')&&sv.pg?desk(0):title())}));
+  on('#route-x',()=>{sfx('back',.7);hide('#route')});
   on('#g-x',()=>{sfx('back',.7);hide('#gal');if($('#desk').classList.contains('on'))G.stop=true});on('#s-x',()=>{sfx('ui');hide('#set')});on('#s-c',guard(async()=>{sfx('ui');hide('#set');const st=G.stop;G.stop=true;await credits(false);G.stop=st}));
   document.querySelectorAll('.df button').forEach(b=>b.onclick=()=>{pk.h=+b.dataset.h;sfx('tick',.6);seg()});document.querySelectorAll('.wh button').forEach(b=>b.onclick=()=>{pk.d=+b.dataset.w;sfx('tick',.6);seg()});on('#p-x',()=>{
     sfx('back',.7);hide('#pick');
@@ -577,3 +603,4 @@ export async function boot(){setupAlbum(!!previewLevel);library=initLibrary({sv,
   else if(previewLevel){ask(previewLevel);$('#ck').checked=location.hash==='#family';$('#ckt').textContent='要看劇情（試玩不存檔）'}}
 function pause(on){if(G.paused||!G.g||!G.g.run)return;if(G.g.watch)return pauseWatch();G.paused=true;A.pause(true);show('#pause')}
 function err(e){tip('載入失敗，請重新整理');setTimeout(()=>tip(),4000)}
+export {INTRO,outro};

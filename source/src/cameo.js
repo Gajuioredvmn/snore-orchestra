@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 只在那一拍真的出聲後亮起，所有道具共用同一塊無觸控的小畫布。
 import {T,V} from './gl.js';
 import {SP} from './fx.js';
@@ -31,6 +32,7 @@ const captions=[null,
  ['打呼！打呼！','交響樂團','全院熟睡','即將上映','#ffac83'],
  ['心電圖','跟著鼾聲跳','安眠醫師','忍不住打拍子','#7dffcc']
 ];
+fill(captions,'cameo',['','','','','#ffd674']);
 const path=(str,col,w)=>{
   const p=new Path2D(str);
   if(w){c.strokeStyle=col;c.lineWidth=w;c.stroke(p)}

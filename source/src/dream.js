@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 夢境羊在觀眾席與真人之間演出。不碰音符判定、音軌或樂曲的時鐘。
 import { audience } from './audience.js';
 import { T, V } from './gl.js';
@@ -309,6 +310,8 @@ function ram(n, t) {
 
 const height = [0, 0.286, 0.286, 0.284, 0.265, 0.205, 0.28, 0.284, 0.306];
 const radius = [0, 0.126, 0.129, 0.133, 0.14, 0.136, 0.155, 0.18, 0.215];
+fill(height, 'h', (s) => s.dream?.[0] ?? 0.284);
+fill(radius, 'r', (s) => s.dream?.[1] ?? 0.15);
 export function dreamStage(g, d, u) {
   frame.set(V.a, 0, 0, 0);
   act.set(0, 0, 0, 0);

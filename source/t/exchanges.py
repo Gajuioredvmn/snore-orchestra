@@ -5,7 +5,7 @@ CHECK=r"""async n=>{
   const {A,AU,G,MU,ready,enter,newGame}=__g;
   const check=(ok,msg)=>{if(!ok)throw Error(n+' '+msg)};
   G.nd=1;A.boot();AU.off=0;AU.master.gain.value=0;
-  G.g=null;await ready(n);await enter(n);await A.loadVoice(String(n));
+  G.g=null;await ready(n);await enter(n);await __g.oldCharts();await A.loadVoice(String(n));
   const ui=new Proxy({man:true},{get:(o,k)=>o[k]||(()=>{})});
   const output=[];
   const proto=AudioBufferSourceNode.prototype,start=proto.start;

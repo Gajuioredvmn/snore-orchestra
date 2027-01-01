@@ -1,3 +1,4 @@
+import {STAGES} from './tour.js';
 // 影片只記錄譜面動作與時間，沒有錄製螢幕或麥克風。資料留在本機。
 import { $, show, hide, el } from './ui.js';
 import { episodes, accidents } from './program.js';
@@ -103,10 +104,10 @@ export function initLibrary({sv,preview,play,playEnd,save}) {
     panel.replaceChildren();panel.scrollTop=0;
     const ending=()=>enter(()=>playEnd());
     if(k===0){
-      note.textContent=preview?'試映場開放八關。欣賞模式不計分。':'每關過關後解鎖。可選擇連同劇情一起播放。';
+      note.textContent=preview?'試映場開放全部關卡。欣賞模式不計分。':'每關過關後解鎖。可選擇連同劇情一起播放。';
       const opts=el('label','theatre-story','<input type="checkbox"> 同時播放劇情');
       panel.append(opts);
-      for(let n=1;n<=8;n++){
+      for(const n of STAGES){
         const unlocked=cleared(n);
         const item=row(n,num(n)+'　'+DEF[n].name,DEF[n].tune,unlocked);
         item.append(button(unlocked?'▶ 放映':'待通關',()=>enter(()=>play({n,story:opts.firstChild.checked},'show')), !unlocked));

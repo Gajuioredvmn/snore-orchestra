@@ -34,13 +34,13 @@ export function initPack(){
       }
       stop();
       if(state==='ready'){
-        status.textContent='八關和原配音已存好，可離線遊玩。';
+        status.textContent='全部關卡和配音已存好，可離線遊玩。';
         download.textContent='已下載 ✓';return
       }
       if(state==='error')return fail();
       status.textContent=state==='update'?'有新版，下載完成前仍保留上次的離線檔。':'完整遊戲約 '+size;
       download.disabled=false;
-      download.textContent=state==='update'?'更新八關':'下載八關'
+      download.textContent=state==='update'?'更新關卡':'下載關卡'
     };
     try{
       await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});

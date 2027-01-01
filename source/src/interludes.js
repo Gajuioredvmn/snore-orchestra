@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 貼圖只在入場時製作一次。五官、道具與畫面分開，讓視線跟著身體轉動。
 import { slot } from './fx.js';
 import { sm } from './rig.js';
@@ -289,6 +290,7 @@ export function interludeArt(n) {
 const start = [0, 10, 12, 188, 44, 133, 85, 27, 247],
   seen = [0, 12, 14, 189, 47, 135, 86, 28, 249],
   end = [0, 24, 26, 200, 60, 150, 94, 37, 262];
+fill(start,'interStart',1e6);fill(seen,'interSeen',1e6);fill(end,'interEnd',1e6);
 export function interlude(g, motion, show, coord) {
   const b = g.bt,
     n = g.st.song;

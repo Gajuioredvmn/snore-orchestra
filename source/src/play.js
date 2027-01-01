@@ -7,6 +7,7 @@ import {T,V,M2,toScreen} from './gl.js';
 import {L,LC} from './people.js';
 import {groupNotes,shortAttack} from './phrases.js';
 import {finish} from './answers.js';
+import {score as seatBand} from './ensemble.js';
 import {arrange} from './march.js';
 import {sung,drawMelody} from './melody.js';
 import {emit,emitWord,im,plate,AT} from './fx.js';
@@ -67,6 +68,7 @@ export class Game{
     groupNotes(this,until);
     if(st.song===7)gallop(this,until);
     parts(this);
+    if(st.song!==4)seatBand(this,TU.j);
     if(st.song===4)arrange(this.N,this.bm,TU.j);
     else for(const n of this.N)if(n.voice==='bass'){
       n.next=n.boundary;

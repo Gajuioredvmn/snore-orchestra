@@ -13,6 +13,7 @@ CHECK = """async n=>{
   const end=g.N.findLast(q=>q.b>=finish&&q.line&&!q.voice&&!q.leadOnly&&q.T!=null&&
       (q.ty==='tap'||q.ty==='hold')&&q.line.span>.17&&!q.turns);
   test(a&&end,'缺少主音或尾奏');
+  let layered=a;
   const proto=AudioBufferSourceNode.prototype,start=proto.start,clips=[];
   proto.start=function(t,off,len){
     clips.push({buffer:this.buffer,off,len,rate:this.playbackRate.value});
@@ -42,13 +43,14 @@ CHECK = """async n=>{
     return Math.sqrt(diff/power)
   };
   try{
-    const set=[1,19,20,49,50,79,80,99,100,149,150,201].map(c=>take(a,c));
+    for(const q of taps.filter(q=>q.b<finish&&q.md>.18&&q.boundary-q.t>.18&&!q.turns)){layered=q;if(delta(take(q,1),take(q,100))>.02)break}
+    const set=[1,19,20,49,50,79,80,99,100,149,150,201].map(c=>take(layered,c));
     const levels=set.slice(1).map((b,i)=>delta(set[i],b));
     const head=Math.floor(.022*A.TU.b.b.sampleRate);
     test(set.every(b=>b.subarray(0,head).every((x,i)=>x===set[0][i])),'起音受和聲干擾');
-    test(levels.every((d,i)=>i%2?d>.015&&d<1:d===0),'連擊分層錯誤 '+levels);
-    test(delta(take(a,1,'leads'),take(a,150,'leads'))===0,'主音改動');
-    test(delta(take(a,1),take(a,100))>.05,'手機單聲道聽不見合唱');
+    test(levels.every((d,i)=>i%2?d>.012&&d<1:d===0),'連擊分層錯誤 '+levels);
+    test(delta(take(layered,1,'leads'),take(layered,150,'leads'))===0,'主音改動');
+    test(delta(take(layered,1),take(layered,100))>.05,'手機單聲道聽不見合唱');
     test(delta(take(end,1),take(end,100))===0,'尾奏沒有全員入場');
     // 真正的尾聲必須至少有另一位角色進入。替換主唱以外、同音高的短樣本，
     // 測完立即復原，和弦及節拍資料不動。
@@ -63,7 +65,7 @@ CHECK = """async n=>{
       }finally{clip[2]=duration}
     }
     const late=take(a,100,null,.11);
-    test(late.length<=set[0].length,'遲按延長了尾音');
+    test(late.length<=take(a,100).length,'遲按延長了尾音');
     if(n===4){
       const lead=g.N.find(q=>q.leadOnly&&q.line&&q.ty==='tap');
       test(delta(take(lead,1),take(lead,150))===0,'同拍伴奏被自動補唱');

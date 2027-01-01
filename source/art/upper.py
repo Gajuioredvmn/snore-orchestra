@@ -2,7 +2,7 @@
 import sys,math,numpy as np; sys.path.insert(0,'/home/claude/snore/art'); import bpy,bl,kit
 from kit import *
 FT='Huninn-Regular.ttf'; BR='YujiBoku-Regular.ttf'; BF='DelaGothicOne-Regular.ttf'
-E=dict(s1=560,s2=392,s3=360,s4=468,s5=296,s6=344,s7=376,s8=376) # 往上多幾排（每半高 780 排）
+E=dict(s1=560,s2=392,s3=360,s4=468,s5=296,s6=344,s7=376,s8=376,s9=376) # 往上多幾排（每半高 780 排）
 def ghost(o): # 天花板：看得到，但不擋別的光（光本來就在它上面）
     o.visible_shadow=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_transmission=False; return o
 def glow(name,c,e): # 會發光的小燈泡，名字後面記哪幾種光要亮
@@ -100,6 +100,7 @@ def dtop(y=4.75,z=3.52,w=2.6,ch=(0,2.9,4.55),k=1.,n=11,up_=1.95,cu=(1.0,.62,3.9,
 def d2(): dtop()
 def d7(): dtop()
 def d8(): dtop()
+def d9(): dtop(y=5.6,z=4.3,w=3.0,ch=(0,3.0,4.55),k=.7,n=11,cu=(1.3,.80,4.6,5.6))
 def d6(): dtop(y=5.05,z=4.02,w=2.5,ch=(0,2.6,4.35),k=.62,n=11,cu=(1.02,.70,4.2,4.9))
 
 # ---------------- 教召寢室：牆上的大標語、日光燈、廣播喇叭、水管 ----------------

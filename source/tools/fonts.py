@@ -1,9 +1,9 @@
 # 只留用到的字 → woff2
 import subprocess,re,os,glob,json
-S='/home/claude/snore/src/'; F='/home/claude/dl/fonts/'; O='/home/claude/snore/dist/a/'
-txt=''.join(open(f,encoding='utf8').read() for f in glob.glob(S+'*.js')+glob.glob(S+'*.html')+glob.glob(S+'*.css')+[S+'tx.json']); base=''.join(chr(c) for c in range(32,127))+'，。、！？：；「」『』（）《》〈〉・⋯—–～…　０１２３４５６７８９'
+S='/home/claude/w80/g/source/src/'; F='/home/claude/dl/fonts/'; O='/home/claude/w80/g/a/'
+txt=''.join(open(f,encoding='utf8').read() for f in glob.glob(S+'*.js')+sorted(glob.glob(S+'tour/*.js'))+glob.glob(S+'*.html')+glob.glob(S+'*.css')+[S+'tx.json']); base=''.join(chr(c) for c in range(32,127))+'，。、！？：；「」『』（）《》〈〉・⋯—–～…　０１２３４５６７８９'
 al=''.join(sorted(set(c for c in txt if ord(c)>0x2000)|set(base)))
-js=open(S+'story.js',encoding='utf8').read(); st=open(S+'stage.js',encoding='utf8').read(); big=''.join(sorted(set(c for c in js+st+open(S+'defs.js',encoding='utf8').read()+open(S+'screens.html',encoding='utf8').read() if ord(c)>0x2000)|set(base)))
+js=open(S+'story.js',encoding='utf8').read(); st=open(S+'stage.js',encoding='utf8').read()+''.join(open(f,encoding='utf8').read() for f in sorted(glob.glob(S+'tour/*.js'))); big=''.join(sorted(set(c for c in js+st+open(S+'defs.js',encoding='utf8').read()+open(S+'screens.html',encoding='utf8').read() if ord(c)>0x2000)|set(base)))
 news=''.join(sorted(set('全場睡著指揮站晨起日報名莫眠登台兩千觀眾無一倖免打呼交響樂團夕爆紅安可聲不敢太大　')|set(base)))
 snr=''.join(sorted(set(c for c in st if ord(c)>0x2000)|set(base)))
 hand=''.join(sorted(set(c for c in js+open(S+'index.html',encoding='utf8').read()+open(S+'screens.html',encoding='utf8').read()+open(S+'tx.json',encoding='utf8').read()+st if ord(c)>0x2000)|set(base)))

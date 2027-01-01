@@ -4,7 +4,7 @@ from h import B
 CHECK = r"""async n=>{
   const {A,G,AU,ready,newGame,newPractice,enter,testing}=__g;
   G.nd=1;A.boot();AU.master.gain.value=0;AU.off=0;AU.vol.scene=0;
-  await ready(n);await enter(n);
+  await ready(n);await enter(n);await __g.oldCharts();
   const ui=new Proxy({man:true},{get:(o,k)=>o[k]||(()=>{})});
   const before=[null,[154,232,156,189],[158,220,159,197],[129,172,127,160],
     [243,303,227,299],[173,274,262,263],[157,229,197,214],null,[154,213,144,180]];
@@ -22,13 +22,13 @@ CHECK = r"""async n=>{
       const prior=()=>newGame(n,hard,ui,duo,false,0,n===7?7:6);
       const old=prior(),saved=shape(old.N);
       const g=newGame(n,hard,ui,duo,false,0);
-      check(testing.record(g).layout===8,'wrong replay layout');
-      if(n===4||n===7)check(saved===shape(g.N),'unrelated chart changed');
-      else check(count(old)===before[n][i]&&count(g)>=count(old),'old or new count');
+      check(testing.record(g).layout===9,'wrong replay layout');
+      if(n===4)check(saved===shape(g.N),'unrelated chart changed');
+      else check((!before[n]||count(old)===before[n][i])&&count(g)>=count(old),'old or new count');
       if(duo)check(g.own.every(o=>o.s===0),'unexpected side swap');
       if(n===3)check(JSON.stringify(g.haz)===JSON.stringify(old.haz),'patrol changed');
       if(n===5){
-        if(!i)check(count(g)===243,'concert hall tap count');
+        if(!i)check(count(g)>=243,'concert hall tap count '+count(g));
         const p=newPractice(5,hard,duo,0,ui);
         check(shape(p.N)===shape(g.N.filter(q=>q.b>=140&&q.b<244)),'practice differs');
       }

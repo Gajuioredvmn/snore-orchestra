@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 觀眾席小劇場。沿用每個座位原來的羊和燈色，角色從自己的座位起身。
 // 座標 x、y 是舞台寬高的比例，尺寸用舞台寬計。畫在真人及所有操作提示後面。
 import { T, V, M2, PA } from './gl.js';
@@ -57,7 +58,8 @@ const reactions = {
   scalp: '黃牛票！賣三倍啦！',
   plugs: '耳塞！第二耳半價！',
 };
-texts.push(...extraLines, ...bows.flat(), ...Object.values(reactions));
+fill(bows, 'bow', ['好聽！', '再來一首！']);
+texts.push(...extraLines, ...bows.flat().filter(Boolean), ...Object.values(reactions));
 // 同一隻青帽羊的八集短劇，專挑兩段主線之間出場，第三關和原本的巡房橋段合演。
 const episodes = [
   null,
@@ -71,6 +73,8 @@ const episodes = [
   [177, 210, '從前我看不到戲…', '現在整間是我的！'],
 ];
 for (const [, , ...lines] of episodes.slice(1)) texts.push(...lines);
+fill(episodes, 'episode', [1e6, 1e6 + 1]);
+for (const s of Object.values(TOUR)) texts.push(...s.sheep.map((x) => x[2]));
 function role({ n, b }) {
   const [start, end] = episodes[n];
   return windowAt(b, start, end, (end - start) * 0.115);
@@ -306,7 +310,8 @@ const sideShow=[null,
   [156,174,'今晚首映，婚禮實錄！','怎麼整部都拍到舅舅！'],
   [128,151,'一張票換一張股票！','夢境羊娛樂，明天上市！']
 ];
-for(const [, , ...lines] of sideShow.slice(1))texts.push(...lines);
+fill(sideShow,'sideShow',[1e6,1e6+1]);
+for(const [, , ...lines] of sideShow.slice(1,9))texts.push(...lines);
 
 function matinee(st){
   const {n,b,motion,hit}=st;
@@ -678,7 +683,8 @@ function sheep(o, x, y, w, r = 0, a = 1, light = 1, press = 1) {
   const h = (((sh / sw) * (2 + V.E)) / (2 * PA)) * w * press;
   quad(x, y, w, h, r, a, id, light, cx, cy, sw, sh);
 }
-const stage = Array.from({ length: 8 }, (_, idx) => {
+const stage = Array.from({ length: LAST }, (_, idx) => {
+  if (!seats[idx + 1]) return null;
   const rows = seats[idx + 1],
     list = rows.flat(),
     cast = seats.donors[idx + 1].map((id) => list.find((q) => q[0] === id));
@@ -1074,6 +1080,8 @@ const aside = [
     [215, 226, 11],
   ],
 ];
+fill(cues, 'cues', []);
+fill(aside, 'aside', []);
 const stageSubtitle = document.getElementById('sub');
 function talk(st, line, k) {
   // 同一行留給當下的角色台詞，觀眾的動作和下一句仍繼續。
@@ -1084,6 +1092,12 @@ function talk(st, line, k) {
 }
 function say(st) {
   const { n, b } = st;
+  if (n > 8)
+    for (const [a, e, line] of TOUR[n].sheep)
+      if (b >= a && b < e) {
+        talk(st, line, windowAt(b, a, e, Math.min(0.75, (e - a) * 0.15)));
+        return;
+      }
   for (const [a, e, i] of aside[n])
     if (b >= a && b < e) {
       talk(st, extraLines[i], windowAt(b, a, e, Math.min(0.75, (e - a) * 0.15)));
@@ -1155,7 +1169,7 @@ function actor(st, kind, x, y, w, r, a = 1, tag = '', mood = 0) {
 }
 function crowd(st) {
   const { n, b, motion, crush, hush } = st;
-  const count = [0, 6, 10, 11, 13, 8, 14, 18, 24][n],
+  const count = [0, 6, 10, 11, 13, 8, 14, 18, 24][n] ?? 12,
     pic = n >= 7;
   for (let j = 0; j < count; j++) {
     const side = j % 2 ? 1 : -1,
@@ -1742,7 +1756,7 @@ function curtain(st) {
   else if (n === 5) finaleProposal(st, t);
   else if (n === 6) finaleWedding(st, t);
   else if (n === 7) trip(st, 1, sm(0.44, 2.28, t));
-  else family(st, 1, 1);
+  else if (n === 8) family(st, 1, 1);
   if (n >= 5 || fc) roseRain(st, sm(0.24, 1.34, t));
   if (fc) {
     const k = sm(0.09, 0.49, t);
@@ -1762,7 +1776,7 @@ function curtain(st) {
       );
     }
   }
-  talk(st, bows[n - 1][t < 1.69 ? 0 : 1], t < 1.69 ? windowAt(t, 0, 1.69, 0.16) : sm(1.69, 1.94, t));
+  talk(st, bows[n > 8 ? n : n - 1][t < 1.69 ? 0 : 1], t < 1.69 ? windowAt(t, 0, 1.69, 0.16) : sm(1.69, 1.94, t));
 }
 
 export function audience(g, u, level, strength, hit, motion) {
@@ -1795,7 +1809,7 @@ export function audience(g, u, level, strength, hit, motion) {
   // 下一音已接回來時，仍讓剛才的搜尋動作播完，換一個事件就停。
   if (event === 'miss' && g.ovation.series >= 2) g.searchAt = g.ovation.at;
   const st = {
-    ...stage[n - 1],
+    ...(stage[n - 1] || stage[6]),
     n,
     b,
     motion,
@@ -1825,7 +1839,7 @@ export function audience(g, u, level, strength, hit, motion) {
     q: b / end,
     story: sm(0.29, 0.76, b / end),
     hush:
-      n === 3
+      g.haz?.some((h) => h.l === 9)
         ? Math.max(...g.haz.filter((h) => h.l === 9).map((h) => windowAt(b, h.b0 - 1, h.b1 + 0.46, 0.55)), 0)
         : 0,
     crush: finale
@@ -1859,7 +1873,8 @@ export function audience(g, u, level, strength, hit, motion) {
       const show=windowAt(b,a,e,.12*(e-a));
       group *= (1 - 0.77 * serial)*(1-show*.94);
       crowd(st);
-      if (n < 4) invite(st);
+      if (n > 8) { /* 巡迴關的觀眾只看戲，不演連續劇 */ }
+      else if (n < 4) invite(st);
       else if (n === 4) dinner(st);
       else if (n === 5) proposal(st);
       else if (n === 7 || n === 8) {

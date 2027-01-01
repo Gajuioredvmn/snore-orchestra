@@ -1,6 +1,6 @@
 // 沿用原譜、原音庫和速度曲線。只在開局時排一次，練習和正式演出共用。
 // 同一拍可有兩指，補一個起音時不能多加第三個觸點。
-export const layout=8;
+export const layout=9; // 9：重新採音後的譜。更早的收藏用 ch8.json 重播
 export function relay(song,chart,score,key){
   const duo=key==='D'||key==='X',hard=key==='H'||key==='X';
   const notes=chart[key].slice(),keys=new Set(notes.map(a=>a[0]));

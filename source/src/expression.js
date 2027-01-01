@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 每關一條強弱線。以樂曲拍數決定換氣和漸強的位置，整段只改這次按鍵的聲音。
 // 最後重音前刻意留一次弱奏，手機上也能聽出全體接手的瞬間。
 const shape = [
@@ -11,6 +12,7 @@ const shape = [
   [[0,.75],[4,.96],[8,1.01],[16,.75],[24,.95],[40,1.04],[44,.93],[66,1.07],[73,.72],[94,.94],[112,.75],[119,1.02],[142,.92],[160,1.03],[170,.73],[177,1.05],[194,1.16],[203,.84],[208,1.30]],
   [[0,.66],[22,.77],[49,.95],[61,.76],[86,1.03],[110,.87],[127,1.01],[152,.77],[169,1.02],[193,.92],[215,1.10],[222,.69],[232,1.11],[240,.84],[248,1.13],[257,1.17],[260,1.30]],
 ];
+fill(shape,'shape',(s)=>[[0,.7],[s.beats*.3,.9],[s.beats*.7,.95],[s.beats,1.25]]);
 export function arc(song, beat) {
   const line = shape[song];
   if (!line || !Number.isFinite(beat)) return 1;
@@ -43,6 +45,7 @@ const throats = [
   [[1310,.46,28,.23,1],[310,.43,22,.32,1.01],[1540,.38,6,.10,1],[1940,.61,15,.16,1]],
 ];
 
+fill(throats,'throats',[[330,.40,15,.26,1],[520,.42,21,.24,1.01],[1650,.50,7,.14,.98],[1080,.46,11,.17,1]]);
 // 混入原鼾聲的共鳴，不動前 23 ms、音尾位置、歌詞與口令。每個音只算一次，
 // 之後分派給左右聲道。不同角色的顫動各自走自己的速度，和拍點無關。
 export function colour(song,lane,q,pcm,src,count,rate,focus) {
@@ -51,7 +54,7 @@ export function colour(song,lane,q,pcm,src,count,rate,focus) {
   if (!profile || count <= wait) return;
   const [freq,mix,hz,amount,gain] = profile;
   // 角色之間的共鳴與喉顫對比，輕聲模式維持柔和。只改變泛音的音量。
-  const level = focus ? 1.21 : .42;
+  const level = focus ? .40 : .25;
   const mama = song === 4 && lane === 1, engine = song === 4 && lane === 0;
   const stutter = song === 3 && lane === 0;
   const billow = song === 3 && lane === 1;

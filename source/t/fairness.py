@@ -38,7 +38,7 @@ RUN = r"""async n=>{
      g.up(1,0);
    }else{
      const chord=g.N.filter(a=>a.b===311),tail=g.N.at(-1);
-     check(chord.length===(duo||hard?2:0)&&tail.ty==='hold','finale fixture changed');
+     check((!(duo||hard)||chord.length===2)&&tail.ty==='hold','finale fixture changed');
      // 40 ms late is still perfect even on the stricter setting.
      for(const a of chord){
        time(a.t+.04);g.down(a.l,...at(a.l),0);

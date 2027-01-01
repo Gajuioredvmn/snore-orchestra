@@ -1,8 +1,10 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 拍數沿用原譜。獨奏換的是音庫和發音強弱，音符、手勢、出聲時刻與放手判定不動。
 const solos=[null,[26,30,1],[44,48,2],[22,26,1],[82,88,3],
   [22,26,3],[24.5,28,2],[4,8,0],[140,145,1]];
 const duets=[0,52,8,4,120,72,2,10,112];
 const guests=[null,[16,23.5],[85,93],[136,145],[68,80],[106,118],[34.5,38],[79.5,87.5],[26,42.5]];
+fill(solos,'solos',[1e6,1e6,0]);fill(duets,'echo',1e6);fill(guests,'guests',[1e6,1e6+1]);
 export function parts(g){
   const song=g.st.song,[a,b,seat]=solos[song],gold=g.N.find(n=>n.golden);
   const before=gold&&g.N.findLast(n=>n.t<gold.t&&n.ty!=='rub'&&n.ty!=='mash');

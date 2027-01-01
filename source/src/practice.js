@@ -1,3 +1,4 @@
+import {fill,STAGES} from './tour.js';
 // 半開區間，單雙人共用。邊界避開滑音與長按，實際起點取所選譜的第一顆。
 export const passages=[null,
  [[38,55,'長短換氣','橘羊按住，看到「放！」再接下一隻。'],
@@ -21,7 +22,8 @@ export const passages=[null,
 // 端點用譜面拍數儲存。畫面從第一拍開始數，結束滑桿含當拍。
 export const lengths=[0,192,160,200,358,318,105,213,265];
 const lastPhrase=[0,156,128,148,306,276,83,171,223];
-for(let n=1;n<=8;n++)
+fill(passages,'passages',null);fill(lengths,'beats',100);fill(lastPhrase,'last',80);
+for(const n of STAGES)
   passages[n].push([lastPhrase[n],lengths[n],'自由選段','拖動起訖拍。遇到長音或滑音會保留完整手勢。']);
 
 export function passageNotes(chart,first,last){

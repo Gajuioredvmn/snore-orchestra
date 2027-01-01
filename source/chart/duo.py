@@ -16,6 +16,7 @@ CF={'1':dict(ph=8,co=[15.5,31,47,63,79,95,111,127,143,159,175,190],sw=[96,160]),
     '6':dict(ph=8,co=[7,14,22,30,39.5,48,60,80,88,96,103.5],sw=[40,72]),
     '7':dict(ph=8,co=[6,16,23,31,38,53,69,78,87,102,113,123,137,145,153,160,177,186,193],sw=[72,130]),
     '8':dict(ph=8,co=[32,54,70,80,88,96,108,124,132,140,172,180,188,196,204,218,248,252,258],sw=[56,142])}
+LOCK={}  # 巡迴關：大羊不能放的時段（秒）
 SPEC=('sw','rub','ges','mash')
 def make(s,hard,C,M):
     cf=CF[s]; T=clock(M[s]); N=[obj(a) for a in C[s]['H']]; n3=s=='1'
@@ -57,6 +58,7 @@ def make(s,hard,C,M):
     brk=[(T(b)-1.5,T(b)+1.7) for b in (cf['sw'] if hard else [])]+[(T(q[0])-.45,T(q[0])+.45) for q in own[1:] if n3]
     lock=[(x['t']-.35,x['e']+.35) for x in N if x['ty'] in SPEC]
     if s=='3': lock+=[(T(q+.30)-.25,T(q+1.72)+.25) for q in(150,154,166,170,182,186)]
+    lock+=LOCK.get(s,[])
     for i,(a,z) in enumerate(brk):
         full=(z-a)>2
         N=[x for x in N if not((full or x['l']==1) and x['ty'] in('tap','hold') and a<x['t']<z)]

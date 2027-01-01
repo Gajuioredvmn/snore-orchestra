@@ -38,6 +38,9 @@ CLIPPED = {
 }
 
 
+FRONT = {9: 11}   # 巡迴關第一排幾個位子（art/sN.py 的 hall(n=)）
+
+
 def kinds(stage, rows):
     # Replay the original seeded costume choices. The source places the
     # nearest row first, while the sprite renderer paints it last.
@@ -49,7 +52,7 @@ def kinds(stage, rows):
             clouds.append(cast(rng, size))
         return clouds[::-1]
     rng = np.random.default_rng(3)
-    front = 8 if stage in (3, 4) else 9
+    front = FRONT.get(stage, 8 if stage in (3, 4) else 9)
     balcony = [cast(np.random.default_rng(8), 11)] if stage in BALCONY else []
     seats = [cast(rng, front + i) for i in range(rows - len(balcony))]
     return balcony + seats[::-1]
@@ -95,16 +98,19 @@ def measure(stage):
             # accounting for the alternating half-seat shifts.
             index = round((cx - width/2) / pitch + mid)
             kind = actors[index]
-            cut = int(num in CLIPPED[stage] or (stage in BALCONY and not output))
+            cut = int(num in CLIPPED.get(stage, ()) or (stage in BALCONY and not output))
             uv = [round(value,7) for value in (cx/width,cy/height,w/width,h/height)]
             result.append([num, *uv, kind, cut])
         output.append(result)
     visible = {s[0]: s[5] for row in output for s in row if not s[6]}
+    if stage not in DONORS:       # 巡迴關：每一種羊挑最大、離邊緣最遠的那隻
+        flat = [q for row in output for q in row if not q[6] and .12 < q[1] < .88]
+        DONORS[stage] = [max((q for q in flat if q[5] == k), key=lambda q: q[3]*q[4])[0] for k in range(4)]
     assert [visible[i] for i in DONORS[stage]] == [0,1,2,3], stage
     return output
 
 
 if __name__ == '__main__':
-    seats = {str(n):measure(n) for n in range(1,9)}
+    seats = {str(n):measure(n) for n in [*range(1,9), *sorted(FRONT)]}
     seats['donors'] = DONORS
     (SOURCE/'src/seats.json').write_text(json.dumps(seats,separators=(',',':'))+'\n')

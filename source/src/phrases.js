@@ -1,15 +1,17 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 import {colour} from './expression.js';
 // 同一隻羊唱的音共用時間軸。音頭跟譜，尾巴只延續已經按出的音。
-const breaths=[0,.14,.14,.12,.20,.18,.095,.105,.13];
+const breaths=fill([0,.14,.14,.12,.20,.18,.095,.105,.13],'breath',.12);
+const golds=fill([0,190,156,198,354,312,104,208,260],'gold',-1),hushes=fill([0,188,152,180,346,304,101.5,198,252],'hush',-1);
 
 export function groupNotes(g,until){
   const song=g.st.song,notes=g.N,finish=until==null?Infinity:g.bm.T(until);
   const finale=g.bm.T(g.st.end??g.mel.beats);
-  const gold=[0,190,156,198,354,312,104,208,260][song];
+  const gold=golds[song];
   for(const [i,n] of notes.entries()){
     n.golden=n.b===gold&&!n.voice;
     n.rise=Math.min(1,Math.max(0,1-(finale-n.t)/20));
-    n.hush=n.b===[0,188,152,180,346,304,101.5,198,252][song];
+    n.hush=n.b===hushes[song];
     if(n.T==null)continue;
     if(notes[i-1]?.t===n.t||notes[i+1]?.t===n.t)n.pair=true;
     const next=notes.find((x,k)=>k>i&&x.t>n.t+.002);
@@ -97,8 +99,10 @@ export function lead(wave,pcm,rate,offset,clip,at,room,written,v,tail,light=fals
   const attack=fadeIn*rate;
   const soft=light?.50:.32;
   const slope=soft/Math.max(1,room*rate-start);
+  // 像吸氣一樣由小到大。起音留足力氣，按下去馬上聽得到。
+  const swell=Math.min(.55*Math.min(room,written),.42)*rate,floor=fadeIn?1:.30;
   for(let k=0;k<count;k++){
-    const a=k<=start?1:1-Math.min(soft,(k-start)*slope);
+    const a=(k<=start?1:1-Math.min(soft,(k-start)*slope))*(k<swell?floor+(1.16-floor)*(k/swell)**1.2:1.16);
     const x=Math.min(1,(count-k)/fade);
     const release=tail?x*(2-x):x*x*(3-2*x);
     const rise=k<attack?Math.sqrt(k/attack):1;

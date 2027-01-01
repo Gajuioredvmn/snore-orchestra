@@ -34,7 +34,7 @@ CHECK="""async song=>{
       for(let j=0;j<cold.length;j++){
         const a=takes[j],b=cold[j];
         if(!a&&!b)continue;
-        check(a&&b&&a.length===b.length&&a.numberOfChannels===b.numberOfChannels,'長度或聲道改變');
+        check(a&&b&&a.length===b.length&&a.numberOfChannels===b.numberOfChannels,'長度或聲道改變 '+[i,j,n.b,n.ty,a?.length,b?.length,n.pause,n.low?.d]);
         for(let c=0;c<a.numberOfChannels;c++){
           const pcm=b.getChannelData(c);
           check(a.getChannelData(c).every((v,k)=>v===pcm[k]),'聲音差異 '+[i,j,c])

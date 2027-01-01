@@ -51,7 +51,7 @@ def check(n):
                 assert d >= .31
                 for offset, span in ((.010,.180), (.050,.260)):
                     x = audio[round((t+offset)*SR):round((t+offset+span)*SR)]
-                    deviation = 100*(dominant_midi(x)-int(m))
+                    deviation = (100*(dominant_midi(x)-int(m))+600)%1200-600
                     assert abs(deviation) < 40, (lane, m, '伴奏偏差', deviation)
         print('第四關', 4*len(expected), '個獨立伴奏取樣音高通過')
 
@@ -76,7 +76,7 @@ def check(n):
 
     # 列出所有走音的音檔位置。半音等於 100 音分，短音容許多一些起音滑動。
     bad = [(lane, m, round(a, 2), round(b, 2)) for a, b, lane, m in errors
-           if not (abs(a) <= 20 and abs(b) <= 40)]
+           if not (abs(a) <= 20 and abs((b + 600) % 1200 - 600) <= 40)]  # 起音那一下第二倍音較強，量成高八度不算走音
     assert not bad, (n, '走音（聲部、MIDI、持續音分、短音分）', bad)
     for a, left in enumerate(sequence):
         for b, right in enumerate(sequence):

@@ -1,109 +1,73 @@
-// 每個應答都屬於這次操作。只讀當前和聲的低音、和弦與玩家唱出的音，
-// 同一口裡分左右位置，不從節拍軌啟動其他聲部。
-export function chorus(song,bank,lane,q,span,accent,answer){
-  const h=bank.harmony.findLast(x=>x[0]<=q.b+.001);
-  if(!h||q.b>=h[0]+h[1]||span<.057)return;
-  const [start,,root,chord]=h,b=q.b,down=Math.abs(b-start)<.001;
-  const side=(Math.floor(b*2)%4<2?-1:1);
-  const leader=q.T,odd=b%2>=1,half=b%1!==0;
-  const seats=Object.keys(bank.s).length;
-  // 各顆打呼有自己的起音，先讓出主唱的位置。相同音高輪流換人的喉音。
-  const play=(pitch,delay,g,d,pan,seat)=>{
-    const len=Math.min(span-delay,d);
-    if(len<.04||pitch==null||pitch===leader)return;
-    const source=seat==null?null:bank.s[seat%seats].find(x=>x[0]===pitch);
-    const clip=source?[source[1],source[2]]:bank.res[pitch];
-    if(clip)answer(clip,delay,len,accent*g,pan)
-  };
-  const bass=(gain,d=.31,delay=.014)=>{
-    play(root,delay,gain,d,-.26);
-    if(root<46)play(root+12,delay+.017,gain*.55,d*.79,.26,lane+1)
-  };
-  const stack=(gain,d,delay=.029,strum=.013)=>{
-    const order=odd?[...chord].reverse():chord;
-    order.forEach((p,k)=>play(p,delay+strum*k,gain*(k===1?.86:1),d,k%2?.86:-.85,lane+k+1))
-  };
-  const octave=(gain,d=.44,delay=.018)=>{
-    const low=leader>=62;
-    play(leader+(low?-12:12),delay,gain,d,side*.68,lane+1)
-  };
-  const reply=(strength,delay=span*.49)=>{
-    play(chord.at(odd?0:-1)??root,delay,strength,.20,-side*.92,lane+2)
-  };
+// 打呼小樂團。每一鍵只有三種聲音，全部壓在同一個拍點上：
+//   主唱唱旋律（audio.js）、低音整口呼嚕（和弦換的那一拍）、和聲輕輕墊同一拍。
+// 連打越多，和聲的人越多。不在拍子以外的地方另外冒聲音。
+const put=(tune,clip,left,right,at,seconds,gain,pan,swell=0)=>{
+  if(!clip||seconds<.05)return;
+  const {b,o}=tune.b,sr=b.sampleRate,pcm=b.getChannelData(0);
+  const pos=Math.round(at*sr),src=Math.round((o+clip[0])*sr);
+  const count=Math.min(left.length-pos,Math.round(Math.min(seconds,clip[1])*sr));
+  if(count<sr*.03)return;
+  const fade=Math.min(.09*sr,count*.3),l=gain*Math.sqrt((1-pan)*.5),r=gain*Math.sqrt((1+pan)*.5);
+  const up=count*.62;
+  for(let i=0;i<count;i++){
+    const x=pcm[src+i]*Math.min(1,(count-i)/fade)*(swell?1-swell+swell*Math.min(1,i/up):1);
+    left[pos+i]+=x*l;right[pos+i]+=x*r
+  }
+};
+const chordAt=(j,b)=>j.harmony?.findLast(h=>h[0]<=b+.001);
 
-  if(q.ty==='hold'&&span>.8){
-    // 手指壓著才聽得到長音中間的低聲部。長拍切成三次換氣，保住主唱。
-    const beats=song===8?5:song===7?3:2;
-    for(let k=1;k<beats;k++){
-      const t=span*k/beats;
-      if(k%2===0)bass(.47,.29,t);
-      else{
-        play(root,t,.43,.22,-side*.77);
-        play(leader-12,t+.027,.39,.22,side*.72,lane+1)
-      }
+export function band(tune,n,q,lane,at,span,v,level,left,right){
+  if(n.full)level=3; // 最後一句不管連打多少，全員進來
+  if(span<.12||n.voice)return;
+  const j=tune.j,b=q.reel??q.b,h=chordAt(j,b);
+  if(!h||b>=h[0]+h[1])return;
+  const beat=Math.abs(b-Math.round(b))<.02;
+  // 金色大合奏：每個人同時唱同一個音
+  if(n.golden){
+    for(const seat of Object.keys(j.s)){
+      if(+seat===lane)continue;
+      const c=j.s[seat].find(x=>x[0]===q.T);
+      if(c)put(tune,[c[1],c[2]],left,right,at+.022,span-.022,n.pair?.29:.40,(+seat%2?.7:-.7),.5)
     }
   }
-  if(song===3){
-    // 巡房開始時兩床輪答，越唱越多，尾聲齊吼。被手電筒照著時不加鍵。
-    const gang=b>=84,sprint=b>=148;
-    if(down||!half&&gang)bass(down?(sprint?.83:.72):.48,sprint?.25:.31);
-    if(!down&&!half&&!gang)reply(.43,.032);
-    if(half&&!gang)play(chord.at(-1),.024,.47,.15,side*.82,lane+1);
-    if(gang||odd)stack(sprint?.42:gang?.36:.28,sprint?.19:.15,.031,half?.006:.016);
-    octave(sprint?.55:gang?.47:.32,.29);
-    if(span>.33){
-      if(odd||gang)bass(.47,.16,span*.54);
-      reply(.57,span*.61)
-    }
-    // 兩下重音之後才是全寢噤聲。高聲部下面用低吼回一聲，避免尖聲獨響。
-    if(sprint&&leader>=80&&!half){
-      play(leader-24,.032,.67,.23,side*.72,lane+2);
-      bass(.72,.15,.107);
-      if(b%8===1)play(leader-12,.14,.51,.12,-side*.9,lane+1)
-    }
-    if(b>=188&&down)stack(.31,.12,span*.56,.009);
-  }else if(song===1){
-    // 弱拍一左一右，長音用兩聲短鼾接起來。
-    if(down||!half&&!odd)bass(.64,.32);
-    if(!down||b>=104)stack(half?.32:.35,.17,.024,.017);
-    octave(.29,.29);
-    if(span>.36)reply(.56);
-    if(span>.67)stack(.30,.18,span*.73,.011)
-  }else if(song===2){
-    // 車輪的前後兩下從走道兩側交錯進來。
-    if(!half)bass(.64,.27);
-    stack(half?.33:.27,.18,.025,.023);
-    octave(.28,.32);
-    if(span>.21)reply(.47,span*.56);
-    if(span>.52)bass(.46,.17,span*.72)
-  }else if(song===5){
-    // 音樂廳的四個聲部依序進場，長音有前後排接力。
-    bass(down?.63:.41,.39);
-    octave(odd?.44:.34,.54);
-    stack(b>=132?.43:.35,.39,.038,b<132?.046:.018);
-    if(span>.44)reply(.43,span*.54);
-    if(span>.70){bass(.46,.31,span*.53);stack(.26,.26,span*.68,.034)}
-  }else if(song===6){
-    // 翻書時快速分解和弦，第四個八拍改由高到低。
-    if(down)bass(.55,.24);
-    octave(.28,.15);
-    const order=b%8>=4?[...chord].reverse():chord;
-    order.forEach((m,i)=>play(m,.026+i*Math.min(.12,span*.21),.46,.154,
-      (i-1)*.84,lane+i+1));
-    if(span>.42)reply(.49,span*.73)
-  }else if(song===7){
-    const gallop=b>=114;
-    if(down||!half)bass(gallop?.69:.57,gallop?.17:.33);
-    octave(.38,gallop?.15:.31);
-    if(!half||!down)stack(.32,gallop?.128:.24,.023,.009);
-    if(span>.16)reply(gallop?.52:.40,span*(gallop?.59:.48));
-    if(span>.48)bass(.54,.19,span*.73)
-  }else if(song===8){
-    // 短動機由低音加重，長拍留下回音，保住原譜的停頓。
-    bass(down?.74:.48,.32);
-    octave(.43,.42);
-    stack(odd?.42:.32,.26,.026,.011);
-    if(span>.27)reply(.47,span*.62);
-    if(span>.61)stack(.36,.26,span*.72,.021)
+  if(n.pair&&lane%2||!beat||level<1&&!n.golden)return;
+  const tones=h[3].filter(m=>{const d=Math.abs(m-q.T)%12;return d>1&&d<11}).slice(0,level>=3?3:level>=2?2:1);
+  tones.forEach((m,i)=>put(tune,j.res[m],left,right,at+.022,Math.min(span-.022,.8),v*(.20+.03*level),[-.75,.75,0][i],.45));
+}
+// 低音折到大家都唱得出的音域，一口由小到大
+band.bass=(tune,left,right,m,at,d,gain)=>{
+  while(m>52)m-=12;
+  while(m<35)m+=12;
+  put(tune,tune.j.low?.[m],left,right,at,d,gain,-.12,.62)
+};
+band.exhale=(tune,left,right,lane,at,d,gain)=>put(tune,tune.j.air?.[lane],left,right,at,d,gain,lane%2?.4:-.4);
+
+// 排好哪一鍵帶低音：和弦換的時候，由最先按到的那一鍵負責，兩口至少隔 0.85 秒。
+export function score(game,j){
+  if(!j?.harmony)return;
+  const notes=game.N.filter(n=>n.T!=null&&n.ty!=='rub'&&n.ty!=='mash');
+  const T=b=>game.bm.T(b),bar=n=>n.reel??n.b;
+  const close=(notes.at(-1)?.t??0)-2.6;
+  let last=-9,seen=null,prev=null;
+  for(const n of notes){
+    n.low=null;n.pause=0;n.full=n.t>=close;
+    const h=chordAt(j,bar(n));
+    if(!h||bar(n)>=h[0]+h[1]||n.t===prev?.t)continue;
+    prev=n;
+    if(n.voice){last=n.t;seen=h;continue}
+    if(h===seen||n.t-last<.85||bar(n)-h[0]>1.01)continue;
+    n.low={m:h[2],d:1.2};last=n.t;seen=h
+  }
+  // 低音唱到下一口低音之前
+  const lows=notes.filter(n=>n.low||n.voice);
+  lows.forEach((n,i)=>{
+    const room=(lows[i+1]?.t??n.t+1.4)-n.t;
+    const d=Math.max(.35,Math.min(1.45,room*.92));
+    if(n.low)n.low.d=d;else n.breath=d
+  });
+  // 這一句唱完離下一鍵還有空，就吐一口氣
+  for(const n of notes){
+    const end=n.t+Math.max(n.line?.span||0,n.md||0,n.ty==='hold'?n.e-n.t:0);
+    if(Number.isFinite(n.boundary)&&!n.voice)n.pause=Math.max(0,n.boundary-end)
   }
 }

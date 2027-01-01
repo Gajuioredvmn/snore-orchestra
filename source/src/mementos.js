@@ -1,3 +1,4 @@
+import {fill,LAST,STAGES} from './tour.js';
 // 相簿保存的是這局謝幕時的 WebGL 畫面。沒有讀取相機或麥克風。
 import { $, el, hide, show } from './ui.js';
 import { sfx } from './audio.js';
@@ -14,6 +15,8 @@ const captions = [
   '全家福大塞車',
 ];
 const names = ['', '山屋通鋪', '末班區間車', '教召寢室', '老家客廳', '音樂廳', '圖書館', '電影院', '安眠診所'];
+fill(captions, 'caption', '');
+fill(names, 'name', '');
 const number = (n) => String(n).padStart(2, '0');
 const memory = new Map();
 const prefix = 'snore-postcard-v1-';
@@ -105,7 +108,7 @@ function display(n) {
   } else {
     const grid = $('#album-grid');
     grid.replaceChildren();
-    for (let i = 1; i <= 8; i++) {
+    for (const i of STAGES) {
       const a = read(i),
         button = el('button');
       button.disabled = !a;
@@ -136,7 +139,7 @@ export function album(n = 0) {
 }
 export function setupAlbum(preview) {
   persist = !preview;
-  for (let n = 1; n <= 8; n++) read(n);
+  for (let n = 1; n <= LAST; n++) read(n);
   const close = () => {
     hide('#dream-album');
     sfx('back', 0.45);
@@ -144,8 +147,8 @@ export function setupAlbum(preview) {
   };
   const turn = (step) => {
     if (!openNo) return;
-    for (let i = 1; i <= 8; i++) {
-      const next = ((openNo - 1 + step * i + 8) % 8) + 1;
+    for (let i = 1; i <= LAST; i++) {
+      const next = ((openNo - 1 + step * i + LAST) % LAST) + 1;
       if (read(next)) {
         display(next);
         sfx('paper', 0.5);

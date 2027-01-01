@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 舞台旁的碎念譜。每一欄都是一個需要命中的拍點，沒有播放整段的計時器。
 // [原音索引，顯示短句，句內起點，句內終點，聲像，音量]。在自然停頓切句，人物不變調。
 export const words = {
@@ -178,6 +179,7 @@ const lines = [
 ].map(row=>new Map(row));
 
 // 接話採用四份譜共有的拍點。樂手的原先夢話和巡房指令有優先權。
+fill(noises,'noise',null);
 const skits=[null,
   [[38,'boss'],[40,'rice'],[42,'moreRice'],[44,'moreRice'],[108,'chicken'],[110,'mine'],[112,'queue'],[114,'moreRice']],
   [[80,'wake'],[82,'neighbor'],[84,'threeStops'],[124,'terminal'],[126,'oops'],[128,'past'],[86,'trainBeat'],[89,'trainDrop'],[90,'trainDrop'],[91,'trainSleep']],
@@ -191,7 +193,8 @@ const skits=[null,
   [[98,'nextPlease'],[100,'nextPlease'],[112,'doctor'],[116,'dreaming'],
    [172,'cured'],[176,'callWho'],[182,'mo'],[184,'mister']]
 ];
-for(let song=1;song<skits.length;song++)
+fill(lines,'words',()=>new Map());fill(skits,'skits',[]);
+for(let song=1;song<9;song++)
   for(const [beat,key] of skits[song])lines[song].set(beat,key);
 
 // 每段一行。字幕跟著玩家點到的字換色，不能把下一句提早放出來。
@@ -253,6 +256,7 @@ const breaks=[
   {8:'reel',12:'bucket',16:'corn0',18:'corn1',20:'bucket',22:'crunch',26:'reel',30:'sip',31:'gulp',34:'bucket',38:'corn2',48:'crunch',49:'gulp',53:'bucket',60:'buzz',69:'bucket',78:'sip',80:'gulp',86:'buzz',100:'bucket',106:'reel',118:'corn1',120:'corn3',126:'bucket',140:'crunch',144:'bucket',152:'gulp',158:'bucket',164:'sip',174:'bucket',180:'bucket',190:'buzz',198:'corn0',206:'tri'},
   {18:'pulse',20:'pulse',26:'bulb',28:'hiss',34:'pulse',36:'pulse',44:'bell',62:'bulb',64:'bulb',66:'hiss',70:'bell',74:'bell',82:'pulse',84:'pulse',98:'bulb',100:'hiss',106:'bell',116:'pulse',118:'pulse',124:'bulb',130:'hiss',142:'tri',158:'pulse',160:'pulse',170:'bulb',172:'bulb',174:'hiss',186:'bell',194:'pulse',196:'pulse',198:'creak',202:'bell',206.5:'locker',210.5:'boots',212:'boots',216:'pulse',224:'pulse',232:'rail',240:'flip2',243:'bucket',246:'remote',252:'stick',256:'tri',258:'pulse'}
 ];
+fill(patterns,'pattern',{});fill(breaks,'breaks',{});
 export function accent(song,b,level){
   if(breaks[song]?.[b])return breaks[song][b];
   if(!patterns[song]||b<8||song===3&&b>=186||song===6&&b>=43&&b<=55||

@@ -1,7 +1,7 @@
 import {distance} from './expression.js';
 // 老家客廳。把按鍵所屬的一小節鼾聲混成一口，所有時間均相對這次命中。
 // 同拍有青羊時，另一隻羊只唱主旋律。青羊漏拍絕不代奏。
-import {shade,rally} from './answers.js';
+import {shade} from './answers.js';
 import {timing,lead} from './phrases.js';
 
 export function arrange(notes,bm,bank){
@@ -35,7 +35,7 @@ function replies(n,lane,limit){
   const boom=(pos,pitch,amount,len=.76)=>{
     note(pos,low,pitch,amount,len);
     // 手機喇叭上用同個人的高八度補出低音的輪廓。
-    if(pitch===root)note(pos+.024,low,pitch+12,amount*.50,len*.83)
+    if(pitch===root)note(pos,low,pitch+12,amount*.38,len*.83)
   };
   const pah=(pos,gain,spread=0,len=.66)=>{
     c.forEach((m,i)=>note(pos+spread*i,chord?lane:[upper,2,3][i],m,gain*[.74,.84,.9][i],len))
@@ -44,12 +44,12 @@ function replies(n,lane,limit){
   const turn=b>=48&&b<80,hop=b>=160&&b<192,back=b>=272&&b<304;
   const big=b>=304,soft=b>=192&&b<256;
   if(chord){
-    pah(0,.72,turn?.11:.024,.84);
+    pah(0,.72,turn?.02:.006,.84);
     if(turn||big)note(1,upper,c.at(-1),.69,.45);
     return events
   }
   if(b>=352){
-    boom(0,root,.88,1.25);pah(.046,.52,.018,1.12);
+    boom(0,root,.88,1.25);pah(0,.52,0,1.12);
     return events
   }
   if(weak){
@@ -60,22 +60,22 @@ function replies(n,lane,limit){
   if(back){
     // 反拍，第一口短，第二口在拍子之間搶先回答。
     boom(0,root,weight,.46);
-    pah(.52,.60,.015,.35);
+    pah(.5,.60,.015,.35);
     note(1.50,3,c[1],.86,.38)
   }else if(turn){
     boom(0,root,weight,.57);
     // 三人把和弦拆開接唱，下一小節反向。
-    for(let i=0;i<3;i++)note(.55+i*.45,[2,1,3][i],c[b%4?2-i:i],[.51,.58,.70][i],.46)
+    for(let i=0;i<3;i++)note([.5,1,1.5][i],[2,1,3][i],c[b%4?2-i:i],[.51,.58,.70][i],.46)
   }else if(hop){
     // 低聲部以八度跳進，交給狗狗一個短促的收音。
     boom(0,root,weight,.72);
     boom(1,root+12,.82,.53);
-    note(1.52,3,c[2],.47,.37)
+    note(1.5,3,c[2],.47,.37)
   }else if(big){
     boom(0,root,weight,.92);
-    note(.52,2,c[2],.48,.41);
-    pah(1,.53,.036,.67);
-    if(b%4===2)note(1.54,3,c[0],.53,.38)
+    note(.5,2,c[2],.48,.41);
+    pah(1,.53,.006,.67);
+    if(b%4===2)note(1.5,3,c[0],.53,.38)
   }else{
     boom(0,root,weight,soft?1.20:.94);
     if(b>=16&&b<256)pah(1,soft?.29:.42,.015,soft?.92:.70)
@@ -107,6 +107,12 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
   const rate=bank.b.sampleRate,pcm=bank.b.getChannelData(0);
   const answer=n.soloist!=null&&!n.voice||n.leadOnly||n.hush&&!n.voice||solo==='leads'?[]:replies(n,lane,Math.min(.74,n.boundary-n.t));
   const stereo=seats(n,answer);
+  // 連打越多，家人越多個加進來，輕輕墊在同一拍。最後一句全家都在
+  const crowd=n.b>=345?5:[20,50,80,100,150].filter(x=>combo>=x).length;
+  if(crowd&&answer.length&&!n.voice){
+    const c=n.harmony[3],most=Math.max(...answer.map(a=>a.t+a.d));
+    for(let i=0;i<Math.min(3,crowd);i++)answer.push({t:.022,l:[2,3,1][i],m:c[i%c.length],v:.11+.035*crowd,d:Math.min(.5,most-.022)})
+  }
   const depth=n.voice?1:distance(4,n.b);
   const voices=n.voice||solo==='parts'?[]:[n,...(n.turns||[])];
   const {scale,end,tail}=timing(n,gap);
@@ -134,13 +140,6 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
     const release=next?Math.min(.014,d*scale*.2):tail;
     if(clip)lead(out,pcm,rate,bank.o,clip,off*scale,d*scale,written*scale,v,release,hop||back,4,lane,q,au?.focus);
     if(n.soloist!=null)continue;
-    const delay=(i?.024:.009)/scale;
-    if(hop){
-      const lower=j.s[0].find(x=>x[0]===q.T-12);
-      if(lower)layer(off+delay,[lower[1],lower[2]],d-delay,v*.62,.039)
-    }
-    if(n.b>=48&&n.b<80&&i)layer(off+delay+.002,j.res[q.T+12],d-delay-.002,v*.36,.033);
-    if(n.b>=304||n.b<48)layer(off+delay,j.res[q.T+12],d-delay,v*(n.b>=304?.44:.16),.042)
   }
   // 主旋律仍由按下的角色唱。只把同一口內的和聲依家人的位置分到左右。
   const right=stereo&&buffer.getChannelData(1);
@@ -153,11 +152,19 @@ export function marchBuffer(ctx,bank,j,n,lane,gap,solo,au,tune,combo=0){
     layer(a.t,clip,a.d,a.v*Math.sqrt((1-side)*.5),.036,parts);
     layer(a.t,clip,a.d,a.v*Math.sqrt((1+side)*.5),.036,parts,right)
   }
+  // 最後一聲，全家同一個音
+  if(n.b>=345&&!n.voice&&voices.length&&solo!=='leads'){
+    for(const seat of Object.keys(j.s)){
+      if(+seat===lane)continue;
+      const c=j.s[seat].find(x=>x[0]===n.T);
+      if(!c)continue;
+      for(const wave of stereo?[out,right]:[out])layer(.022,[c[1],c[2]],Math.min(length-.022,end/scale),.26,.05,length,wave)
+    }
+  }
   if(au&&solo!=='leads'&&!n.leadOnly&&parts>.08 && answer.length){
     // 新增的聲線歸這顆羊，沿用它的原始時長與結束邊界。
     const span=Math.min(parts,n.voice?parts:n.md*scale),gain=depth*(n.pair?.72:1);
     shade(au,tune,n,lane,0,span,gain,out,right);
-    rally(au,tune,combo,n,n,lane,0,n.golden?end:span,gain,out,right);
   }
   return {buffer,length}
 }

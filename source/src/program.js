@@ -1,3 +1,4 @@
+import {fill,TOUR,LAST,isTour} from './tour.js';
 // 兩條喜劇線都使用各關自己的拍數。圖鑑須真的演到這一幕才蓋章。
 export const episodes = [
   null,
@@ -10,6 +11,7 @@ export const episodes = [
   [141, '轉行賣爆米花', '買大桶送舅舅！', 34, '銀幕回頭看', '這一聲，連銀幕裡都聽得到。'],
   [194, '夢境羊娛樂股份有限公司', '從看不到戲，到自己當董事長。', 256, '全診所只剩我醒著', '掛號、看病、值班的都睡著了。']
 ];
+fill(episodes,'moments',[1e6,'','',1e6,'','']);
 export const accidents = {
   miss:['走音現場','到底是哪一床？'], doubleMiss:['再打個呼','連漏兩拍，呼嚕還自帶回音。'],
   tripleMiss:['散場了嗎','連漏三拍，觀眾開始找外套。'], return:['又好聽了','大家鬆了一口氣，羊也回來了。'],

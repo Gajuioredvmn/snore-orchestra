@@ -119,13 +119,15 @@ function hud(g,t){
   $('#prog').style.transform=`scaleX(${cl((t-start)/(g.end-start))})`
 }
 // ---- 載入一關 ----
-export async function charts(){return ch||(ch=await pullJ('a/ch.json?v=touch1'))}
+export async function charts(){return ch||(ch=await pullJ('a/ch.json?v=caiyin1'))}
+// 重新採音以前收藏的演奏，照當時的譜重播
+let before=null;export async function oldCharts(){return before||(before=await pullJ('a/ch8.json'))}
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();prepareAudience();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
 export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadSong(d.song),A.loadTune(d.song),[3,5].includes(n)&&A.loadGrit(),charts(),A.json(`m${d.song}.json`)])}
 function sheet(song,hard,duo,layout=latestLayout){
-  const c=ch[song],score=AU.J['m'+song+'.json'],key=duo?(hard?'X':'D'):(hard?'H':'E');
+  const old=layout<latestLayout&&before?.[song],c=old||ch[song],score=AU.J['m'+song+'.json'],key=duo?(hard?'X':'D'):(hard?'H':'E');
   if(song===7&&layout>=7)return cinemaPart(c,score,key);
-  if(song!==4&&layout>=latestLayout)return relay(song,c,score,key);
+  if(song!==4&&(layout>=latestLayout||old&&layout>=8))return relay(song,c,score,key);
   return {notes:c[key],score,own:c.o[key]}
 }
 export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand,layout=latestLayout){
@@ -238,5 +240,5 @@ const _q=new T.Vector3();function toS(l){const st=G.def;if(!st||!st.path||l==nul
 addEventListener('resize',()=>resize());
 resize();
 function look(){window.__wide=1;resize();post.vig.value=0;draw([])}
-window.__g={look,G,A,AU,MU,V,L,post,step,enter,ready,newGame,newPractice,newRelay,camSet,camTo,DEF,sfx,voice,bg,emit,SP,resize,T,cam,plate,AT};
+window.__g={oldCharts,look,G,A,AU,MU,V,L,post,step,enter,ready,newGame,newPractice,newRelay,camSet,camTo,DEF,sfx,voice,bg,emit,SP,resize,T,cam,plate,AT};
 if(!window.__dev)import('./story.js').then(m=>{requestAnimationFrame(loop);m.boot()});else{window.__g.testing={record,playback,reportCard,mountStudy,startCurtain,demonstration};window.__story=()=>import('./story.js');window.__toy={Head,unpack,add,clear,setCam,scene}}

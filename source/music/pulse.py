@@ -122,7 +122,7 @@ def pulses(n, beats):
 # 各場景的腳步與擦拍。只走節拍時鐘，不讀旋律，也不觸發任何打呼。
 def steps(n, beats):
     ends = [0,191,157,199,355,313,104,209,261]
-    for b in range(min(beats,ends[n])):
+    for b in range(min(beats,ends[n] if n<len(ends) else beats)):
         i=b%4
         space=any(a<=b<z for a,z in RESTS[n])
         if space:
