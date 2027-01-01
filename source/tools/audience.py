@@ -38,7 +38,7 @@ CLIPPED = {
 }
 
 
-FRONT = {9: 11, 17: 8, 25: 8}   # 巡迴關第一排幾個位子（art/sN.py 的 hall(n=)）
+FRONT = {9: 11, 17: 8, 25: 8, 41: 8}   # 巡迴關第一排幾個位子（art/sN.py 的 hall(n=)）
 
 
 def kinds(stage, rows):

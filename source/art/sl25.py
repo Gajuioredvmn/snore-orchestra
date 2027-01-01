@@ -1,7 +1,10 @@
 # 第二十五關 巷口公寓：四個人站著睡，每個人抱一包「垃圾」
 import math,numpy as np; import sleepers as sl, toybody as tb, posing as ps; from sleepers import *
 tb.SK.update(dai='#dfa070',lin='#f6cba8',dab='#fbd6b4',xib='#fbd6b4')
-def bag(S_,p,f,c,m=1.,a=(0,0,0),seed=1,c2=None): # 打結的垃圾袋：下面鼓、脖子收緊、兩隻耳朵。p＝結的位置
+BAGS=[]
+def bag(S_,p,f,c,m=1.,a=(0,0,0),seed=1,c2=None):
+    B=S(c); bag_(B,p,f,c,m,a,seed,c2); BAGS.append((B,p,f*m))
+def bag_(S_,p,f,c,m=1.,a=(0,0,0),seed=1,c2=None): # 打結的垃圾袋：下面鼓、脖子收緊、兩隻耳朵。p＝結的位置
     R=rot(*a); f=f*m; P=lambda u,v,w: tuple(p+R@(V(u,v,w)*f)); r=np.random.default_rng(seed); c2=c2 or mixc(c,'#ffffff',.35)
     S_.ell(P(0,0,-.255),(.165*f,.140*f,.150*f),R,k=.0,col=c,ck=.002); S_.ell(P(0,0,-.13),(.095*f,.085*f,.11*f),R,k=.06,col=c,ck=.004); S_.cap(P(0,0,-.06),P(0,0,0),.036*f,.026*f,k=.03,col=c,ck=.003)
     for i in range(7): t=i*.9+r.uniform(-.2,.2); S_.ell(P(math.sin(t)*.105,-abs(math.cos(t))*.085-.02,-.27+r.uniform(-.07,.06)),(.062*f,.060*f,.058*f),R,k=.030,col=c,ck=.004)
@@ -14,7 +17,7 @@ def stand(k,x,y,sc,pj,pants,W=1.,belly=1.,sleeve='long',leg='long',tilt=10,roll=
     return s
 def done(s,deco,c2,hemL=.14,hemw=.200,cuff=None,collar=True,h=.0084,faces=11500):
     S_=S(s.pj); s.torso(S_,c2,collar); hemL and s.hem(S_,c2,hemL,hemw); s.limbs(S_,cuff=cuff or c2); deco(s,S_); f=s.f; x=s.x; y=s.neck[1]
-    tb.sdact('body_'+s.n,S_,(x-.50*max(1,s.W),y-.75*f,-.02),(x+.50*max(1,s.W),y+.26,s.zn+.12),h,faces); LOG.append(s.report()); zn=s.neck[2]; ps.PATHS[s.n]=[[round(float(c),4) for c in p] for p in ((x,-3.05,0),(x,-2.3,0),(x,-1.6,0),(x,-1.,0),(x,y-.32,.05),(x,y-.26,zn*.45),(x,y-.24,zn*.7),(x,y-.22,zn-.12),(x,y-.16,zn-.02))]; return s
+    tb.sdact('body_'+s.n,S_,(x-.50*max(1,s.W),y-.75*f,-.02),(x+.50*max(1,s.W),y+.26,s.zn+.12),h,faces); B,p,g=BAGS.pop(); p=np.array(p); tb.sdact('bag_'+s.n,B,tuple(p+V(-.24,-.26,-.46)*g),tuple(p+V(.24,.22,.14)*g),.0075,4200); LOG.append(s.report()); zn=s.neck[2]; ps.PATHS[s.n]=[[round(float(c),4) for c in p] for p in ((x,-3.05,0),(x,-2.3,0),(x,-1.6,0),(x,-1.,0),(x,y-.32,.05),(x,y-.26,zn*.45),(x,y-.24,zn*.7),(x,y-.22,zn-.12),(x,y-.16,zn-.02))]; return s
 def buttons(s,S_,c): f=s.f; [S_.ell(tuple(s.neck+V(0,(-.128-.120*min(1,i)*(s.belly-1)-.028*min(1,i))*f,(-.095-.10*i)*f)),(.015*f,.012*f,.015*f),k=.001,col=c,ck=.001) for i in range(3)]
 def dai(x,y,sc): # 袋伯：白汗衫、花短褲、藍白拖，一手提著、一手抓肚皮
     s=stand('dai',x,y,sc,'#fbf8ee','#3f7fb8',W=1.10,belly=1.55,sleeve='none',leg='short',tilt=6,roll=-7,yaw=7,d=.13,out=.12,shoe='flip'); f=s.f; n=s.neck

@@ -2,7 +2,8 @@
 import s9 from './tour/data9.js';
 import s17 from './tour/data17.js';
 import s25 from './tour/data25.js';
-export const TOUR = { 9: s9, 17: s17, 25: s25 };
+import s41 from './tour/data41.js';
+export const TOUR = { 9: s9, 17: s17, 25: s25 } // 41 動物園：劇本改好再放進來;
 export const LAST = Math.max(8, ...Object.keys(TOUR).map(Number));
 // 目前做好的關，中間還沒做的先跳過
 export const STAGES = [1, 2, 3, 4, 5, 6, 7, 8, ...Object.keys(TOUR).map(Number)].sort((a, b) => a - b);

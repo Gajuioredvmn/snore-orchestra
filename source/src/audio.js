@@ -653,6 +653,8 @@ export function hush(d){
 }
 export async function clip(u,off,lead=.1,g=1){const b=await get(u);return src(b,now()+lead,.1+off,b.b.duration-b.o-.1-off-.01,1,g*AU.vol.mus,AU.lim)}
 // 莫眠一直在找的那一聲
+// 垃圾車的喇叭
+export const box25=(g=.5)=>clip('box25.mp3',0,.1,g).catch(()=>null);
 export const that=(g=1.1)=>clip('that.mp3',0,.1,g).catch(()=>null);
 export function pause(on){AU.paused=on;if(!AU.ctx)return;return on?AU.ctx.suspend():AU.ctx.resume().then(()=>sync(true))}
 export function vols(){if(!AU.ctx)return;AU.mus.gain.value=mg()}
