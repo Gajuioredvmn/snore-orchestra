@@ -26,7 +26,7 @@ export class Sheet {
     this.t = new T.CanvasTexture(this.cv); this.t.generateMipmaps = true; this.t.minFilter = T.LinearMipmapLinearFilter; this.t.anisotropy = 4; this.t.premultiplyAlpha = true;
     this.u = { t: { value: this.t }, c: { value: new T.Vector3(1, 1, 1) }, li: { value: lin } };
     this.mesh = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: this.u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-      vertexShader: 'out vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;uniform vec3 c;uniform float li;in vec2 u;out vec4 q;void main(){vec4 k=texture(t,u);if(li>.5)k.rgb=pow(k.rgb/max(k.a,.001),vec3(2.2))*k.a;q=vec4(k.rgb*c,k.a);}' }));
+      vertexShader: 'out vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;uniform vec3 c;uniform float li;in vec2 u;out vec4 q;void main(){vec4 k=texture(t,u);if(li>.5)k.rgb=pow(k.rgb/max(k.a,.001),vec3(2.2))*k.a;q=vec4(k.rgb*c,k.a);}' }));
     this.mesh.frustumCulled = false; scene.add(this.mesh);
   }
   done() { this.t.needsUpdate = true; }
