@@ -2,7 +2,7 @@
 export default {
   async intro(k, s) {
     const { A, G, P, DEF, line, main, face, camTo, camSet, sfx, tip, drill, note, until, sv, save, pop, snore } = k;
-    await main(14); const d = DEF[14]; d.clear = 0; d.film = { p: 0, still: 1 }; A.amb('lib', .45); G.lt = [.80, .48, 0]; G.li = [...G.lt];
+    await main(14); const d = DEF[14]; d.clear = 0; d.film = { p: 0, still: 1 }; A.amb('lib', .45); G.lt = [.62, .66, 0]; G.li = [...G.lt];
     for (const p of d.P) { p.wake = 0; p.lidT = 0; } camSet({ z: 1.0 }); camTo({ z: 1.05, y: .05 }, 8); await s.sleep(1.0);
     for (const [i, id] of ['an', 'bow', 'guy', 'sng'].entries()) { const p = P(id); p.puff(.9); snore(['yan', 'ke', 'bao', 'mi'][i], [43, 50, 55, 62][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.55); }
     await line('ao_14a', null, { gap: .2 }); await line('me_14a', null, { gap: .2 }); await line('ao_14b', null, { gap: .6 });
@@ -19,7 +19,7 @@ export default {
   },
   async outro(k, s, st, d) {
     const { A, G, P, line, camTo, face, sfx, snore, pop, where } = k; const j = d.J, a = P('an');
-    d.film = { p: 7.55, still: 1 }; d.jx = -2.3; A.amb('lib', .4); G.lt = [.80, .50, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } await s.sleep(.9);
+    d.film = { p: 7.55, still: 1 }; d.jx = -2.3; A.amb('lib', .4); G.lt = [.62, .66, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } await s.sleep(.9);
     await line('me_14e', null, { gap: .6 }); sfx('door', .3, 1.5); j.look = [.3, -.1]; j.lidT = .95; j.mood = -.1; d.film = { p: 7.6, still: 1, x: .55 }; await s.sleep(4.6);
     camTo({ z: 1.35, x: .10, y: .08 }, 1.2); d.film = { p: 7.8, still: 1, x: .55, yaw: 0 }; await s.sleep(.6);
     for (let i = 1; i <= 16; i++) { d.film = { ...d.film, bow: i / 16 }; await s.sleep(.03); } await s.sleep(.9); for (let i = 15; i >= 0; i--) { d.film = { ...d.film, bow: i / 16 }; await s.sleep(.03); } d.film = { p: 7.9, still: 1, x: 1.15 }; await s.sleep(1.2);

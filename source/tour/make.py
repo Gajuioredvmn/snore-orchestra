@@ -63,6 +63,8 @@ def melody(s):
             d = min(d, raw[i+1][0]-b)
         beat = .06 if abs(b-round(b)) < .01 else 0
         v = float(np.interp(b, *zip(*s.LOUD)))+beat
+        if hasattr(s, 'SOFT') and d < s.SOFT[0]:                  # 很快的裝飾音唱小聲一點，主音才聽得清楚
+            v *= s.SOFT[1]
         mel.append([round(b, 4), round(max(.1, d*.96), 4), m, round(min(1., v), 3)])
     return dict(mel=mel, beats=s.BEATS, tempo=[list(x) for x in s.TEMPO], x={}, sec=[])
 

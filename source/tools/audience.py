@@ -38,7 +38,7 @@ CLIPPED = {
 }
 
 
-FRONT = {9: 11, 10: 11, 11: 11, 12: 11, 13: 11, 14: 11, 15: 11, 16: 11, 17: 8, 18: 11, 25: 8, 41: 8}   # 巡迴關第一排幾個位子（art/sN.py 的 hall(n=)）
+FRONT = {9: 11, 10: 11, 11: 11, 12: 11, 13: 11, 14: 11, 15: 11, 16: 11, 17: 8, 18: 11, 19: 11, 20: 11, 25: 8, 41: 8}   # 巡迴關第一排幾個位子（art/sN.py 的 hall(n=)）
 
 
 def kinds(stage, rows):
@@ -111,6 +111,6 @@ def measure(stage):
 
 
 if __name__ == '__main__':
-    seats = {str(n):measure(n) for n in [*range(1,9), *sorted(FRONT)]}
+    seats = {str(n):measure(n) for n in [*range(1,9), *[k for k in sorted(FRONT) if (Path(__file__).resolve().parents[2]/f'a/s{k}_I.png').exists()]]}
     seats['donors'] = DONORS
     (SOURCE/'src/seats.json').write_text(json.dumps(seats,separators=(',',':'))+'\n')

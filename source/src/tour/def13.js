@@ -38,11 +38,11 @@ export default (basic) => ({
     st.P.forEach((p, i) => { const s = Math.sin(bt * PI / 3 + i * .7), d = s * .004; (p.wo || (p.wo = new T.Vector3())).set(d, 0, 0); p.rT = s * .018; const c = st.C4[i]; if (c) c.u.M.value.copy(_m.makeTranslation(d, 0, 0)); });
     if (st.CJ) { st.CJ.mesh.visible = real; st.CJ.u.M.value.makeTranslation(0, .05 * st.slip / .06, -st.slip + .002 * Math.sin(t * 1.4)); }
     // 滿姨、敖葉：只在結局出現
-    const mv = real && F.man !== undefined, ex = 1 - Math.exp(-dt * 9); st.M.h.mesh.visible = st.MB.mesh.visible = mv; if (mv) {
+    const mv = real && F.man !== undefined, ex = 1 - Math.exp(-dt * 9); st.M.h.mesh.visible = st.MB.mesh.visible = mv && !!st.mvW; st.mvW = mv; if (mv) {
       const dx = F.man - st.mx, step = Math.sign(dx) * Math.min(Math.abs(dx), .85 * dt); st.mx += step; const walk = cl(Math.abs(dx) * 8), sway = Math.sin(t * 9.5) * walk, hop = Math.abs(sway) * .014, yaw = cl(dx * 1.4, -.6, .6) * walk; st.myaw = (st.myaw || 0) + (yaw - (st.myaw || 0)) * ex; st.my += ((F.dy || 0) - st.my) * ex * .5;
       (st.M.wo || (st.M.wo = new T.Vector3())).set(st.mx, st.my, hop); st.M.yaw = st.M.yT = -st.myaw; st.M.yv = 0; st.M.rT = sway * .03; st.MB.u.M.value.makeTranslation(MP[0] + st.mx, MP[1] + st.my, hop).multiply(_r.makeRotationZ(-st.myaw * .8)).multiply(_m.makeTranslation(-MP[0], -MP[1], 0)); if (walk > .5 && t - (st.stepAt || 0) > .33) { st.stepAt = t; st.foot = st.foot ? 0 : 1; sfx('foot' + st.foot, .12, 1.1); }
     }
-    const av = real && F.ao !== undefined; st.A.h.mesh.visible = st.AB.mesh.visible = av; if (av) { st.ax = (st.ax ?? .1) + (F.ao - (st.ax ?? .1)) * ex * .6; (st.A.wo || (st.A.wo = new T.Vector3())).set(st.ax, 0, 0); st.AB.u.M.value.makeTranslation(st.ax, 0, 0); } else st.ax = -.30;
+    const av = real && F.ao !== undefined; st.A.h.mesh.visible = st.AB.mesh.visible = av && !!st.avW; st.avW = av; if (av) { st.ax = (st.ax ?? .1) + (F.ao - (st.ax ?? .1)) * ex * .6; (st.A.wo || (st.A.wo = new T.Vector3())).set(st.ax, 0, 0); st.AB.u.M.value.makeTranslation(st.ax, 0, 0); } else st.ax = -.30;
     // 機器人：平常自己亂跑；有紫羊要到，就衝去撞那張椅子
     let n = F.bots ?? 1; if (live) { for (const [b, c] of COUNT) if (bt >= b) n = c; if (n !== st.num) { if (n > st.num) { st.numAt = t; sfx('tick2', .5, 1.5); } st.num = n; } }
     const still = live ? sm(131.2, 131.8, bt) * sm(134.4, 133.6, bt) : F.still || 0, run = 1 - still;

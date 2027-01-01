@@ -40,7 +40,7 @@ function wall(s, o) {
   const k = [o.p.toFixed(3), o.still, o.clear, Math.floor(o.t * 12)].join(); if (k === s.key) return; s.key = k; const { c, cv } = s, W = cv.width, H = cv.height, kx = W / (X1 - X0), kz = H / (Z1 - Z0); c.clearRect(0, 0, W, H); const at = Math.floor(o.p), u = o.p - at;
   MON.forEach(([x, z, w, h], i) => {
     const px = (x - w / 2 - X0) * kx, py = (Z1 - z - h / 2) * kz, pw = w * kx, ph = h * kz; c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip(); c.translate(px, py); room(c, i, pw, ph, o.t);
-    if (i === at && !o.clear) { sneak(c, (-.06 + 1.10 * u) * pw, ph * .80, ph * .52, o.step, o.still); c.strokeStyle = 'rgba(255,90,74,.85)'; c.lineWidth = 3; const bx = (-.06 + 1.10 * u) * pw; c.strokeRect(bx - ph * .22, ph * .80 - ph * .58, ph * .50, ph * .62); }
+    if (i === at && !o.clear) { sneak(c, (-.06 + 1.10 * u) * pw, ph * .82, ph * .66, o.step, o.still); c.strokeStyle = 'rgba(255,90,74,.85)'; c.lineWidth = 3; const bx = (-.06 + 1.10 * u) * pw; c.strokeRect(bx - ph * .28, ph * .82 - ph * .74, ph * .64, ph * .78); }
     c.fillStyle = 'rgba(0,0,0,.20)'; for (let y = 0; y < ph; y += 4) c.fillRect(0, y, pw, 1.6); const gl = (o.t * 37 + i * 91) % ph; c.fillStyle = 'rgba(200,255,230,.05)'; c.fillRect(0, gl, pw, 14);
     c.font = '22px Huninn'; c.textBaseline = 'top'; c.fillStyle = '#c8f0dc'; c.fillText(ROOM[i], 10, 8); c.font = '20px Huninn'; c.textAlign = 'right'; const m = 14 + Math.floor(o.t / 60) % 40; c.fillText(`02:${String(m).padStart(2, '0')}:${String(Math.floor(o.t) % 60).padStart(2, '0')}`, pw - 10, ph - 28); c.textAlign = 'left';
     c.fillStyle = Math.floor(o.t * 1.4) % 2 ? '#ff5a4a' : '#5a2420'; c.beginPath(); c.arc(pw - 18, 20, 6, 0, 7); c.fill();
@@ -53,7 +53,7 @@ export default (basic) => ({
   set: 's14', song: 14, spr: art, lanes: ['an', 'guy', 'sng', 'bow'], tx: [-.385, -.13, .13, .38], co: [0, .05], ly: -.08,
   name: '保全監控室', mv: '第十四樂章', tune: '柴可夫斯基〈中國舞〉', amb: 'lib', ambG: .45, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'lia' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1], bl: .55, rm: .52, fab: () => 1 },
-  light: [.80, .45, 0], bpm: 96,
+  light: [.60, .66, 0], bpm: 96,
   dreamRamp: (b) => sm(185, 192, b) * sm(300, 290, b),
   singer: (b, m) => m < 72 ? 0 : m < 80 ? 1 : m < 88 ? 2 : 3,
   init(st, set) {
@@ -68,7 +68,7 @@ export default (basic) => ({
     if (live && still && !st.wasStill) { st.creak = t; sfx('door', .3, 1.9); } st.wasStill = still;
     { const u = t - st.creak; if (u < 1.1 && live && real) { const p = walk(bt), i = Math.min(7, Math.floor(p)), M = MON[i], o = plate(Q.set(M[0] + (p - i - .5) * M[2], 3.04, M[1] + .1), {}); im({ k: 'creak14', x: cl(o.x, -.34, .34), y: o.y + .05, s: .060 * (1 + .3 * Math.exp(-u * 9)), a: sm(0, .08, u) * sm(1.1, .8, u), r: Math.sin(t * 40) * .03 * sm(.4, 0, u) }); } }
     // 本人走進來
-    const av = real && F.x !== undefined; st.J.h.mesh.visible = st.JB.mesh.visible = av; if (av) { const dx = F.x - st.jx; st.jx += Math.sign(dx) * Math.min(Math.abs(dx), .62 * dt); const m = cl(Math.abs(dx) * 8), hop = Math.abs(Math.sin(t * 5.2)) * .030 * m, yaw = F.yaw ?? cl(dx * 1.4, -.6, .6) * m; st.yw = (st.yw || 0) + (yaw - (st.yw || 0)) * ex * .6; (st.J.wo || (st.J.wo = new T.Vector3())).set(st.jx, F.dy || 0, hop - (F.bow || 0) * .02); st.J.yaw = st.J.yT = -st.yw; st.J.yv = 0; st.J.nd = (F.bow || 0) * .42; st.JB.u.M.value.makeTranslation(LP[0] + st.jx, LP[1] + (F.dy || 0), hop).multiply(_r.makeRotationZ(-st.yw * .8)).multiply(_m.makeTranslation(-LP[0], -LP[1], 0)); if (m > .5 && t - (st.stepAt || 0) > .60) { st.stepAt = t; st.foot = st.foot ? 0 : 1; sfx('foot' + st.foot, .05, 1.7); } }
+    const av = real && F.x !== undefined; st.J.h.mesh.visible = st.JB.mesh.visible = av && !!st.avW; st.avW = av; if (av) { const dx = F.x - st.jx; st.jx += Math.sign(dx) * Math.min(Math.abs(dx), .62 * dt); const m = cl(Math.abs(dx) * 8), hop = Math.abs(Math.sin(t * 5.2)) * .030 * m, yaw = F.yaw ?? cl(dx * 1.4, -.6, .6) * m; st.yw = (st.yw || 0) + (yaw - (st.yw || 0)) * ex * .6; (st.J.wo || (st.J.wo = new T.Vector3())).set(st.jx, F.dy || 0, hop - (F.bow || 0) * .02); st.J.yaw = st.J.yT = -st.yw; st.J.yv = 0; st.J.nd = (F.bow || 0) * .42; st.JB.u.M.value.makeTranslation(LP[0] + st.jx, LP[1] + (F.dy || 0), hop).multiply(_r.makeRotationZ(-st.yw * .8)).multiply(_m.makeTranslation(-LP[0], -LP[1], 0)); if (m > .5 && t - (st.stepAt || 0) > .60) { st.stepAt = t; st.foot = st.foot ? 0 : 1; sfx('foot' + st.foot, .05, 1.7); } }
     st.P.forEach((p, i) => { const s = Math.sin(bt * PI / 2 + i * .7), d = s * .004; (p.wo || (p.wo = new T.Vector3())).set(d, 0, 0); p.rT = s * .018; const c = st.C4[i]; if (c) c.u.M.value.copy(_m.makeTranslation(d, 0, 0)); });
     // 漏拍的時候，保全的眼睛會打開一條縫
     if (g && !g.dead) { const P = st.P[0], n = g.cM + g.cW; if (n > (st.seen ?? n)) st.peek = t; st.seen = n; const u = t - st.peek; if (live && st.peek && u < .9) { P.wake = 1; P.lidT = .34 * sm(0, .1, u) * sm(.9, .6, u); P.look = [.6, .5]; st.pk = 1; } else if (st.pk) { st.pk = 0; P.wake = 0; P.lidT = null; P.look = [0, 0]; } }
