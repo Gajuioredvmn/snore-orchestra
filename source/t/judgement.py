@@ -23,7 +23,7 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
      check(JSON.stringify(played(g))===JSON.stringify(played(w)),mode+' replay '+JSON.stringify([played(g),played(w)]));
    };
    for(const test of ['early','late','lateAfter','skipped','retry','wrong','double','queued']){
-     const g=setup(),q=g.N.find((n,i)=>n.ty==='tap'&&i>0);
+     const g=setup(),q=g.N.find((n,i)=>n.ty==='tap'&&!n.fine&&i>0);
      only(g,q);
      const end=q.t+g.hitWindow+g.queueGrace+.003;
      if(test==='wrong'){
@@ -124,7 +124,7 @@ RUN = TOUCH.split(' let total=0;')[0].replace(
    }
    for(const kind of duo?['co','tap']:['tap'])for(const delay of [.045,.055]){
      const g=setup(),a=kind==='co'?g.other.find(n=>n.ty==='co'):
-       g.N.find((n,i)=>n.ty==='tap'&&n.t===g.N[i+1]?.t);
+       g.N.find((n,i)=>n.ty==='tap'&&n.t===g.N[i+1]?.t&&!g.N[i+1].fine);
      if(!a)continue;
      const b=kind==='co'?a:g.N[a.i+1],end=a.t+g.hitWindow;
      only(g,a,b);

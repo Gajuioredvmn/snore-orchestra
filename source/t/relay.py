@@ -21,8 +21,9 @@ CHECK = r"""async n=>{
       const check=(ok,msg)=>{if(!ok)throw Error(mode+' '+msg)};
       const prior=()=>newGame(n,hard,ui,duo,false,0,n===7?7:6);
       const old=prior(),saved=shape(old.N);
-      const g=newGame(n,hard,ui,duo,false,0);
-      check(testing.record(g).layout===9,'wrong replay layout');
+      // 碎音另外由 fine.py 檢查，這裡看主譜
+      const g=newGame(n,hard,ui,duo,false,0,9);
+      check(testing.record(g).layout===10,'wrong replay layout');
       if(n===4)check(saved===shape(g.N),'unrelated chart changed');
       else check((!before[n]||count(old)===before[n][i])&&count(g)>=count(old),'old or new count');
       if(duo)check(g.own.every(o=>o.s===0),'unexpected side swap');
@@ -30,7 +31,7 @@ CHECK = r"""async n=>{
       if(n===5){
         if(!i)check(count(g)>=243,'concert hall tap count '+count(g));
         const p=newPractice(5,hard,duo,0,ui);
-        check(shape(p.N)===shape(g.N.filter(q=>q.b>=140&&q.b<244)),'practice differs');
+        check(shape(p.N.filter(q=>!q.fine))===shape(g.N.filter(q=>q.b>=140&&q.b<244)),'practice differs');
       }
       let end=g.N[0].t,gap=0;
       for(const q of g.N){

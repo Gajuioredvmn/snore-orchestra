@@ -155,6 +155,14 @@ function render(turn,l,m,list,gap,dur,combo){
     band.bass(TU,mix.getChannelData(0),mix.getChannelData(1),m,0,length,1.05);
     return {buffer:mix,length,pan:.30}
   }
+  if(turn?.fine&&J.res?.[m]){
+    // 碎音：中間聲部短短一口，左右分開，讓主旋律留在中間
+    if(AU.solo==='leads')return null;
+    const rate=TU.b.b.sampleRate,length=.30;
+    const mix=AU.ctx.createBuffer(2,Math.ceil(length*rate),rate);
+    band.fine(TU,mix.getChannelData(0),mix.getChannelData(1),m,length,l%2?.5:-.5);
+    return {buffer:mix,length,pan:.25}
+  }
   return trill(turn,list,gap,dur,l,combo)
 }
 // 快音與低聲部綁在同一次點擊，所有材料都取自打呼聲。
@@ -229,7 +237,7 @@ export const tier=c=>c>=150?5:c>=100?4:c>=80?3:c>=50?2:c>=20?1:0;
 function lookup(n,l,gap,combo){
   const a=rack.get(n)?.get(l);
   if(!a||a.bank!==TU.b||a.ctx!==AU.ctx||a.grade!==tier(combo)||a.focus!==AU.focus||AU.solo)return;
-  if(gap===a.gap)return a;
+  if(gap===a.gap||n.fine)return a;
   if(n.voice==='bass'&&!n.harmony)return gap+.25>=(n.breath??.9)?a:null;
   const {scale,end}=timing(n,gap);
   if((n.line||n.harmony)&&scale===1&&end===a.end)return a
@@ -245,7 +253,7 @@ export function preparePart(g){
     if(n.s||n.t<t-.25)continue;
     ahead++;
     const combo=g.musicLevel?.(ahead,n.b)??g.combo+ahead;
-    if(n.T==null||!(n.line||n.harmony||n.voice==='bass'))continue;
+    if(n.T==null||!(n.line||n.harmony||n.voice==='bass'||n.fine))continue;
     const gap=(n.ty==='hold'?n.e:n.boundary)-n.t;
     if(!(gap>=.035))continue;
     const lanes=n.ty==='co'||n.ty==='ges'?g.lanes.keys():n.partner!=null?[n.l,n.partner]:[n.l];
@@ -256,7 +264,7 @@ export function preparePart(g){
       const mix=render(n,l,n.T,list,gap,.66,combo);
       let row=rack.get(n);
       if(!row){
-        if(rack.size>=16)rack.delete(rack.keys().next().value);
+        if(rack.size>=26)rack.delete(rack.keys().next().value);
         rack.set(n,row=new Map())
       }
       row.set(l,{mix,gap,bank:TU.b,ctx:AU.ctx,end:timing(n,gap).end,focus:AU.focus,grade:tier(combo)});
@@ -453,6 +461,7 @@ export function bucketRelease(game,n){
 }
 
 export function answerRoom(game,n,level,l=n.l){
+  if(n.fine)return;
   trade(game,n,l);
   if(!MU.on||AU.solo||AU.mute||!AU.vol.scene||game.mini||game.seeking||!game.run||game.dead||
      game.N[n.i]!==n||n.s!==1&&n.s!==3||game.roomBeats?.has(n.b))return;

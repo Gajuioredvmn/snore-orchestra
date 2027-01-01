@@ -20,6 +20,7 @@ export const arc = (song, beat) => {
   const x = Math.min(1, Math.max(0, beat / line.at(-1)[0]));
   return phrase(song, beat) * (.64 + .16 * x * x);
 };
+export const swellAt = (song, beat) => phrase(song, beat);
 function phrase(song, beat) {
   const line = shape[song];
   if (!line || !Number.isFinite(beat)) return 1;

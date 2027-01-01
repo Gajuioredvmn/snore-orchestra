@@ -40,6 +40,7 @@ band.bass=(tune,left,right,m,at,d,gain)=>{
   while(m<35)m+=12;
   put(tune,tune.j.low?.[m],left,right,at,d,gain,-.12,.62)
 };
+band.fine=(tune,left,right,m,d,pan)=>put(tune,tune.j.res[m],left,right,0,d,.74,pan);
 band.exhale=(tune,left,right,lane,at,d,gain)=>put(tune,tune.j.air?.[lane],left,right,at,d,gain,lane%2?.4:-.4);
 
 // 排好哪一鍵帶低音：和弦換的時候，由最先按到的那一鍵負責，兩口至少隔 0.85 秒。

@@ -2,7 +2,8 @@ import {reportCard,mountStudy} from './review.js';
 import {cameo} from './cameo.js';
 import {roundAt} from './answers.js';
 import {setControls,thumbHUD} from './thumb.js';
-import {layout as latestLayout,relay} from './relay.js';
+import {layout as latestLayout,sheets,relay} from './relay.js';
+import {weave} from './fine.js';
 import {cinemaPart} from './cinema-part.js';
 import {passages,passageNotes} from './practice.js';
 import {demonstration,collectScene} from './program.js';
@@ -125,9 +126,9 @@ let before=null;export async function oldCharts(){return before||(before=await p
 export async function enter(n){const d=DEF[n];const s=new Stage(d.set,d.o);await s.load();prepareAudience();G.st=s;G.def=d;V.lean=V.jolt=0;for(const k of['stop','bell','tun','sta','lv0','sleep','up'])d[k]=0;d.init(d,s);d.ppu=s.ppu;d.nw=3;d.bli=1;d.px=s.P.map(p=>plate(p.nose(new T.Vector3()),{}).x);V.ny=(d.P||s.P).slice(0,d.lanes.length).reduce((a,p)=>a+plate(p.nose(new T.Vector3()),{}).y,0)/d.lanes.length;fit();G.lt=[...d.light];G.li=[...d.light];G.dr=0;G.drT=null;G.dim=G.dT=1;words(d.lanes.concat(d.wx||[]),d.spr,d.wsm);return s}
 export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.loadSong(d.song),A.loadTune(d.song),[3,5].includes(n)&&A.loadGrit(),charts(),A.json(`m${d.song}.json`)])}
 function sheet(song,hard,duo,layout=latestLayout){
-  const old=layout<latestLayout&&before?.[song],c=old||ch[song],score=AU.J['m'+song+'.json'],key=duo?(hard?'X':'D'):(hard?'H':'E');
+  const old=layout<sheets&&before?.[song],c=old||ch[song],score=AU.J['m'+song+'.json'],key=duo?(hard?'X':'D'):(hard?'H':'E');
   if(song===7&&layout>=7)return cinemaPart(c,score,key);
-  if(song!==4&&(layout>=latestLayout||old&&layout>=8))return relay(song,c,score,key);
+  if(song!==4&&(layout>=sheets||old&&layout>=8))return relay(song,c,score,key);
   return {notes:c[key],score,own:c.o[key]}
 }
 export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand,layout=latestLayout){
@@ -139,13 +140,16 @@ export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand,layout=late
     const right=a.slice(0,9),mid=[...right];mid[2]=a[10];
     return [mid,right];
   });
-  return G.g=reactions(setControls(duo?new Duo(d,notes,part.score,hard,ui,part.own):new Game(d,notes,part.score,hard,ui),G.sv,hand));
+  const g=duo?new Duo(d,notes,part.score,hard,ui,part.own):new Game(d,notes,part.score,hard,ui);
+  if(layout>=10)weave(g,A.TU.j,duo?0:Number(hand)||0);
+  return G.g=reactions(setControls(g,G.sv,hand));
 }
 // 練習用原來的音庫、換邊規則和時間軸，開頭四拍對準第一隻羊。
 export function newPractice(n,hard,duo,section,ui,range=passages[n][section]){
   const [first,stop]=range,d=DEF[n],part=sheet(d.song,hard,duo);
   const {notes,until:last}=passageNotes(part.notes,first,stop);
   const g=duo?new Duo(d,notes,part.score,hard,ui,part.own,last):new Game(d,notes,part.score,hard,ui,last);
+  weave(g,A.TU.j,duo?0:Number(G.sv.hand)||0);
   g.firstBeat=g.N[0].b;
   g.start=g.N[0].t;
   g.end=g.bm.T(last);

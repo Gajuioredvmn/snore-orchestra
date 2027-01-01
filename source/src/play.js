@@ -175,7 +175,7 @@ export class Game{
        this.active(this.lanes[head],t))return head;
     return lane
   }
-  sheepSize(n,w){return .058*(this.st.shs||1)*(n.ty==='hold'?1.2:1)*(.86+.14*w)}
+  sheepSize(n,w){return .058*(this.st.shs||1)*(n.ty==='hold'?1.2:n.fine?.72:1)*(.86+.14*w)}
   // 等同拍的手指都結算後才校正，不在兩次 pointerdown 之間跳動音訊時鐘。
   calibrate(t){
     const target=this.offsetTarget;
@@ -226,9 +226,12 @@ export class Game{
     n.precise=n.precise!==false&&q==='P';
     this.lastPlayed=songT();
     if(!this.watch&&this.lanes[n.l])this.ui.flash?.(n.l,q);
-    const w=this.w[n.ty]*(n.part||1);this.got+=w*(q==='P'?1:.62);if(q==='P')this.cP++;else this.cG++;this.keepStreak();this.max=Math.max(this.max,this.combo);this.g=cl(this.g+(q==='P'?1.7:.8)*(this.hard?.8:1),0,100);if(Math.abs(e)<.14&&n.ty!=='sw'&&n.ty!=='rub'&&n.ty!=='ges')this.er.push(e);if(this.er.length>=(this.cal?10:6)&&!this.mini&&!this.ui.man){const s=this.er.splice(0,10).sort((a,b)=>a-b),k=s.length>>1,m=(s[k-1]+s[k])/2;this.offsetTarget=cl(AU.off+m*(this.cal?.35:.7),-.15,.42);this.cal=1}
+    const w=this.w[n.ty]*(n.part||1);this.got+=w*(q==='P'?1:.62);if(q==='P')this.cP++;else this.cG++;this.keepStreak();this.max=Math.max(this.max,this.combo);this.g=cl(this.g+(q==='P'?1.7:.8)*(this.hard?.8:1)*(n.part||1),0,100);if(Math.abs(e)<.14&&n.ty!=='sw'&&n.ty!=='rub'&&n.ty!=='ges')this.er.push(e);if(this.er.length>=(this.cal?10:6)&&!this.mini&&!this.ui.man){const s=this.er.splice(0,10).sort((a,b)=>a-b),k=s.length>>1,m=(s[k-1]+s[k])/2;this.offsetTarget=cl(AU.off+m*(this.cal?.35:.7),-.15,.42);this.cal=1}
     if(this.combo%25===0){this.ui.combo(this.combo);sfx('gold',.5)}this.buzz(q==='P'?10:5,n.l)}
-  lose(n,l,v){this.cM++;this.countTiming(n);this.breakStreak();this.dn((this.hard?6.2:4.1)*v);const p=this.st.P[l];if(p){if(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')this.launch(n,false);this.woke[l]=(this.woke[l]||0)+1;const o=plate(p.mouth(Q),{});emit({k:'x'+(Math.random()*2|0),x:o.x,y:o.y-.06,vy:-.06,s:.028,life:.8,pop:1})}this.loose(n,l);if(this.g<=0)this.fail()}
+  lose(n,l,v){
+    // 碎音漏一顆只少一點分，不會吵醒人
+    if(n.fine){this.cM++;this.countTiming(n);this.combo=0;this.blend=Math.max(0,this.blend-6);choir(0,1);this.dn(1.3*v);if(this.g<=0)this.fail();return}
+    this.cM++;this.countTiming(n);this.breakStreak();this.dn((this.hard?6.2:4.1)*v);const p=this.st.P[l];if(p){if(n.ty==='tap'||n.ty==='hold'||n.ty==='fl')this.launch(n,false);this.woke[l]=(this.woke[l]||0)+1;const o=plate(p.mouth(Q),{});emit({k:'x'+(Math.random()*2|0),x:o.x,y:o.y-.06,vy:-.06,s:.028,life:.8,pop:1})}this.loose(n,l);if(this.g<=0)this.fail()}
   fail(){if(this.dead)return;this.dead=true;this.ui.fail()}
   pan(l){const n=this.lanes.length;return l===9?0:cl((this.st.px?this.st.px[l]:(l-(n-1)/2)/n)*1.1,-.8,.8)}
   sounding(t){
@@ -675,7 +678,7 @@ export class Game{
         for(const u of [-1,1])im({k:'star',x:x+u*z*.96,y:y+u*z*.53,s:z*.30,a:al,c:[1,.9,.48]})
       }
       im({k:'sh2',x,y,s:z,r:sw*.7+(r<=0?Math.sin(t*26)*.06:0),a:al,c:n.golden?[1.24,.94,.43]:n.voice?[.42,1,.86]:ST[c]});
-      if(n.voice){
+      if(n.voice&&!n.fine){
         const bx=x+z*.67,by=y+z*.55;
         im({k:'dot',x:bx,y:by,s:z*.65,a:al,c:[.04,.10,.19]});
         for(const q of [-1,1])im({k:'quaver',x:bx+z*.145*q,y:by+q*z*.05,s:z*.40,a:al,c:[.36,1,.87]})

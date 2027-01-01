@@ -47,6 +47,31 @@ def plan(n, m):
     return (lambda q: float(np.interp(q, b, np.clip(I, .05, 1)))), P, rests
 
 
+def reel(m, H):
+    """第七關的片頭是尾奏剪過去的（src/cinema.js 的 reels），和聲跟旋律要一起剪。"""
+    R = [(0,16,130,1),(24,40,146,1),(48,56,130,1),(64,72,138,1),(79.5,80,145.5,1),(80,88,130,2)]
+    def move(rows):
+        out = []
+        for x in rows:
+            b, d = x[0], x[1]
+            for lo, hi in _free(R, m['beats']):          # 沒剪的地方照舊，長音到剪接點為止
+                a, z = max(b, lo), min(b+d, hi)
+                if z-a > .05 and (a == b or len(x) == 4 and isinstance(x[3], list)): out.append([a, z-a, *x[2:]])
+            for to, end, src, sp in R:
+                a, z = max(b, src), min(b+d, src+(end-to)*sp)
+                if z-a > .05: out.append([round(to+(a-src)/sp, 4), (z-a)/sp, *x[2:]])
+        return sorted(out, key=lambda x: x[0])
+    return {**m, 'mel': move(m['mel'])}, move(H)
+
+
+def _free(R, beats):
+    at, out = 0, []
+    for a, z, *_ in sorted(R):
+        if a > at: out.append((at, a))
+        at = max(at, z)
+    return out+[(at, beats+8)]
+
+
 @lru_cache(4000)
 def note(name, midi, d, seed, depth=.30, air=.14, bright=0.):
     return sv.sing(name, midi, d, seed, depth=depth, air=air, bright=bright).astype('f4')
@@ -54,6 +79,8 @@ def note(name, midi, d, seed, depth=.30, air=.14, bright=0.):
 
 def build(n):
     m, T = song(n); H = json.loads((D/f'h{n}.json').read_text())
+    if n == 7:
+        m, H = reel(m, H)
     if n == 4:
         H = [[a*2 if False else a, 2, *r[-2:]] for a, *r in H]
     tr = json.loads((A/f'live{n}.json').read_text())['tr']; shift = tr[0][1]
