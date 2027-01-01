@@ -30,6 +30,7 @@
 | [23](https://gajuioredvmn.github.io/snore-orchestra/#play-23) | 龍舟隊集訓 | 俄國民歌〈伏爾加船夫曲〉 | 喊兩聲，往下撥一槳，兩邊一起下水 |
 | [24](https://gajuioredvmn.github.io/snore-orchestra/#play-24) | 端午河岸 | 韓德爾〈皇家煙火〉 | 按住是升空，唱完放開，煙火才會開 |
 | [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 晚上七點垃圾車倒進巷子，往上撥把手上那包丟進去 |
+| [26](https://gajuioredvmn.github.io/snore-orchestra/#play-26) | 理髮店 | 羅西尼〈塞維亞理髮師〉序曲 | 頭歪了，往反方向撥回來，剪刀才剪得準 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。

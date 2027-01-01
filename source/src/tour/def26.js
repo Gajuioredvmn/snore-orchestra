@@ -17,7 +17,7 @@ export default (basic) => ({
   set: 's26', song: 26, spr: art, lanes: ['tuf', 'tjn', 'lhi', 'dai'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '理髮店', mv: '第二十六樂章', tune: '羅西尼〈塞維亞理髮師〉序曲', amb: 'store', ambG: .35, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'lin' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.52, .66, 0], bpm: 154,
+  light: [.52, .66, 0], bpm: 154, mercy: .76,
   dreams: { tjn: ['tjn_26z'], lhi: ['lhi_26z'], dai: ['dai_26z'] },
   dreamRamp: (b) => sm(224, 229, b) * sm(400, 390, b),
   singer: (b, m) => m < 56 ? 3 : m < 63 ? 0 : m < 70 ? 1 : 2,
