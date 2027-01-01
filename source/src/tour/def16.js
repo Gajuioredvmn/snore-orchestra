@@ -24,7 +24,7 @@ export default (basic) => ({
   set: 's16', song: 16, spr: art, lanes: ['gong', 'jia', 'ji', 'qian'], tx: [-.385, -.13, .13, .38], co: [0, .05], ly: -.08,
   name: '公司尾牙', mv: '第十六樂章', tune: '威爾第〈飲酒歌〉', amb: 'lib', ambG: .5, ap: 1.1,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'man' || k === 'kai' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1, 1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.30, 1.0, 0], bpm: 69,
+  light: [.52, .58, 0], bpm: 69, mercy: .85,
   dreams: { ji: ['ji_16z'], gong: ['gong_z2'], jia: ['jia_z2'], qian: ['qian_z2'] },
   dreamRamp: (b) => sm(132, 136, b) * sm(300, 290, b),
   singer: (b, m) => m < 70 ? 1 : m < 75 ? 0 : m < 79 ? 3 : 2,

@@ -2,7 +2,7 @@
 export default {
   async intro(k, s) {
     const { A, G, P, DEF, line, main, awake, face, camTo, camSet, sfx, tip, drill, note, until, sv, save, pop, snore, where } = k;
-    await main(16); const d = DEF[16], g_ = P('gong'), j = P('jia'), c = P('ji'), q = P('qian'), b = d.K; d.ball = 0; d.film = {}; A.amb('lib', .5); G.lt = [.30, 1.0, 0]; G.li = [...G.lt];
+    await main(16); const d = DEF[16], g_ = P('gong'), j = P('jia'), c = P('ji'), q = P('qian'), b = d.K; d.ball = 0; d.film = {}; A.amb('lib', .5); G.lt = [.46, .64, 0]; G.li = [...G.lt];
     for (const p of d.P) { awake(p, 0); p.lidT = .8; p.look = [0, 0]; } b.look = [0, -.35]; b.mood = .2;
     camSet({ z: 1.0 }); camTo({ z: 1.05, y: .05 }, 8); await s.sleep(1.0); await line('ao_16a', null, { gap: .2 }); await line('me_16a', null, { gap: .2 }); await line('ao_16b', null, { gap: .5 });
     await face(s, g_, 1.6, .9, .9); g_.look = [0, .1]; await line('gong_16a', g_, { gap: .4 });
@@ -20,7 +20,7 @@ export default {
   },
   async outro(k, s, st, d) {
     const { A, G, P, line, camTo, sfx, snore, pop, where } = k; const b = d.K, M = d.M, j = P('jia'), c = P('ji');
-    d.ball = 0; d.film = { pause: 1 }; d.mx = 2.4; d.my = .2; A.amb('lib', .4); G.lt = [.42, .80, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } b.look = [0, -.4]; b.mood = .6; await s.sleep(1.2);
+    d.ball = 0; d.film = { pause: 1 }; d.mx = 2.4; d.my = .2; A.amb('lib', .4); G.lt = [.52, .58, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } b.look = [0, -.4]; b.mood = .6; await s.sleep(1.2);
     camTo({ z: 1.45, x: 0, y: .22 }, 1.2); b.look = [-.6, -.4]; await s.sleep(.7); b.look = [.6, -.4]; await s.sleep(.7); b.look = [0, -.45]; b.mood = 0; await line('kai_16d', b, { gap: .7 });
     // 摸彩還是要抽
     sfx('paper', .5, .9); await s.sleep(.7); d.ball = d.tt; sfx('pop1', .6, 1); await s.sleep(.7); await line('kai_16f', b, { gap: .5 }); d.ball = 0; { const o = where(j); camTo({ z: 1.6, x: (o.x + where(c).x) * .45, y: o.y * .55 }, 1.0); } await s.sleep(.6); j.puff(.9); snore('mi', 48, { g: .7 }); await s.sleep(.7); await line('me_16c', null, { gap: .2 }); await line('ao_16d', null, { gap: .5 });

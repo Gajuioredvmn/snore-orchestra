@@ -19,6 +19,7 @@
 | [12](https://gajuioredvmn.github.io/snore-orchestra/#play-12) | 補習班 | 莫札特〈土耳其進行曲〉 | 螢幕上的名師從一倍速講到兩倍速，他喊「抄」，兩手就一直點 |
 | [13](https://gajuioredvmn.github.io/snore-orchestra/#play-13) | 深夜辦公室 | 杜卡〈魔法師的弟子〉 | 掃地機器人越來越多，撞到誰的椅子，就照箭頭把它撥開 |
 | [14](https://gajuioredvmn.github.io/snore-orchestra/#play-14) | 保全監控室 | 柴可夫斯基〈中國舞〉 | 螢幕裡有人踮腳走，照著他的腳步打呼，蓋過去 |
+| [15](https://gajuioredvmn.github.io/snore-orchestra/#play-15) | 面試等候室 | 艾爾加〈威風凜凜進行曲〉 | 門一開，大家睡著坐直微笑，按住撐到門關上 |
 | [17](https://gajuioredvmn.github.io/snore-orchestra/#play-17) | 開往離島的船 | 小約翰・史特勞斯〈藍色多瑙河〉 | 一道浪一小節，粉紅羊順著浪滑，整排人跟著滾 |
 | [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 晚上七點垃圾車倒進巷子，往上撥把手上那包丟進去 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |

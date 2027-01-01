@@ -640,7 +640,7 @@ export const songT=ts=>AU.fake!=null?AU.fake-AU.off:aud(ts)-MU.t0-lat()-AU.off; 
 export const at=t=>MU.t0+t; // 歌曲時間 → 排程時間
 // ---- 環境音、配音 ----
 let am=null;export async function amb(k,g=1,f=1.2){if(am&&am.k===k){am.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),f/3);return}if(am){cut(am.s,k?f:.08);am=null}if(!k)return;const q={k};am=q;const b=await get(`amb_${k}.mp3`);if(am!==q)return;const L=b.b.duration-b.o-.1-.24;q.s=src(b,now()+.05,.22,0,1,0,AU.amb,0,[.22,.22+(AMB[k]||Math.floor(L))]);q.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),f/3)}
-const AMB={hut:12,train:9,barrack:10,home:10,hall:8,lib:10,store:10,cine:10,clinic:10};
+const AMB={hut:12,river:12,train:9,barrack:10,home:10,hall:8,lib:10,store:10,cine:10,clinic:10};
 const voiceFile=async k=>{try{return AU['v_'+k]=await get(`v_${k}.mp3`)}catch(e){return null}};
 // x5、x8 這些是後來補錄的台詞，跟著那一關一起載入
 export async function loadVoice(k){

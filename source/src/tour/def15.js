@@ -27,7 +27,7 @@ export default (basic) => ({
   set: 's15', song: 15, spr: art, lanes: ['gong', 'lia', 'zho', 'dye'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '面試等候室', mv: '第十五樂章', tune: '艾爾加〈威風凜凜進行曲〉', amb: 'lib', ambG: .35, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'ray' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.30, 1.0, 0], bpm: 92,
+  light: [.30, 1.0, 0], bpm: 92, mercy: .78,
   dreams: { gong: ['gong_15z'] },
   dreamRamp: (b) => sm(146, 152, b) * sm(300, 290, b),
   singer: (b, m) => m < 69 ? 3 : m < 74 ? 1 : m < 79 ? 0 : 2,
@@ -48,7 +48,7 @@ export default (basic) => ({
     // 坐直／垮掉
     const want = open && !F.calm ? 1 : 0; st.pose += (want - st.pose) * (1 - Math.exp(-dt * (want ? 16 : 7)));
     st.P.forEach((p, i) => { const s = Math.sin(bt * PI / 2 + i * .7), a = st.pose, j = a * Math.exp(-(t - st.at) * 5) * .020, z = mix(-.018, .016, a) + j, d = s * .004 * (1 - a * .6); (p.wo || (p.wo = new T.Vector3())).set(d, mix(-.012, 0, a), z); p.rT = s * .018 + (1 - a) * (i % 2 ? .05 : -.05); p.nd = mix(.085, -.03, a); if (!p.wake) { p.sT = a; p.mood = a > .5 ? .8 : -.5; } const c = st.C4[i]; if (c) c.u.M.value.copy(_m.makeTranslation(d, 0, (z > 0 ? z : 0) * .3)); });
-    if (st.form && real) { const v = t - st.form, o = plate(Q.set(-.385, -.56, .47), {}), e = sm(0, .35, v), y = o.y + (1 - e) * .10; im({ k: 'form15', x: o.x, y, s: .066, r: .10, a: sm(0, .15, v) }); if (st.seal) { const w = t - st.seal; im({ k: 'seal15', x: o.x + .012, y: y - .012, s: .048 * (1 + 1.4 * Math.exp(-w * 22)), r: .02, a: sm(0, .05, w) }); } }
+    if (st.form && real) { const v = t - st.form, o = plate(Q.set(-.345, -.50, .415), {}), e = sm(0, .35, v), y = o.y + (1 - e) * .10; im({ k: 'form15', x: o.x, y, s: .058, r: .10, a: sm(0, .15, v) }); if (st.seal) { const w = t - st.seal; im({ k: 'seal15', x: o.x + .012, y: y - .010, s: .031 * (1 + 1.4 * Math.exp(-w * 22)), r: .02, a: sm(0, .05, w) }); } }
     if (!live || !real) return;
     const v = t - st.at; if (v < .9 && bt > 2) im({ k: st.sh ? 'open15' : 'shut15', x: 0, y: .46, s: (st.sh ? .074 : .056) * (1 + .3 * Math.exp(-v * 10)), a: sm(0, .08, v) * sm(.9, .6, v) });
   },

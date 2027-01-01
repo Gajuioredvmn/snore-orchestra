@@ -162,6 +162,8 @@ def add(C, melodies):
         L = melodies[key] = json.loads((ASSET/f'm{n}.json').read_text())
         T = caiyin.clock(L)
         caiyin.MOOD[key] = s.MOOD
+        if hasattr(s, 'GAP'):                     # 這一關一開始可以疏一點
+            caiyin.FIRST[key] = s.GAP
         C[key] = {}
         for mode in 'EH':
             o = []

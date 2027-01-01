@@ -186,7 +186,7 @@ export class Game{
     if(Math.abs(delta)<=.004){this.offsetTarget=null;this.ui.off?.(AU.off)}
   }
   // ---- 判定 ----
-  dn(x){const lo=this.t<this.t1?13:0;this.g=cl(this.g-x,lo,100)} // 開場先讓人找到節奏，不會一下就輸
+  dn(x){const lo=this.t<this.t1?13:0;this.g=cl(this.g-x*(this.hard&&this.st.mercy||1),lo,100)} // 開場先讓人找到節奏，不會一下就輸
   buzz(ms,l){
     if(this.vibrate===false||this.watch||!navigator.vibrate||AU.mute)return;
     const t=performance.now();
