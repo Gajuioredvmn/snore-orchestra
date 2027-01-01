@@ -15,6 +15,7 @@
 | --- | --- | --- | --- |
 | [9](https://gajuioredvmn.github.io/snore-orchestra/#play-9) | 公司會議室 | 帕海貝爾〈卡農〉 | 照抄前一個人的打呼，老闆椅轉過來先停手 |
 | [17](https://gajuioredvmn.github.io/snore-orchestra/#play-17) | 開往離島的船 | 小約翰・史特勞斯〈藍色多瑙河〉 | 一道浪一小節，粉紅羊順著浪滑，整排人跟著滾 |
+| [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 垃圾車半夜開進巷子，往上撥把枕頭丟進車斗 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
 

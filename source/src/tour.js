@@ -1,7 +1,8 @@
 // 巡迴關（第九關以後）的資料總表。各模組原有的分關表格用 fill() 接上，沒寫的欄位給預設。
 import s9 from './tour/data9.js';
 import s17 from './tour/data17.js';
-export const TOUR = { 9: s9, 17: s17 };
+import s25 from './tour/data25.js';
+export const TOUR = { 9: s9, 17: s17, 25: s25 };
 export const LAST = Math.max(8, ...Object.keys(TOUR).map(Number));
 // 目前做好的關，中間還沒做的先跳過
 export const STAGES = [1, 2, 3, 4, 5, 6, 7, 8, ...Object.keys(TOUR).map(Number)].sort((a, b) => a - b);

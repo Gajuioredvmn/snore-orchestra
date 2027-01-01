@@ -79,14 +79,17 @@ async function intro1(){await Promise.all([A.loadBase(),insts(['fan','zhen','xia
 async function drill(n,plan,{duo}={}){const d=DEF[n],s=S;await Promise.all([A.loadBase(),charts(),A.json(`m${d.song}.json`),A.loadInst(d.lanes)]);if(s.dead)throw new Skip;let done=0;camTo({z:1,x:0,y:0,o:1},.9);const g=mini(n,duo);G.g=g;g.run=true;
   $('#hud').classList.toggle('teach',!!g.hand);show('#hud',!!g.hand);
   try{
-    for(const p of plan){let ok=false;while(!ok&&!s.dead){ok=await p(g,s)}done++}
+    for(const p of plan){let ok=false,tries=0;while(!ok&&!s.dead&&tries++<3){ok=await p(g,s)}done++}
   }finally{
     $('#hud').classList.remove('teach');hide('#hud');G.g=null;calm()
   }
 }
 function mini(n,duo){ // 沒有音樂的小型遊戲：時間由自己走
   const g=newGame(n,false,UI(n,true),duo,false,sv.d?0:sv.hand);g.N=[];for(const l of g.lanes){l.a=[];l.h=0}g.other=[];g.SW=[];g.ev=[];g.haz=[];g.mini=true;g.lose=(k,l,v)=>{const p=g.st.P[l];if(p)p.miss(.6);sfx('stir',.4)};g.fail=()=>{};g.g=60;MU.t0=AU.ctx.currentTime;A.sync(true);g.end=1e9;g.tot=1;for(const k in g.w)g.w[k]=0;if(g.D){g.mi=0;for(const d of g.D)d.tot=1;g.last=null}return g}
-const note=(g,ty,l,dt,o={})=>{const t=g.t<-5?A.songT()+dt:g.t+dt,n={i:Math.random(),ty,l,b:g.bm.B(t),d:0,m:o.m??60,v:.8,k:o.k||0,g:0,mh:0,t,e:t+(o.len||0),s:0,c:[0,0],sd:l===9?2:g.who?g.who(l,t):0,...o};if(l===9)g.other.push(n);else{g.lanes[l].a.push(n);g.lanes[l].a.sort((a,b)=>a.t-b.t)}return n};
+let noteId=100000; // 編號要是整數，漏拍時靠它挑人
+const note=(g,ty,l,dt,o={})=>{const t=g.t<-5?A.songT()+dt:g.t+dt,n={i:noteId++,ty,l,b:g.bm.B(t),d:0,m:o.m??60,v:.8,k:o.k||0,g:0,mh:0,t,e:t+(o.len||0),s:0,c:[0,0],sd:l===9?2:g.who?g.who(l,t):0,...o};if(l===9)g.other.push(n);else{g.lanes[l].a.push(n);g.lanes[l].a.sort((a,b)=>a.t-b.t)}return n};
+// 教學用的一筆滑：四隻粉紅羊要編成一組，遊戲才知道是同一筆
+const slide=(g,dt,dir,gap=.2,m=[55,57,59,62])=>{const G_={a:[],t:(g.t<-5?A.songT():g.t)+dt,dir};for(let i=0;i<4;i++){const n=note(g,'sw',dir>0?i:3-i,dt+i*gap,{m:m[i],k:i});n.G=G_;G_.a.push(n)}g.SW.push(G_);return G_.a};
 const until=(s,f,m=12)=>new Promise((r,j)=>{const t0=performance.now(),k=()=>{if(s.dead)return j(new Skip);if(f())return r(true);if(performance.now()-t0>m*1000)return r(false);setTimeout(k,40)};k()});
 async function teach1(){await main(1,{li:[1,.62,0]});await play(async s=>{A.amb('hut',.8);
   await drill(1,[async(g,s)=>{tip('小羊碰到圈，就<em>點那個人的頭</em><br>整顆頭都能點，也可以直接點羊');const a=note(g,'tap',1,2.3,{m:67}),b=note(g,'tap',0,3.4,{m:55}),c=note(g,'tap',2,4.5,{m:79});await until(s,()=>[a,b,c].every(n=>n.s===1||n.s===2));const ok=[a,b,c].filter(n=>n.s===1).length>=2;if(!ok)tip('再一次<br>等小羊<em>落到白圈上</em>再點');else sfx('spark',.4);await s.sleep(.8);return ok}]);
@@ -186,7 +189,7 @@ async function outro(n){camTo({z:1,x:0,y:0,o:0},1.6);await play(async s=>{const 
     camTo({z:1.5,x:o.x,y:o.y*.6},.9);
     await s.sleep(.45);baby.puff(.55);snore('baby',84,{g:.44});
     sub('','莫哭也睡了。這下總算安靜了……');await s.line(2.15);sub();
-    sfx('knock',1);await s.sleep(.8);sub('lin',TX.lin_s1[1]);const v=say('lin_s1');camTo({z:1.0},.3);G.kick=1;await s.line(v.d+.1);for(const p of d.P)up(p,1);await s.sleep(.9);sub('lin',TX.lin_o1[1]);const w=say('lin_o1');await s.line(w.d+.4);sub();P('ba').wT=.3;P('ba').mood=1;await line('ba_o1');G.lt=[0,0,1.05];
+    sfx('knock',1);await s.sleep(.8);sub('gebi',TX.lin_s1[1]);const v=say('lin_s1');camTo({z:1.0},.3);G.kick=1;await s.line(v.d+.1);for(const p of d.P)up(p,1);await s.sleep(.9);sub('gebi',TX.lin_o1[1]);const w=say('lin_o1');await s.line(w.d+.4);sub();P('ba').wT=.3;P('ba').mood=1;await line('ba_o1');G.lt=[0,0,1.05];
     sub('','隔天一早');await s.line(1.3);sub();await shot('c4',[0,.22,1.2],{cam:{z:1.0,x:.12}});bg.u.tv.value=0;const mo=P('mo'),ji=P('jie');awake(mo,0,[.5,0]);mo.yT=.18;awake(ji,0,[-.5,0]);ji.yT=-.2;ji.sT=1;await line('jie_o1');await line('jie_o2');mo.look=[0,0];mo.yT=0;sfx('ring',.8);await s.sleep(1.5);mo.wT=.6;sub('tel',TX.tel_o1[1]);const a=say('tel_o1');await s.line(a.d+.3);sub('tel',TX.tel_o2[1]);const b=say('tel_o2');await s.line(b.d+.6);mo.mood=.4;mo.wT=0;await s.sleep(.8)}})
   if(n===5)await ending()}
 const wk={yan:1.7,fan:.85,zhen:0,xia:-.85,cai:-1.7},_wa=new T.Matrix4(),_wb=new T.Matrix4();
@@ -463,7 +466,7 @@ function relayMenu(result=null){
 }
 const INTRO=[0,intro1,intro2,intro3,intro4,intro5,intro6,intro7,intro8];
 // 巡迴關的過場各自一個檔，這裡把演出的工具交給它們
-const KIT={A,AU,G,V,T,P,Q,DEF,TX,line,main,shot,awake,face,camTo,camSet,doze,sfx,shout,tip,drill,note,until,sv,save,pop,snore,sub,say,black,up,zz,emit,im,plate,rnd,pick,later,where:p=>plate(p.mouth(Q),{})};
+const KIT={A,AU,G,V,T,P,Q,DEF,TX,line,main,shot,awake,face,camTo,camSet,doze,sfx,shout,tip,drill,note,slide,until,sv,save,pop,snore,sub,say,black,up,zz,emit,im,plate,rnd,pick,later,where:p=>plate(p.mouth(Q),{})};
 for(const n in TOURS)INTRO[n]=async()=>{const d=DEF[n];await Promise.all([A.loadBase(),insts(TOUR[n].cast),A.loadVoice(String(n))]);words(d.lanes.concat(TOUR[n].extras||[]),d.spr);await play(s=>TOURS[n].intro(KIT,s))};
 const cleared=n=>['e','h','de','dh'].some(x=>sv.r[n+x]);
 const openTo=()=>STAGES.find(n=>n>=8&&!cleared(n))??LAST;

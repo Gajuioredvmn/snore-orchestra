@@ -28,6 +28,6 @@ if __name__=='__main__':
         for n in S: x=sum(sf.read(R/f'music/orc/s{n}_{k}.wav',dtype='f4')[0].mean(1) for k in'ABC'); print(n,'管弦樂',score(notes(n,x,.1)),flush=True)
     else:
         for f in sorted(glob.glob(D+'/s*_*.wav')):
-            n,d,w=re.match(r's(\d)_(\w)_(.+)\.wav',os.path.basename(f)).groups()
+            n,d,w=re.match(r's(\d+)_(\w)_(.+)\.wav',os.path.basename(f)).groups()
             if int(n) not in S: continue
             x,_=sf.read(f,dtype='f4'); r=score(notes(int(n),x.mean(1),2.8)); print(n,d,w,r,flush=True)

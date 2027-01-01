@@ -1,7 +1,7 @@
 // 第十七關：夜航的船。每個人都說不會暈，燈一關就躺平；天亮才知道船沒開。
 export default {
   async intro(k, s) {
-    const { A, G, P, DEF, line, main, awake, face, camTo, camSet, sfx, tip, drill, note, until, sv, save, pop, snore, sub, TX, say } = k;
+    const { A, G, P, DEF, line, main, awake, face, camTo, camSet, sfx, tip, drill, slide, until, sv, save, pop, snore, sub, TX, say } = k;
     await main(17); const d = DEF[17]; d.film = 1; d.still = 1; A.amb('train', .4); G.lt = [.7, 1.05, 0]; G.li = [...G.lt];
     for (const p of d.P) { awake(p, .1); p.lidT = .9; } P('ao').lidT = .42;
     camSet({ z: 1.0 }); camTo({ z: 1.08, y: .02 }, 9); await s.sleep(.6);
@@ -16,9 +16,8 @@ export default {
     if (!sv.t17) {
       await drill(17, [async (g, s) => {
         sub('me', TX.me_17b[1], 3.4); say('me_17b'); tip('浪往哪邊倒<br>就往哪邊<em>一筆滑過去</em>');
-        const mk = (t, dir) => [0, 1, 2, 3].map((i) => note(g, 'sw', dir > 0 ? i : 3 - i, t + i * .2, { m: 55 + (i % 2) * 2, k: i }));
-        const q = [...mk(3.2, 1), ...mk(5.4, -1)]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 11);
-        const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('再一次<br>從第一隻<em>滑到最後一隻</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+g.SW = []; const q = [...slide(g, 3.2, 1), ...slide(g, 5.4, -1)]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 11);
+        const ok = q.filter((n) => n.s === 1).length   >= 5; if (!ok) tip('再一次<br>從第一隻<em>滑到最後一隻</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t17 = 1; save(); tip();
     }
   },

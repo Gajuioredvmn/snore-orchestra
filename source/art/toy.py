@@ -281,7 +281,74 @@ def zhou(): # 范舟：船長帽、落腮鬍、瞇瞇眼
     sk='#e0a074'; s=base(sk,W=1.04,H=.95,ck=1.06,ch=.76); h=S('#8b8f98'); h.ell((0,-.44,.16),(.98,.58,.86),k=0); h.ell((0,-.16,.62),(.74,.44,.62),op='sub',k=.10,ck=-1); h.ell((0,-.47,.96),(.20,.10,.20),op='sub',k=.04,ck=-1)
     a=S('#f7f5ee'); a.ell((0,.86,-.02),(1.16,.34,1.06),(-8,0,0),k=0); a.cyl((0,.60,.0),1.04,.16,.03,(-8,0,0),k=.02,col='#1f2f5c',ck=.01); a.ell((0,.50,.92),(.66,.050,.40),(20,0,0),k=.01,col='#1a1d2a',ck=.01); a.ell((0,.66,1.05),(.14,.13,.05),k=.0,col='#e8b83a',ck=.01)
     return dict(skin=s,nose=nose(s,sk,.140,-.15,1.15),hair=h,acc=a,F=F(ex=.38,ey=-.02,es=.140,by=.20,bt=.055,bl=.17,ba=-.04,bc='#8b8f98',mw=.10,my=-.47,br=.16,ba_=.5,wr=.8))
-NEW=dict(hail=hail,yuon=yuon,yung=yung,zhou=zhou,kai=kai,cheng=cheng,jia=jia,gong=gong,qian=qian,ao=ao,jing=jing,wen=wen,bao=bao,lun=lun,tong=tong,yu=yu,mi=mi,lei=lei,bian=bian,dan=dan,hou=hou,gan=gan,guo=guo,liu=liu,hao=hao,mian=mian)
+def dai(): # 袋伯：一樓，光頭綁白毛巾、灰鬢角、粗眉、鬍渣
+    sk='#dfa070'; s=base(sk,W=1.05,H=.95,ck=1.05,cky=-.28,ch=.76,roll=.6,ear=1.15); h=S('#8d8a8c'); [h.ell((.93,y,z),(.12,.17,.15),k=0 if i==0 else .05,mir=1) for i,(y,z) in enumerate(((.10,.06),(-.06,-.08),(.26,-.10)))]
+    a=S('#fbfaf4'); a.ell((0,.10,-.05),(1.05*.965+.125,.95*.93+.125,.99),k=0); a.box((0,.50,0),(2.6,.125,2.6),.04,(-15,0,0),op='isec',k=.04); a.ell((.16,.50,1.00),(.15,.12,.10),k=.03); a.box((.02,.33,1.05),(.065,.15,.030),.02,(-8,0,-24),k=.03); a.box((.33,.35,1.01),(.065,.15,.030),.02,(-8,18,26),k=.03)
+    a.ell((.17,.50,1.10),(.055,.055,.03),k=.0,col='#e2483d',ck=.01)
+    return dict(skin=s,nose=nose(s,'#d98a62',.155,-.17,1.2,1.1),hair=h,acc=a,F=F(ex=.40,ey=-.06,es=.140,by=.195,bt=.066,bl=.18,ba=-.02,bc='#77747a',mw=.13,my=-.50,wr=1,st=.55,stc='#8d8a8c',bx=.63,byy=-.33,br=.19,ba_=.55))
+def lin(): # 林太太：敷著面膜、一頭小捲燙、粉紅鯊魚夾
+    sk='#f6cba8'; s=base(sk,W=1.0,H=.94,ck=1.02,ch=.72); s.ell((0,-.05,.92),(.86,.80,.62),op='paint',k=1.,ck=.02,col='#f4fbf8')
+    for q in(-1,1): s.ell((q*.385,-.045,.95),(.265,.215,.5),op='paint',k=1.,ck=.02,col=sk)
+    s.ell((0,-.475,1.0),(.225,.125,.5),op='paint',k=1.,ck=.02,col=sk)
+    h=S('#5a2f4a'); r=np.random.default_rng(8); n=0
+    for ring,(rad,z,N) in enumerate(((.98,.30,11),(1.0,-.05,12),(.80,.58,9),(.96,-.42,12))):
+        for i in range(N):
+            t=math.radians(-112+224*i/(N-1)); p=(math.sin(t)*rad*1.0,.20+math.cos(t)*rad*.80+(.06 if ring==2 else 0),z+r.uniform(-.03,.03)); h.ell(p,.205+r.uniform(-.02,.025),k=0 if n==0 else .035,col=('#5a2f4a','#6b3a58','#4e2840')[n%3],ck=.03); n+=1
+    h.ell((0,.62,-.05),(.92,.52,.86),k=.05)
+    a=S('#ff6fa8'); a.cap((.52,1.06,.34),(.86,.74,.34),.085,k=0); [a.cap((.58+.085*i,1.03-.085*i,.40),(.52+.085*i,.94-.085*i,.66),.032,.022,k=.02) for i in range(4)]
+    return dict(skin=s,nose=nose(s,'#f4fbf8',.108,-.17,1.0),hair=h,acc=a,F=F(la=2,ex=.385,ey=-.045,es=.160,by=.225,bt=.024,bl=.14,ba=.14,bc='#5a2f4a',mw=.095,my=-.475,bx=.62,br=.15,ba_=.12,lip=1,mc='#a83a50'))
+def kid(cap=0,sk='#fbd6b4',hc='#3a2a2e'):
+    s=base(sk,W=.97,H=.90,ck=1.06,ch=.72); h=S(hc); h.ell((0,.12,-.05),(1.02,.92,.98),k=0); h.half((0,.28,.62),(82,0,0),op='isec',k=.04); cap and h.box((0,1.50,0),(2.6,.92,2.6),.02,op='sub',k=.02,ck=-1); h.box((0,-1.02,-.1),(2.4,1.,2.4),.05,op='sub',k=.08,ck=-1)
+    [h.tube((x*.9,.62,.62) if cap else (x*.8,.95,.40),(x,.50,.86) if cap else (x,.66,.90),(x*1.02,.30+.06*x*x,.94-.42*x*x),.16,.15,.06,k=.05) for x in(-.70,-.42,-.14,.14,.42,.70)]; return s,h
+def dab(): # 大寶：雙胞胎哥哥，眼罩推到額頭、翹毛往左
+    s,h=kid(); h.tube((-.04,.98,.05),(-.16,1.28,.08),(-.44,1.34,.14),.12,.10,.03,k=.05); a=S('#2f86e0'); a.ell((0,.10,-.05),(.97*.965+.13,.90*.93+.13,1.00),k=0); a.box((0,.60,0),(2.5,.045,2.5),.015,(-20,0,0),op='isec',k=.02)
+    for q in(-1,1): a.ell((q*.27,.72,.98),(.27,.20,.13),(-30,q*12,0),k=.03); a.ell((q*.27,.745,1.10),(.085,.085,.050),(-30,q*12,0),k=.0,col='#ffe15a',ck=.01)
+    return dict(skin=s,nose=nose(s,'#fbd6b4',.090,-.16),hair=h,acc=a,F=F(ex=.40,ey=-.09,es=.168,by=.17,bt=.040,bl=.12,ba=.05,bc='#3a2a2e',mw=.11,my=-.44,br=.22,ba_=.7,tee=2))
+def xib(): # 小寶：雙胞胎弟弟，戴尖尖的睡帽
+    s,h=kid(1); a=S('#ff8a3a'); a.ell((0,.22,-.08),(1.10,.92,1.02),k=0); a.box((0,1.42,0),(2.6,1.,2.6),.05,(-12,0,0),op='isec',k=.06); a.tube((.0,.92,-.02),(.34,1.50,-.06),(1.02,1.20,.10),.62,.34,.10,k=.16)
+    [a.box((0,.66+.20*i,0),(2.8,.075,2.8),.02,(-12,0,-8-6*i),op='paint',k=1.,ck=.008,col='#fff3dc') for i in (0,1.45,2.9)]; a.tor((0,.47,.03),1.075,1.035,.085,1,(78,0,0),k=.02,col='#fff8ea',ck=.01); a.ell((1.08,1.10,.12),(.17,.17,.17),k=.01,col='#fff8ea',ck=.01)
+    return dict(fa=11000,skin=s,nose=nose(s,'#fbd6b4',.090,-.16),hair=h,acc=a,F=F(ex=.40,ey=-.09,es=.168,by=.17,bt=.040,bl=.12,ba=.05,bc='#3a2a2e',mw=.11,my=-.44,br=.22,ba_=.7,tee=2))
+def xiang(): # 象樣：大象，耳朵往後收，鼻子往旁邊捲上去
+    sk='#9fabbe'; s=S(sk); s.ell((0,.10,-.02),(.84,.86,.86),k=0); s.ell((0,-.34,.06),(.86,.58,.82),k=.35); s.ell((0,-.20,.70),(.34,.34,.34),k=.20); s.W,s.H,s.D=.86,.92,.9
+    h=S('#8b97ad')
+    for q in(-1,1): h.ell((q*.93,.16,-.18),(.36,.66,.10),(0,q*34,q*-10),k=0 if q<0 else .004); h.ell((q*.95,.14,-.10),(.25,.50,.06),(0,q*34,q*-10),k=.02,col='#f2aebb',ck=.03)
+    [h.tube((x*.1,.92,.05),(x*.14,1.10,.10),(x*.24,1.16,.20),.026,.022,.010,k=.02,col='#5d677c') for x in(-1,0,1)]
+    a=S(sk); a.tube((0,-.12,.86),(.06,-.34,1.26),(.34,-.31,1.37),.205,.170,.140,k=0); a.tube((.34,-.31,1.37),(.66,-.28,1.44),(.68,.06,1.30),.140,.125,.130,k=.03)
+    a.ell((.685,.165,1.27),(.080,.070,.080),k=.01,op='sub',col='#e79aa8',ck=.02); [a.tube((q*.44,-.46,.72),(q*.56,-.62,.90),(q*.54,-.55,1.04),.060,.050,.022,k=.0,col='#fffbe8',ck=.006) for q in(-1,1)]
+    z=zf(s,0,-.16); n=S(sk); n.ell((0,-.16,z+.02),(.16,.14,.10),k=0); n.y=-.16; n.z=z; n.r=.10
+    return dict(skin=s,nose=n,hair=h,acc=a,F=F(ex=.42,ey=.06,es=.135,by=.26,bt=.030,bl=.11,ba=.12,bc='#5d677c',mw=.11,my=-.63,bx=.62,byy=-.22,br=.18,ba_=.5,la=2))
+def hema(): # 大口：河馬，嘴巴比臉大
+    sk='#a98aa8'; s=S(sk); s.ell((0,.22,-.06),(.80,.72,.80),k=0); s.ell((0,-.34,.20),(1.02,.58,.86),k=.30); s.ell((0,-.44,.52),(.74,.42,.56),op='paint',k=.55,ck=.12,col='#e6b3bd'); s.W,s.H,s.D=.92,.92,.9
+    [s.ell((q*.56,.80,-.02),(.17,.21,.13),(0,0,q*-20),k=.06,col='#a98aa8') for q in(-1,1)]; [s.ell((q*.57,.82,.08),(.09,.12,.06),(0,0,q*-20),op='paint',k=1.,ck=.02,col='#e79aaa') for q in(-1,1)]; [s.ell((q*.40,.44,.58),(.20,.15,.16),k=.08) for q in(-1,1)]
+    z=zf(s,0,-.10); n=S('#8f6f90'); [n.ell((q*.22,-.05,zf(s,q*.22,-.05)+.01),(.085,.060,.05),k=0 if q<0 else .004) for q in(-1,1)]; n.y=-.05; n.z=z; n.r=.07
+    a=S('#fffbe8'); [a.box((q*.36,-.66,zf(s,q*.36,-.66)+.02),(.075,.085,.05),.03,(0,q*10,0),k=0 if q<0 else .004) for q in(-1,1)]
+    a.tube((-.10,.92,.10),(.06,1.16,.16),(.26,1.14,.24),.020,.024,.014,k=.0,col='#4f9a4a',ck=.004); a.ell((.34,1.12,.28),(.15,.045,.11),(0,0,10),k=.0,col='#63b85a',ck=.006); a.ell((.02,.93,.10),(.17,.035,.13),k=.0,col='#4f9a4a',ck=.006)
+    return dict(skin=s,nose=n,hair=S_hide(s),acc=a,F=F(ex=.40,ey=.20,es=.120,by=.38,bt=.030,bl=.11,ba=.10,bc='#6e5370',mw=.16,my=-.46,bx=.72,byy=-.14,br=.18,ba_=.5))
+def S_hide(s): h=S('#8f6f90'); [h.ell((q*.58,.80,-.10),(.15,.18,.08),(0,0,q*-20),k=0 if q<0 else .004) for q in(-1,1)]; return h
+def shi(): # 獅長：鬃毛燙過，粉紅髮捲忘了拆
+    sk='#f0bd6a'; s=S(sk); s.ell((0,.05,.0),(.80,.78,.84),k=0); s.ell((0,-.28,.10),(.80,.56,.80),k=.30); s.ell((0,-.36,.62),(.42,.32,.40),k=.12,col='#fff2d8',ck=.06); s.W,s.H,s.D=.84,.88,.9
+    h=S('#b5602c'); n_=0; r=np.random.default_rng(5)
+    for ring,(rad,z,N,c) in enumerate(((.98,.10,15,'#b5602c'),(1.04,-.22,16,'#9a4c22'),(.90,-.52,13,'#8a421d'))):
+        for i in range(N): t=2*math.pi*(i+.5*(ring%2))/N; h.ell((math.sin(t)*rad,.02+math.cos(t)*rad*.96,z+r.uniform(-.03,.03)),(.235,.235,.20),k=0 if n_==0 else .05,col=c,ck=.06); n_+=1
+    for q in(-1,1): h.ell((q*.62,.80,.22),(.18,.18,.10),k=.02,col='#f0bd6a',ck=.03); h.ell((q*.62,.79,.30),(.10,.10,.05),k=.01,col='#f7cfa0',ck=.02)
+    z=zf(s,0,-.16); n=S('#5a3328'); n.ell((0,-.16,z+.04),(.140,.090,.09),k=0); n.cap((0,-.20,z+.02),(0,-.28,z+.0),.022,k=.02); n.y=-.16; n.z=z; n.r=.11
+    a=S('#ff8fb4')
+    for i,(x,y,z_) in enumerate(((0,1.04,.26),(-.34,.98,.30),(.34,.98,.30))):
+        t=math.radians(-18*np.sign(x)); u=np.array((math.cos(t),-math.sin(t)*-1,0)); ce=np.array((x,y,z_)); a.cap(ce-u*.12,ce+u*.12,.115,k=0 if i==0 else .006); [a.tor(ce+u*o,.118,.118,.022,1,np.array(rot(0,0,math.degrees(t)))@rot(0,90,0),k=.008,col='#ffd0e0',ck=.01) for o in(-.10,0,.10)]
+    return dict(skin=s,nose=n,hair=h,acc=a,F=F(ex=.35,ey=.06,es=.140,by=.30,bt=.046,bl=.13,ba=-.10,bc='#8a421d',mw=.11,my=-.50,bx=.60,byy=-.18,br=.16,ba_=.45))
+def lan(): # 等等：樹懶，黑眼罩、永遠在微笑
+    sk='#e9d8b8'; s=S(sk); s.ell((0,.06,-.02),(.86,.82,.84),k=0); s.ell((0,-.24,.04),(.88,.58,.80),k=.30); s.W,s.H,s.D=.88,.88,.9
+    for q in(-1,1): s.ell((q*.50,.0,.80),(.34,.135,.5),(0,0,q*16),op='paint',k=1.,ck=.05,col='#5d4636')
+    h=S('#8a7358'); h.ell((0,.16,-.12),(.97,.90,.90),k=0); h.half((0,.34,.52),(70,0,0),op='isec',k=.05); h.box((0,-1.20,0),(2.4,1.,2.4),.05,op='sub',k=.10,ck=-1)
+    for i,(x,x2) in enumerate(((-.62,-.74),(-.36,-.46),(-.10,-.16),(.14,.10),(.38,.42),(.62,.72))): h.tube((x*.7,.86,.34),(x*.9,.66,.72),(x2,.34,.84-.3*x*x),.16,.15,.04,k=.06,col=('#8a7358','#7a654c')[i%2],ck=.05)
+    z=zf(s,0,-.14); n=S('#3a2a26'); n.ell((0,-.14,z+.04),(.125,.085,.09),k=0); n.y=-.14; n.z=z; n.r=.10
+    a=S('#5fae5a'); a.ell((-.42,.94,.34),(.16,.05,.09),(20,0,30),k=0); a.ell((-.22,1.02,.32),(.15,.045,.085),(10,0,-20),k=.01,col='#7cc76a',ck=.01)
+    return dict(skin=s,nose=n,hair=h,acc=a,F=F(ex=.40,ey=.0,es=.130,by=.22,bt=.024,bl=.10,ba=.20,bc='#5d4636',mw=.12,my=-.44,bx=.62,byy=-.26,br=.16,ba_=.5))
+def guan(): # 管哲：管理員，遊獵帽、八字鬍
+    sk='#efc39a'; s=base(sk,W=.98,H=.95,ck=1.0); h=capsule_hair(s,.98,.95,'#3a3230',line=.50,th=.06,tilt=-20); [h.tube((q*.03,-.335,1.0),(q*.17,-.30,1.02),(q*.34,-.40,.90),.035,.060,.012,k=.02) for q in(-1,1)]
+    a=S('#8a9a5a'); a.ell((0,.66,-.04),(.94,.56,.94),k=0); a.box((0,.02,0),(2.6,.50,2.6),.02,op='sub',k=.03,ck=-1); a.ell((0,.54,.06),(1.26,.070,1.24),(8,0,0),k=.04); a.tor((0,.62,-.02),.965,.96,.045,1,(84,0,0),k=.01,col='#5a3a24',ck=.01)
+    return dict(skin=s,nose=nose(s,sk,.135,-.17,1.05,1.1),hair=h,acc=a,F=F(ex=.37,ey=-.04,es=.145,by=.19,bt=.045,bl=.14,ba=.02,bc='#3a3230',mw=.10,my=-.52,br=.17,ba_=.45))
+NEW=dict(xiang=xiang,hema=hema,shi=shi,lan=lan,guan=guan,dai=dai,lin=lin,dab=dab,xib=xib,hail=hail,yuon=yuon,yung=yung,zhou=zhou,kai=kai,cheng=cheng,jia=jia,gong=gong,qian=qian,ao=ao,jing=jing,wen=wen,bao=bao,lun=lun,tong=tong,yu=yu,mi=mi,lei=lei,bian=bian,dan=dan,hou=hou,gan=gan,guo=guo,liu=liu,hao=hao,mian=mian)
 ALL=dict(fan=fan,zhen=zhen,xia=xia,mo=mo,lai=lai,du=du,cai=cai,ke=ke,hu=hu,meng=meng,yao=yao,fang=fang,yan=yan,ba=ba,ma=ma,jie=jie,baby=baby,dog=dog,**NEW); AUD=dict(a1=a1,a2=a2,a3=a3)
 MAT=dict(skin=0,hair=1,acc=2,nose=3)
 def make(k):

@@ -2,7 +2,7 @@
 import sys,math,numpy as np; sys.path.insert(0,'/home/claude/snore/art'); import bpy,bl,kit
 from kit import *
 FT='Huninn-Regular.ttf'; BR='YujiBoku-Regular.ttf'; BF='DelaGothicOne-Regular.ttf'
-E=dict(s1=560,s2=392,s3=360,s4=468,s5=296,s6=344,s7=376,s8=376,s9=376,s17=360) # 往上多幾排（每半高 780 排）
+E=dict(s1=560,s2=392,s3=360,s4=468,s5=296,s6=344,s7=376,s8=376,s9=376,s17=360,s25=360,s41=360) # 往上多幾排（每半高 780 排）
 def ghost(o): # 天花板：看得到，但不擋別的光（光本來就在它上面）
     o.visible_shadow=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_transmission=False; return o
 def glow(name,c,e): # 會發光的小燈泡，名字後面記哪幾種光要亮
