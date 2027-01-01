@@ -40,7 +40,7 @@ export function boot(){if(AU.ctx)return AU.ctx;const C=window.AudioContext||wind
   AU.master=g(.94,g(.5,guard));lim.connect(AU.master);AU.lim=lim;
   const sn=equalizer(c,lim,[['lowshelf',116,.7,-4],['peaking',328,1,2.4],['peaking',1950,.82,-1.6]]);
   const vo=equalizer(c,lim,[['peaking',2160,.85,2.2]]);
-  AU.mus=g(.9,lim);AU.sn=g(1,sn);AU.loose=g(1,sn);AU.sfx=g(.95,lim);AU.vo=g(1.25,vo);AU.amb=g(1,lim);
+  AU.mus=g(.9,lim);AU.sn=g(1,sn);AU.loose=g(1,sn);AU.ch=g(CH,lim);AU.sfx=g(.95,lim);AU.vo=g(1.25,vo);AU.amb=g(1,lim);
   // 房間殘響：程式算的脈衝，睡夢越深空間越大
   const ir=(d,k,lp)=>{const n=c.sampleRate*d|0,b=c.createBuffer(2,n,c.sampleRate);for(let h=0;h<2;h++){const x=b.getChannelData(h);let y=0;for(let i=0;i<n;i++){const t=i/c.sampleRate,r=(Math.random()*2-1)*Math.exp(-t*k);y+=(r-y)*lp;x[i]=y*(i<200?i/200:1)}}return b};
   AU.hall=c.createConvolver();AU.hall.buffer=ir(2.6,2.4,.35);AU.hs=g(.0,AU.hall);const hg=g(.9,lim);AU.hall.connect(hg);AU.room=c.createConvolver();AU.room.buffer=ir(.45,11,.5);AU.rs=g(.25,AU.room);AU.room.connect(g(.8,lim));AU.sn.connect(AU.hs);AU.sn.connect(AU.rs);AU.vs=g(.16,AU.room);AU.vo.connect(AU.vs);
@@ -192,7 +192,7 @@ function trill(n,list,gap,dur,lane,combo){
       }else lead(left,data,rate,bank.o,clip,at,d,written,v*.70,release,false,s,lane,q,AU.focus,right)
     }
     if(quiet||n.hush)continue;
-    shade(AU,TU,q,lane,at,d,.62,left,right);
+    shade(AU,TU,q,lane,at,d,.38,left,right);
     band(TU,n,q,lane,at,d,v,tier(combo),left,right)
   }
   if(n.low&&!quiet)band.bass(TU,left,right,n.low.m,0,under,n.hush?.3:.6);
@@ -563,7 +563,7 @@ export function runaway(k,pan=0,streak=1,roll=Math.random){
 export const MU={on:false,t0:0,L:[],buf:[],card:null};
 const mg=()=>AU.vol.mus;
 export const loadSong=async n=>{
-  for(let i=1;i<=LAST;i++)if(i!==n){drop('curtain'+i+'.mp3');drop('pulse'+i+'.mp3')}
+  for(let i=1;i<=LAST;i++)if(i!==n){drop('curtain'+i+'.mp3');drop('pulse'+i+'.mp3');drop('choir'+i+'.mp3')}
   MU.buf=[];
   const room=noises[n];
   if(n!==7&&n!==8)drop('visitors.mp3');
@@ -571,16 +571,17 @@ export const loadSong=async n=>{
   if(!news)drop('reporters.mp3');
   const extra=[4,5,7].includes(n);
   if(!extra)drop('encounters.mp3');
-  const [pulse,curtain,raw,map,noise,objects,guests,guestLines]=await Promise.all([get('pulse'+n+'.mp3'),
+  const [pulse,curtain,raw,map,noise,objects,guests,guestLines,choir]=await Promise.all([get('pulse'+n+'.mp3'),
     get('curtain'+n+'.mp3').catch(()=>null),get('runaway.mp3'),json('runaway.json'),
     room&&get('amb_'+room[0]+'.mp3').catch(()=>null),
     get('props.mp3').catch(()=>null),
     news?get('reporters.mp3').catch(()=>null):(n===7||n===8)&&get('visitors.mp3').catch(()=>null),
-    extra&&get('encounters.mp3').catch(()=>null)]);
+    extra&&get('encounters.mp3').catch(()=>null),
+    get('choir'+n+'.mp3').catch(()=>null)]);
   MU.encounters=guestLines;
   MU.objects=objects;MU.guests=guests;
   MU.noise=noise;
-  MU.buf=[pulse];MU.curtain=curtain;MU.n=n;AU.rogue=raw;AU.strays=map;
+  MU.buf=[pulse,choir];MU.curtain=curtain;MU.n=n;AU.rogue=raw;AU.strays=map;
   AU.mus.gain.cancelScheduledValues(now());AU.mus.gain.value=mg();
 };
 export function present(){
@@ -588,11 +589,24 @@ export function present(){
   cut(MU.card);
   MU.card=src(MU.curtain,now(),.1,2.24,1,.78,AU.mus)
 }
+// 打呼樂團：音軌自己會一層一層長大。彈得順就全開，漏拍先退到後面，接回來再湧上來。
+const CH=.64;
+export function choir(combo,slips=0){
+  if(!MU.on||!AU.ch||!MU.buf[1])return;
+  const v=AU.solo?0:slips?Math.max(.22,.62-.2*slips):Math.min(1,.6+.05*combo);
+  AU.ch.gain.cancelScheduledValues(now());
+  AU.ch.gain.setTargetAtTime(CH*v*AU.vol.sn,now(),slips?.07:.28)
+}
 export function play(lead=.6,from=0){
   stop();amb(null);bgm(false);
   const w=now()+lead;MU.t0=w-from;
   const b=MU.buf[0];
   MU.L=[src(b,w,.1+from,b.b.duration-b.o-.1-from-.01,1,.68,AU.mus)];
+  const q=MU.buf[1];
+  if(q){
+    AU.ch.gain.cancelScheduledValues(now());AU.ch.gain.setValueAtTime(CH*.6,now());
+    MU.L.push(src(q,w,.1+from,q.b.duration-q.o-.1-from-.01,1,1,AU.ch))
+  }
   MU.on=true;sync(true);
 }
 export function countIn(bm,first=0){

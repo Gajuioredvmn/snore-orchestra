@@ -1,6 +1,7 @@
 """整口鼾聲音庫。執行 python music/snore_voices.py [關卡編號 …]（在 source 底下）。
 
-每一聲都從一口完整的真人打呼取樣，保留喉頭顫動，讓鼻腔共鳴帶著顫動唱出音高。
+每一聲都從一口完整的真人打呼取樣，取它的鼻腔共鳴和顫動，泛音重新長出來唱音高，
+所以不會把錄音的雜訊和切碎的音量一起放大。
 低音是整口「呼嚕」，樂句結束有吐氣。由小到大的吸氣形狀在遊戲裡依音長套用。
 """
 import json
@@ -8,6 +9,7 @@ import sys
 from functools import lru_cache
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.io import wavfile
 from scipy.signal import lfilter
 
@@ -43,24 +45,32 @@ def tail(d, r):
     return np.clip(t/.007, 0, 1)*np.sin(.5*np.pi*np.clip((d-t)/r, 0, 1))**2
 
 
-def sing(name, midi, d, seed, hum=2.6, air=1.2):
-    n = int(d*SR)
-    t = np.arange(n)/SR
-    f = 440*2**((midi-69)/12)
-    x = breath(name, d, .4 if d > 1 else .14)
-    x = norm(x/np.maximum(.3, rms(x, .09))**.35)
-    # 喉頭的每一下顫動都咬進音高裡
-    flutter = np.clip(rms(x, .007)/np.maximum(.3, rms(x, .07)), .03, 2.4)**2.4
-    r = np.random.default_rng(seed)
-    k = int(d*11)+4
-    wobble = np.interp(t*11, np.arange(k), r.normal(size=k))
-    cents = -90*np.exp(-t/.016)+8*wobble
-    phase = np.cumsum(f*2**(cents/1200))/SR
-    core = cycle('hum', np.arange(int((d+.12)*SR))/SR, f, 1.100, 224, 12)
-    core = np.interp(np.clip(phase/f*SR, 0, len(core)-2), np.arange(len(core)), core)
-    voice = norm(bp(norm(core)*flutter, 70, 1600 if midi < 74 else 2600))
-    y = norm(hum*voice+air*norm(bp(x, 110, 7500)))
-    return np.tanh(y*.42)/.42*tail(d, min(.09, d*.22))*.143
+@lru_cache(None)
+def timbre(name): # 這個人鼻腔的共鳴：整口打呼的平均頻譜包絡
+    _,a,b,c=TAKE[name]; x=recording(name)[int(a*SR):int(b*SR)]; n=4096; F=np.zeros(n//2+1); k=0
+    for i in range(0,len(x)-n,n//4): F+=np.abs(np.fft.rfft(x[i:i+n]*np.hanning(n)))**2; k+=1
+    F=10*np.log10(F/k+1e-9); fr=np.fft.rfftfreq(n,1/SR); lf=np.log2(np.maximum(fr,20)); g=np.linspace(np.log2(40),np.log2(12000),400); E=gaussian_filter1d(np.interp(g,lf,F),11); return g,E-E.max()
+@lru_cache(None)
+def growl(name): # 喉頭顫動的形狀（去掉音高，只留強弱）
+    _,a,b,c=TAKE[name]; x=recording(name)[int(a*SR):int(b*SR)]; e=rms(x,.008)/np.maximum(.25,rms(x,.11)); e=e/e.mean(); return gaussian_filter1d(e,60),int((c-a)*SR)
+def sing(name,midi,d,seed,depth=.34,air=.20,bright=0.,**_):
+    n=int(d*SR); t=np.arange(n)/SR; f=440*2**((midi-69)/12); r=np.random.default_rng(seed)
+    # 音高：短短往上滑進來，長音一點點自然的抖
+    vib=np.clip((t-.35)/.4,0,1)*7*np.sin(2*np.pi*(4.9+.3*r.random())*t+r.random()*6); cents=-70*np.exp(-t/.022)+vib+3*np.interp(t*6,np.arange(int(d*6)+4),r.normal(size=int(d*6)+4))
+    ph=2*np.pi*np.cumsum(f*2**(cents/1200))/SR
+    g,E=timbre(name); y=np.zeros(n); H=int(min(7500,9500)/f)
+    for h in range(1,H+1):
+        q=h*f; a=10**((.62*np.interp(np.log2(q),g,E)-(5.2-bright)*np.log2(max(1,q/260)))/20); a*=1+.0*h
+        open_=1-np.exp(-t/(.010+.0016*h)) # 高的泛音晚一點點才打開，像鼻子「ㄏㄨ」一聲
+        y+=a*open_*np.sin(h*ph+h*h*.19+.3*np.sin(h))
+    y=norm(y)
+    # 顫動：起音最明顯，唱開以後收小，音就不會碎
+    e,c=growl(name); p=(c-int(.12*SR)+np.arange(n))%(2*(len(e)-1)); p=np.where(p>len(e)-1,2*(len(e)-1)-p,p); m=e[np.clip(p,0,len(e)-1)]
+    dep=depth*(.45+.9*np.exp(-t/.13)); y*=1+dep*np.clip(m-1,-.95,1.5)
+    b=norm(bp(breath(name,d,.14),900,9000)); b*=(.55+1.3*np.exp(-t/.07)); y=y+air*b
+    u=norm(bp(breath(name,d,.10),60,420))*np.exp(-t/.060)*.55 # 起頭那一下「呼」
+    y=norm(y+u); k=min(.11,d*.28)
+    return y*np.clip(t/.006,0,1)*np.sin(.5*np.pi*np.clip((d-t)/k,0,1))**2*.143
 
 
 def comb(x, f, t60):
@@ -78,11 +88,10 @@ SHIFT = dict(enumerate([0, -12, -12, 12, 12, 12, -12, 12, 12]))
 
 
 def bass(midi, d=1.5, name='deep'):
-    f = 440*2**((midi-69)/12)
-    x = norm(breath(name, d, .45))
-    y = norm(comb(bp(x, 60, 1800), f, .13))
-    z = norm(norm(bp(x, 70, 6500))+BW*y)
-    return np.tanh(z*.42)/.42*tail(d, .10)*.143
+    """低音：乾淨的喉音在下面，真的那口呼嚕輕輕蓋在上面。"""
+    y = sing(name, midi, d, midi, depth=.5, air=.10)
+    z = norm(bp(breath(name, d, .45), 90, 2600))*tail(d, .1)
+    return norm(norm(y)+.30*z)*np.minimum(1, np.arange(len(y))/220)*.143
 
 
 def exhale(d, seed):
@@ -125,7 +134,7 @@ def build(n):
     meta['res'] = {}
     for m in sorted(need):
         if 30 <= m <= 91:
-            meta['res'][m] = put(sing('nose' if m < 66 else 'high', m, .9, 5000+m, 1.5, .55))
+            meta['res'][m] = put(sing('nose' if m < 66 else 'high', m, .9, 5000+m, air=.12))
     meta['low'] = {m: put(bass(m, name='deep' if m % 2 else 'low')) for m in range(35, 53)}
     if n == 4:
         import living_room

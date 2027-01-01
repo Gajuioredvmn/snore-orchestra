@@ -124,8 +124,9 @@ def song(n):
     sv.SHIFT[n] = s.SHIFT
     sv.build(n)
     pulse.RESTS[n] = s.RESTS
-    if True:
-        pulse.render(n)
+    pulse.render(n)
+    import grand
+    grand.build(n)
 
 
 def add(C, melodies):

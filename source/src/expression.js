@@ -12,8 +12,15 @@ const shape = [
   [[0,.75],[4,.96],[8,1.01],[16,.75],[24,.95],[40,1.04],[44,.93],[66,1.07],[73,.72],[94,.94],[112,.75],[119,1.02],[142,.92],[160,1.03],[170,.73],[177,1.05],[194,1.16],[203,.84],[208,1.30]],
   [[0,.66],[22,.77],[49,.95],[61,.76],[86,1.03],[110,.87],[127,1.01],[152,.77],[169,1.02],[193,.92],[215,1.10],[222,.69],[232,1.11],[240,.84],[248,1.13],[257,1.17],[260,1.30]],
 ];
-fill(shape,'shape',(s)=>[[0,.7],[s.beats*.3,.9],[s.beats*.7,.95],[s.beats,1.25]]);
-export function arc(song, beat) {
+fill(shape,'shape',(s)=>[[0,.7],[s.beats*.3,.88],[s.beats*.7,.95],[s.beats*.8,1.0],[s.beats,1.3]]);
+// 前面替最後的全員齊唱讓出音量。
+export const arc = (song, beat) => {
+  const line = shape[song];
+  if (!line || !Number.isFinite(beat)) return .74;
+  const x = Math.min(1, Math.max(0, beat / line.at(-1)[0]));
+  return phrase(song, beat) * (.64 + .16 * x * x);
+};
+function phrase(song, beat) {
   const line = shape[song];
   if (!line || !Number.isFinite(beat)) return 1;
   if (beat <= 0) return line[0][1];
@@ -28,7 +35,7 @@ export function arc(song, beat) {
   return line.at(-1)[1];
 }
 // 合奏的前後景獨立呼吸。開頭留出主音，後段把應答帶到前面。
-export const distance = (song, beat) => Math.min(1.18, Math.max(.48, 1.56 * arc(song, beat) - .55));
+export const distance = (song, beat) => Math.min(1.18, Math.max(.48, 1.56 * phrase(song, beat) - .55));
 
 // 同一個主音的短音色。讀原本的呼吸取樣，在主音進來之後才讓喉頭震動。
 // [共鳴中心 Hz, 共鳴強度, 喉顫 Hz, 深度, 增益]。零值是寬頻滾動，
@@ -67,7 +74,8 @@ export function colour(song,lane,q,pcm,src,count,rate,focus) {
   const tone = new Float32Array(count);
   let phase = 0;
   const spin = 2 * Math.PI * hz / rate;
-  const size = amount * level * (mama && q.b >= 256 ? 1.7 : 1);
+  // 喉顫只留一點點。鼾聲本身已經會抖，疊太多層聽起來會碎。
+  const size = .3 * amount * level * (mama && q.b >= 256 ? 1.7 : 1);
   for (let i=0; i<count; i++) {
     const x = pcm[src+i];
     const resonant = a*(x-(i>=2?pcm[src+i-2]:0))+b*p+c*pp;

@@ -11,7 +11,7 @@ import {score as seatBand} from './ensemble.js';
 import {arrange} from './march.js';
 import {sung,drawMelody} from './melody.js';
 import {emit,emitWord,im,plate,AT} from './fx.js';
-import {answerRoom,bucketRelease,AU,TU,snore,tune,air,grind,runaway,cut,resumeHold,sfx,at,songT} from './audio.js';
+import {choir,answerRoom,bucketRelease,AU,TU,snore,tune,air,grind,runaway,cut,resumeHold,sfx,at,songT} from './audio.js';
 import {cl,sm,mix} from './rig.js';
 const SV={p:1.34};
 const REGRAB=.100,CHORD=.050;
@@ -215,11 +215,12 @@ export class Game{
   }
   keepStreak(){
     this.blend=this.buildLevel(1);
-    this.combo++;this.slips=0
+    this.combo++;this.slips=0;choir(this.combo)
   }
   breakStreak(){
     this.combo=0;
-    this.blend=Math.max(0,Math.min(150,this.blend)-[12,25,45,70][Math.min(3,this.slips++)])
+    this.blend=Math.max(0,Math.min(150,this.blend)-[12,25,45,70][Math.min(3,this.slips++)]);
+    choir(0,this.slips)
   }
   gain(n,q,e){
     n.precise=n.precise!==false&&q==='P';
