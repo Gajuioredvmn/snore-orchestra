@@ -1,12 +1,10 @@
 // 看得見的合奏。跟著演奏時鐘，提早點也要等到音響起才發亮。
 import {timing,shortAttack} from './phrases.js';
-import {T,V} from './gl.js';
+import {T} from './gl.js';
 import {L} from './people.js';
-import {im} from './fx.js';
 import {sm} from './rig.js';
 
 const mouth=new T.Vector3();
-const tip=document.getElementById('tip');
 const gold=[1,.84,.38];
 const mint=[.36,1,.87];
 const beats=4;
@@ -44,28 +42,9 @@ function light(game,l,n,age,dur){
   L.glowC.value[l].set(...(n.voice?mint:gold));
 }
 
-// 同拍的兩個聲部共用橫座標。伴奏符幹朝下，和弦的符頭沿著符幹疊起來。
-function backing(n,x,y,u,pulse,a){
-  const chord=n.voice==='chord';
-  const count=chord?n.tones.length:1;
-  const top=chord?-15+3*Math.tanh((n.T-57)/4):-35+6*Math.tanh((n.T-42)/5);
-  const s=u*24*(1+pulse*.14);
-  if(pulse>.03)im({k:'dot',x,y:y+top*u,s:65*u,a:a*pulse*.75,add:1,c:mint});
-  for(let i=0;i<count;i++){
-    im({k:'crotchet',x:x-s*7/44,y:y+(top-i*16)*u-s*24/44,s,r:Math.PI,c:mint,a});
-  }
-}
-
 export function drawMelody(game,t,dt){
   const notes=game.notesPlayed;
   if(!notes)return;
-  // 相對於畫面底邊的五線譜。提示和躲藏時讓出畫面。
-  const u=2*V.a/(V.S*1000),base=V.Y-1/V.S+108*u;
-  const target=game.hand&&!game.watch||tip.classList.contains('on')||(game.st.song===3&&game.st.us)?0:1-(game.hide||0);
-  game.staffAlpha=target+((game.staffAlpha??0)-target)*Math.exp(-dt*14);
-  const alpha=game.staffAlpha*sm(game.end+1,game.end,t);
-  const show=alpha>.01;
-  if(show)im({k:'staff',x:V.X,y:base+12*u,s:120*u,a:alpha});
   for(let j=notes.length-1;j>=0;j--){
     const {n,t:start,b,dur,short,unison}=notes[j],age=t-start,elapsed=game.bt-b;
     if(age<0)continue;
@@ -77,18 +56,5 @@ export function drawMelody(game,t,dt){
       if(n.ty!=='hold'||n.s!==3)notes.splice(j,1);
       continue;
     }
-    if(!show||(!n.mh&&!n.voice))continue;
-    const dx=400-860*elapsed/beats;
-    const x=V.X+dx*u,line=base+10*u*Math.sin(dx*.006);
-    const pulse=Math.exp(-age*6),a=alpha*sm(beats,beats-.85,elapsed);
-    if(n.voice){
-      backing(n,x,line,u,pulse,a);
-      continue;
-    }
-    const y=line+u*(game.st.song===4?24+12*Math.tanh((n.T-65)/9):38*Math.tanh((n.T-67)/10));
-    const s=u*34*(1+pulse*.45);
-    const c=gold;
-    if(age<.6)im({k:'dot',x,y,s:76*u,a:a*pulse*.85,add:1,c});
-    im({k:short?'quaver':'crotchet',x:x+s*7/44,y:y+s*24/44,s,c,a});
   }
 }

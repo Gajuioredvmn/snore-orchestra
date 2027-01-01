@@ -15,7 +15,7 @@ export default (basic) => ({
   set: 's19', song: 19, spr: art, lanes: ['cai', 'zhen', 'xia', 'mkf'], tx: [-.40, -.17, .17, .40], co: [0, .05], ly: -.08,
   name: '進香遊覽車', mv: '第十九樂章', tune: '登札〈登山纜車〉', amb: 'train', ambG: .28, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C_) => [C_['body_' + k]], side: [-1, 1, -1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.62, .62, 0], bpm: 116,
+  light: [.62, .62, 0], bpm: 116, mercy: .78,
   dreams: { zhen: ['zhen_19z'], xia: ['xia_19z'], cai: ['cai_z2'], mkf: ['mkf_19z'] },
   dreamRamp: (b) => sm(200, 206, b) * sm(300, 290, b),
   init(st, set) { basic(st, set); st.S = set; st.C4 = st.lanes.map((k) => set.C['body_' + k]); st.film = null; st.mic = 0; st.from = 0; st.pa = -9; st.show = 1; st.hop = 0; },
