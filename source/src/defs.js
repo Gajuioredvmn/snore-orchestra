@@ -20,6 +20,7 @@ import def27 from './tour/def27.js';
 import def28 from './tour/def28.js';
 import def29 from './tour/def29.js';
 import def30 from './tour/def30.js';
+import def31 from './tour/def31.js';
 import def41 from './tour/def41.js';
 // 五個樂章的規則與演出
 import {T,V,over} from './gl.js';
@@ -40,7 +41,7 @@ const own=pre=>(k,C)=>[C[pre+k]];
 const basic=(st,set)=>{st.S=set;st.P=st.lanes.map(k=>set.by[k]);st.path_=st.P.map((p,i)=>polyPath(set.m.paths[st.lanes[i]]));st.path=(i,u,o)=>st.path_[i](u,o);st.lump=()=>{};st.qs=st.P.map(p=>p.cl[0]);st.quilt=i=>st.qs[i]&&st.qs[i].dent?st.qs[i]:null;st.pick=byPath(st)};
 const ringCue=(g,n,x,y,s,c)=>{const r=n.t-g.t,a=sm(g.AP*.72,g.AP*.5,r)*(r>-.12?1:0);if(a<=0)return;const k=1+cl(r/.62,0,1.6)*1.5;im({k:'dash',x,y,s,r:g.t*1.4,a:a*.9,c});im({k:'ring',x,y,s:s*k,a:a*sm(1.1,.3,r)*.95+.05*a,c:Math.abs(r)<.07?[1,1,1]:c})};
 export const DEF={
- 9:def9(basic),10:def10(basic),11:def11(basic),12:def12(basic),13:def13(basic),14:def14(basic),15:def15(basic),16:def16(basic),17:def17(basic),18:def18(basic),19:def19(basic),20:def20(basic),21:def21(basic),22:def22(basic),23:def23(basic),24:def24(basic),25:def25(basic),26:def26(basic),27:def27(basic),28:def28(basic),29:def29(basic),30:def30(basic),41:def41(basic),
+ 9:def9(basic),10:def10(basic),11:def11(basic),12:def12(basic),13:def13(basic),14:def14(basic),15:def15(basic),16:def16(basic),17:def17(basic),18:def18(basic),19:def19(basic),20:def20(basic),21:def21(basic),22:def22(basic),23:def23(basic),24:def24(basic),25:def25(basic),26:def26(basic),27:def27(basic),28:def28(basic),29:def29(basic),30:def30(basic),31:def31(basic),41:def41(basic),
  // ---------------- 山屋 ----------------
  1:{set:'s1',song:1,spr:()=>gagArt(1),dreamRamp:b=>sm(23,32,b),lanes:['fan','zhen','xia'],tx:[-.30,0,.30],bx:[0,-.155,.155],ly:.06,name:'山屋通鋪',mv:'第一樂章',tune:'莫札特〈小夜曲〉',amb:'hut',ambG:1,o:{safe:[-.435,.435,-.74,.88],own:own('quilt_')},light:[1,.62,0],bpm:60,moonAt:[.034,.886,.058],moonBar:[.815,.8385],
   singer:(b,m)=>m>=83?2:m>=78?1:0,init:basic,

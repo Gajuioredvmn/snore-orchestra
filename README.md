@@ -23,6 +23,7 @@
 | [16](https://gajuioredvmn.github.io/snore-orchestra/#play-16) | 公司尾牙（大合奏） | 威爾第〈飲酒歌〉 | 老闆一停，睡著也要鼓掌；一筆滑過去，轉盤就轉 |
 | [17](https://gajuioredvmn.github.io/snore-orchestra/#play-17) | 開往離島的船 | 小約翰・史特勞斯〈藍色多瑙河〉 | 一道浪一小節，粉紅羊順著浪滑，整排人跟著滾 |
 | [18](https://gajuioredvmn.github.io/snore-orchestra/#play-18) | 捷運座位 | 威爾第〈女人善變〉 | 車子轉彎，一排人一起倒；一筆滑過去扶回來 |
+| [19](https://gajuioredvmn.github.io/snore-orchestra/#play-19) | 進香遊覽車 | 登札〈登山纜車〉 | 麥克風傳到誰誰就唱，唱完照箭頭撥給隔壁 |
 | [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 晚上七點垃圾車倒進巷子，往上撥把手上那包丟進去 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 
