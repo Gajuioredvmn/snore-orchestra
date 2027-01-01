@@ -11,6 +11,6 @@ RUN=r"""async n=>{const e=__g;e.A.boot();e.AU.mute=true;await e.ready(n);await e
  return out}"""
 if __name__=='__main__':
     b=B(port=8927); ok=True
-    for n in (1,2,3,4,5,6,7,8,9,10,17,25,41):
+    for n in (1,2,3,4,5,6,7,8,9,10,11,17,25,41):
         r=b.js(RUN,n); print(n,r,flush=True); ok&=all(not x[-1] and (x[0]=='單手' or x[1]>40) for x in r)
     b.end(); assert ok; print('碎音全部通過')

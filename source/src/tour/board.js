@@ -18,3 +18,16 @@ export class Board {
   async load(url) { const t = new T.Texture(await sheet(url)); t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.premultiplyAlpha = false; t.needsUpdate = true; this.u.t.value = t; return this; }
   at(x, y, z, flip = 1, r = 0) { this.u.o.value.set(x, y, z); this.u.f.value = flip; this.u.r.value = r; }
 }
+// 貼在場景裡的一張透明畫布
+export class Sheet {
+  constructor(x, y, z, w, h, pw, ph) {
+    this.cv = document.createElement('canvas'); this.cv.width = pw; this.cv.height = ph; this.c = this.cv.getContext('2d'); this.key = '';
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([x - w / 2, y, z, x + w / 2, y, z, x + w / 2, y, z + h, x - w / 2, y, z + h]), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.t = new T.CanvasTexture(this.cv); this.t.generateMipmaps = true; this.t.minFilter = T.LinearMipmapLinearFilter; this.t.anisotropy = 4; this.t.premultiplyAlpha = true;
+    this.u = { t: { value: this.t }, c: { value: new T.Vector3(1, 1, 1) } };
+    this.mesh = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: this.u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
+      vertexShader: 'out vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;uniform vec3 c;in vec2 u;out vec4 q;void main(){vec4 k=texture(t,u);q=vec4(k.rgb*c,k.a);}' }));
+    this.mesh.frustumCulled = false; scene.add(this.mesh);
+  }
+  done() { this.t.needsUpdate = true; }
+}

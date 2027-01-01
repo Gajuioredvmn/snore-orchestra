@@ -47,7 +47,7 @@ export default (basic) => ({
   dreamRamp: (b) => sm(176, 183, b) * sm(300, 290, b),
   singer: (b, m) => m < 64 ? 0 : m < 69 ? 1 : m < 74 ? 2 : 3,
   init(st, set) {
-    basic(st, set); st.S = set; st.J = set.by.ji; st.JB = set.C.body_ji; st.C4 = st.lanes.map((k) => set.C['body_' + k]); st.film = null; st.chalk = st.chalk || new Chalk(); st.self = 0; st.jx = 0; st.extra = null;
+    basic(st, set); st.S = set; st.J = set.by.ji; st.JB = set.C.body_ji; st.C4 = st.lanes.map((k) => set.C['body_' + k]); st.film = null; st.chalk = st.chalk || new Chalk(); scene.add(st.chalk.mesh); st.self = 0; st.jx = 0; st.extra = null;
     const j = st.J; st.yw = 0; st.yv = 0; st.face = 0; st.eye = [0, 0]; j.wake = 1; j.lidT = .8; j.wT = 0; j.mood = -.1; st.paper = null; st.dust = 0;
     const inv = new T.Matrix4().copy(j.h.M0).invert(); j.h.pv = new T.Vector3(AX[0], AX[1], 1.0).applyMatrix4(inv); j.h.pv.y = -.9;
   },

@@ -129,6 +129,24 @@ def song(n):
     grand.build(n)
 
 
+def steer(line, haz, T, jack):
+    """有人站在旁邊的時候，那個人的音交給同一邊的另一個人唱。"""
+    line = sorted((list(x) for x in line), key=lambda x: (x[0], x[2]))
+    out, moved, gone = [], 0, 0
+    lit = lambda x: x[2] < 9 and any(x[2] == l and T(x[0]) < T(b)+.22 and T(x[0]+x[3]) > T(a)-.32 for a, b, l in haz)
+    free = lambda x, l: not any(y is not x and y[2] == l and T(y[0])-jack < T(x[0]+x[3]) and T(y[0]+y[3])+jack > T(x[0]) for y in line)
+    for x in line:
+        if x[1] in ('tap', 'hold') and lit(x):
+            y = [*x]; y[2] ^= 1
+            if lit(y) or not free(x, y[2]):
+                x[2] = -5; gone += 1; continue
+            x[2] ^= 1; moved += 1
+        elif x[1] == 'sw' and lit(x):
+            print('  滑音撞到巡視', x[:3])
+        out.append(x)
+    return out, moved, gone
+
+
 def add(C, melodies):
     """charts.py 做完前八關後呼叫。"""
     sys.path[:0] = [str(SRC/'chart')]
@@ -167,6 +185,10 @@ def add(C, melodies):
         harmony = json.loads((SRC/f'music/breaths/h{n}.json').read_text())
         for mode in 'EH':
             C[key][mode], k2 = caiyin.bass(key, mode, C[key][mode], L, harmony)
+            if hasattr(s, 'HAZ'):
+                for q in (mode, 'DX'['EH'.index(mode)]):
+                    C[key][q], *k3 = steer(C[key][q], s.HAZ, T, .27 if q in 'ED' else .22)
+                    print('  讓開巡視', n, q, '換手', k3[0], '拿掉', k3[1])
             ts = sorted({T(x[0]) for x in C[key][mode]})
             ends = [T(x[0]+x[3]) for x in C[key][mode]]
             hit = sum(any(abs(q[0]-x[0]) < .02 for x in C[key][mode]) for q in L['mel'])
