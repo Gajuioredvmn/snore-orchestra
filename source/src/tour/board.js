@@ -20,13 +20,13 @@ export class Board {
 }
 // 貼在場景裡的一張透明畫布
 export class Sheet {
-  constructor(x, y, z, w, h, pw, ph) {
+  constructor(x, y, z, w, h, pw, ph, lin = 0) { // lin：畫布顏色照實轉成線性光（螢幕、鐘面），不然會泛白
     this.cv = document.createElement('canvas'); this.cv.width = pw; this.cv.height = ph; this.c = this.cv.getContext('2d'); this.key = '';
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([x - w / 2, y, z, x + w / 2, y, z, x + w / 2, y, z + h, x - w / 2, y, z + h]), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
     this.t = new T.CanvasTexture(this.cv); this.t.generateMipmaps = true; this.t.minFilter = T.LinearMipmapLinearFilter; this.t.anisotropy = 4; this.t.premultiplyAlpha = true;
-    this.u = { t: { value: this.t }, c: { value: new T.Vector3(1, 1, 1) } };
+    this.u = { t: { value: this.t }, c: { value: new T.Vector3(1, 1, 1) }, li: { value: lin } };
     this.mesh = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: this.u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-      vertexShader: 'out vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;uniform vec3 c;in vec2 u;out vec4 q;void main(){vec4 k=texture(t,u);q=vec4(k.rgb*c,k.a);}' }));
+      vertexShader: 'out vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;uniform vec3 c;uniform float li;in vec2 u;out vec4 q;void main(){vec4 k=texture(t,u);if(li>.5)k.rgb=pow(k.rgb/max(k.a,.001),vec3(2.2))*k.a;q=vec4(k.rgb*c,k.a);}' }));
     this.mesh.frustumCulled = false; scene.add(this.mesh);
   }
   done() { this.t.needsUpdate = true; }

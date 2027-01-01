@@ -2,10 +2,12 @@
 import s9 from './tour/data9.js';
 import s10 from './tour/data10.js';
 import s11 from './tour/data11.js';
+import s12 from './tour/data12.js';
+import s13 from './tour/data13.js';
 import s17 from './tour/data17.js';
 import s25 from './tour/data25.js';
 import s41 from './tour/data41.js';
-export const TOUR = { 9: s9, 10: s10, 11: s11, 17: s17, 25: s25, 41: s41 };
+export const TOUR = { 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 17: s17, 25: s25, 41: s41 };
 export const LAST = Math.max(8, ...Object.keys(TOUR).map(Number));
 // 目前做好的關，中間還沒做的先跳過
 export const STAGES = [1, 2, 3, 4, 5, 6, 7, 8, ...Object.keys(TOUR).map(Number)].sort((a, b) => a - b);

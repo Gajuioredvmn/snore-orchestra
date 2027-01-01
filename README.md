@@ -16,6 +16,8 @@
 | [9](https://gajuioredvmn.github.io/snore-orchestra/#play-9) | 公司會議室 | 帕海貝爾〈卡農〉 | 照抄前一個人的打呼，老闆椅轉過來先停手 |
 | [10](https://gajuioredvmn.github.io/snore-orchestra/#play-10) | 午休教室 | 莫札特〈小星星變奏曲〉 | 風紀每寫一個名字就多一個人打呼，她看到誰，誰就按住憋氣 |
 | [11](https://gajuioredvmn.github.io/snore-orchestra/#play-11) | 大考考場 | 沃克〈古老的大鐘〉 | 全場跟著秒針打呼，監考老師站在誰旁邊，誰就先停 |
+| [12](https://gajuioredvmn.github.io/snore-orchestra/#play-12) | 補習班 | 莫札特〈土耳其進行曲〉 | 螢幕上的名師從一倍速講到兩倍速，他喊「抄」，兩手就一直點 |
+| [13](https://gajuioredvmn.github.io/snore-orchestra/#play-13) | 深夜辦公室 | 杜卡〈魔法師的弟子〉 | 掃地機器人越來越多，撞到誰的椅子，就照箭頭把它撥開 |
 | [17](https://gajuioredvmn.github.io/snore-orchestra/#play-17) | 開往離島的船 | 小約翰・史特勞斯〈藍色多瑙河〉 | 一道浪一小節，粉紅羊順著浪滑，整排人跟著滾 |
 | [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 晚上七點垃圾車倒進巷子，往上撥把手上那包丟進去 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |

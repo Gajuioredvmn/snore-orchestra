@@ -24,16 +24,17 @@ export default {
   async outro(k, s, st, d) {
     const { A, G, P, line, camTo, face, awake, sfx, snore, pop, where } = k; const z = P('zhj'), b = P('bui'), w = P('wen'), j = P('jiy'), t = P('tug');
     d.coat = 0; d.gone = 0; d.film = { n: 0, end: 1, p: 1, say: '今天就上到這裡。' }; A.amb('lib', .35); G.lt = [.6, .55, 0]; for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } z.wake = 0; z.lidT = 0; await s.sleep(1.0);
-    camTo({ z: 1.6, x: 0, y: .40 }, 1.1); await s.sleep(.7); d.film.say = '回去，要早點睡。'; await line('zhj_12f', null, { gap: .4 }); d.film = { n: 0, end: 1, p: 1, say: '下課', mute: 1 }; sfx('chime3', .6); G.lt = [0, .35, .8]; await s.sleep(.9);
+    camTo({ z: 1.6, x: 0, y: .40 }, 1.1); await s.sleep(.7); d.film.say = '回去，要早點睡。'; await line('zhj_12f', null, { gap: .4 }); d.film = { n: 0, end: 1, p: 1, say: '下課', mute: 1 }; sfx('chime3', .6); G.lt = [0, .40, .55]; await s.sleep(.9);
     camTo({ z: 1, x: 0, y: 0 }, .9); for (const p of [b, j, w, t]) { awake(p, .1); p.lidT = .6; await s.sleep(.25); } await line('bui_12e', b, { gap: .6 });
-    // 外套滑下來
-    for (const p of d.P) { p.look = [0, .5]; } camTo({ z: 2.0, x: 0, y: .22 }, 1.1); await s.sleep(.9); sfx('swish', .35, .7); for (let i = 1; i <= 24; i++) { d.coat = i / 24; await s.sleep(.025); } await s.sleep(1.0);
-    await line('jiy_12a', null, { gap: .3 }); await line('wen_12c', null, { gap: .7 }); await line('me_12e', null, { gap: .3 }); await line('bui_12f', null, { gap: .5 });
+    // 後面啪一聲，外套滑到地上；大家一起回頭
+    for (const p of d.P) p.look = [0, .6]; await face(s, j, 2.1, .8, 1.02); await s.sleep(.3); sfx('swish', .5, .7); await s.sleep(.18); sfx('fall', .25, 1.3); d.coat = 1; j.lidT = 1.1; j.wT = .5; await s.sleep(.7); await line('jiy_12a', j, { gap: .3 });
+    camTo({ z: 2.0, x: 0, y: .20 }, 1.0); await s.sleep(1.5); await line('wen_12c', null, { gap: .7 }); await line('me_12e', null, { gap: .3 }); await line('bui_12f', null, { gap: .5 });
     z.puff(.9); snore('gan', 45, { g: .8 }); pop(z, 'zhj', 1); await s.sleep(.9); await line('zhj_z1', z, { gap: 1.0 });
     // 一個一個踮腳走
-    for (let i = 0; i < 9; i++) { sfx('foot' + i % 2, .11, 1.5); await s.sleep(.24); } d.gone = 4; sfx('door', .25, 1.4); await s.sleep(.3); camTo({ z: 1.12, x: 0, y: .05 }, 1.6); await s.sleep(1.4);
-    await line('tug_12a', null, { gap: .2 }); await line('bui_12g', null, { gap: .5 }); sfx('tick2', .6); d.film = { off: 1 }; G.lt = [.55, .30, 0]; await s.sleep(1.1);
-    camTo({ z: 1.8, x: 0, y: .20 }, 2.2); for (let i = 1; i <= 16; i++) { d.coat = 1 - .55 * i / 16; await s.sleep(.04); } sfx('swish', .2, .6); await s.sleep(.9); z.puff(.9); snore('gan', 43, { g: .7 }); await s.sleep(.8);
+    for (let i = 0; i < 9; i++) { sfx('foot' + i % 2, .11, 1.5); await s.sleep(.24); } d.gone = 4; sfx('door', .25, 1.4); await s.sleep(.3); camTo({ z: 2.1, x: 0, y: .34 }, 1.2); await s.sleep(1.2);
+    await line('tug_12a', null, { gap: .2 }); await line('bui_12g', null, { gap: .5 }); camTo({ z: 2.0, x: 0, y: .66 }, 1.0); await s.sleep(1.2); sfx('tick2', .6); d.film = { off: 1 }; G.lt = [.55, .30, 0]; await s.sleep(.6); sfx('swish', .3, .6); d.coat = 0; await s.sleep(.7);
+    // 鏡頭下來：外套又蓋回他頭上了
+    camTo({ z: 1.8, x: 0, y: .20 }, 2.2); await s.sleep(2.0); snore('gan', 43, { g: .7 }); await s.sleep(.9);
     await line('me_12f', null, { gap: .4 }); await line('ao_12d', null, { gap: .3 }); await line('me_12g', null, { gap: .15 }); await line('ao_12e', null, { gap: 1.0 }); d.gone = 0;
   },
 };

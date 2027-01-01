@@ -170,7 +170,7 @@ def add(C, melodies):
             for x in sorted(o, key=lambda x: (x['b'], x['l'])):
                 q = min(L['mel'], key=lambda q: abs(q[0]-x['b'])+(0 if q[0] <= x['b']+.01 else .2))
                 line.append([round(x['b'], 3), x['ty'], x['l'], round(x['d'], 3), q[2], round(q[3], 2),
-                             x.get('k', 0), x.get('g', 0), int(abs(q[0]-x['b']) < .13)])
+                             x.get('k', 0), x.get('g', 0), int(abs(q[0]-x['b']) < .13 or x['ty'] == 'sw' and min(abs(u[0]-x['b']) for u in L['mel']) < .13)])
             miss = [x[:3] for x in line if not x[8]]
             if miss:
                 print('  沒對到旋律', n, mode, miss)
