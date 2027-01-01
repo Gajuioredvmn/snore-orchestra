@@ -28,6 +28,7 @@
 | [21](https://gajuioredvmn.github.io/snore-orchestra/#play-21) | 連假塞車 | 奧芬巴哈〈康康舞〉 | 後面一按喇叭，按住皺眉頭的小孩，摸到他睡回去 |
 | [22](https://gajuioredvmn.github.io/snore-orchestra/#play-22) | 末班飛機 | 華格納〈女武神的騎行〉 | 亂流把頭彈起來，落下時兩個人一起按住，把手牽好 |
 | [23](https://gajuioredvmn.github.io/snore-orchestra/#play-23) | 龍舟隊集訓 | 俄國民歌〈伏爾加船夫曲〉 | 喊兩聲，往下撥一槳，兩邊一起下水 |
+| [24](https://gajuioredvmn.github.io/snore-orchestra/#play-24) | 端午河岸 | 韓德爾〈皇家煙火〉 | 按住是升空，唱完放開，煙火才會開 |
 | [25](https://gajuioredvmn.github.io/snore-orchestra/#play-25) | 巷口公寓 | 貝多芬〈給愛麗絲〉 | 晚上七點垃圾車倒進巷子，往上撥把手上那包丟進去 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 

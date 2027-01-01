@@ -66,7 +66,7 @@ export default (basic) => ({
     if (!aim && !st.film) tx = live ? 0 : Math.sin(t * .35) * .5;
     // 剛好在時間到之前走到
     const dx = tx - st.jx, left = next && !H ? Math.max(.12, next.t0 - t - .15) : 1, sp = next && !H ? cl(Math.abs(dx) / left, .25, 2.6) : 1.1; st.jx += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt); const walk = cl(Math.abs(dx) * 8);
-    if (walk > .5 && t - st.stepAt > .30 && real) { st.stepAt = t; if (g || st.film) { st.foot = st.foot ? 0 : 1; sfx('foot' + st.foot, .13, 1.15); }; }
+    if (walk > .5 && t - st.stepAt > .30 && real) { st.stepAt = t; if (g || st.film) { st.foot = st.foot ? 0 : 1; sfx('foot0' + st.foot, .13, 1.15); }; }
     const dy = st.film?.dy || 0, half = st.film?.back ? PI : 0; const sway = Math.sin(t * PI / .30) * walk, hop = Math.abs(sway) * .016;
     (j.wo || (j.wo = new T.Vector3())).set(st.jx, dy, hop); const yaw = cl(dx * 1.6, -.45, .45) * walk; st.yw = (st.yw || 0) + (yaw - (st.yw || 0)) * (1 - Math.exp(-dt * 9)); j.yaw = j.yT = half - st.yw + (H ? 0 : Math.sin(t * .6) * .08); j.yv = 0; j.rT = sway * .03;
     if (st.JB) st.JB.u.M.value.makeTranslation(AX[0] + st.jx, AX[1] + dy, hop).multiply(_r.makeRotationZ(half - st.yw * .8)).multiply(_m.makeTranslation(-AX[0], -AX[1], 0));
