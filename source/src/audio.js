@@ -618,9 +618,21 @@ export const at=t=>MU.t0+t; // 歌曲時間 → 排程時間
 // ---- 環境音、配音 ----
 let am=null;export async function amb(k,g=1,f=1.2){if(am&&am.k===k){am.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),f/3);return}if(am){cut(am.s,k?f:.08);am=null}if(!k)return;const q={k};am=q;const b=await get(`amb_${k}.mp3`);if(am!==q)return;const L=b.b.duration-b.o-.1-.24;q.s=src(b,now()+.05,.22,0,1,0,AU.amb,0,[.22,.22+(AMB[k]||Math.floor(L))]);q.s.n.gain.setTargetAtTime(g*AU.vol.mus,now(),f/3)}
 const AMB={hut:12,train:9,barrack:10,home:10,hall:8,lib:10,store:10,cine:10,clinic:10};
-export async function loadVoice(k){try{for(const q of Object.keys(AU).map(x=>x.match(/^v_(\d+)$/)?.[1]).filter(q=>q&&q!=='0'))if(q!==k&&k!=='0'&&!(k==='9'&&q==='8')){delete AU['v_'+q];drop(`v_${q}.mp3`)}if(!AU.V)AU.V=await json('vo.json');return AU['v_'+k]=await get(`v_${k}.mp3`)}catch(e){return null}} // 配音載不到也要能玩
+const voiceFile=async k=>{try{return AU['v_'+k]=await get(`v_${k}.mp3`)}catch(e){return null}};
+// x5、x8 這些是後來補錄的台詞，跟著那一關一起載入
+export async function loadVoice(k){
+  try{
+    if(!AU.V)AU.V=await json('vo.json');
+    for(const q of Object.keys(AU).map(x=>x.match(/^v_x?(\d+)$/)?.[1]).filter(q=>q&&q!=='0'))if(q!==k&&k!=='0'){
+      for(const f of [q,'x'+q])if(AU['v_'+f]){delete AU['v_'+f];drop(`v_${f}.mp3`)}
+    }
+    const more=Object.values(AU.V.L).some(v=>v.f==='x'+k);
+    const [b]=await Promise.all([voiceFile(k),more&&voiceFile('x'+k)]);
+    return b
+  }catch(e){return null}
+} // 配音載不到也要能玩
 export function voice(id,{g=1,pan=0,when=0,inPlay=false,maxDuration=Infinity}={}){
-  if(MU.on&&(!inPlay||AU.solo||!AU.vol.vo||!(/^(yan_|kai_|all_|[a-z]+_z|hao_n4[5-8]$)/.test(id))))return null;
+  if(MU.on&&(!inPlay||AU.solo||!AU.vol.vo||!(MU.n>8||/^(yan_|kai_|all_|[a-z]+_z|hao_n4[5-8]$)/.test(id))))return null;
   let v=AU.V&&AU.V.L[id];if(!v||!AU.ctx)return null;if(!AU['v_'+v.f]&&AU.V.L[id+'@5'])v=AU.V.L[id+'@5'];// 可以只播放原錄音的完整首句，不改其他角色共用的語音庫。
   if(v.d>maxDuration)v={...v,d:maxDuration};
   const b=AU['v_'+v.f];if(!b)return{d:v.d,id,t0:now(),v};const s=AU.mute?null:src(b,when||now(),v.o,v.d,1,g*AU.vol.vo,AU.vo,pan);
@@ -640,5 +652,7 @@ export function hush(d){
   g.cancelScheduledValues(n);g.setTargetAtTime(v*(1-.16*Math.min(1,AU.vol.vo)),n,.05);g.setTargetAtTime(v,n+d,.12)
 }
 export async function clip(u,off,lead=.1,g=1){const b=await get(u);return src(b,now()+lead,.1+off,b.b.duration-b.o-.1-off-.01,1,g*AU.vol.mus,AU.lim)}
+// 莫眠一直在找的那一聲
+export const that=(g=1.1)=>clip('that.mp3',0,.1,g).catch(()=>null);
 export function pause(on){AU.paused=on;if(!AU.ctx)return;return on?AU.ctx.suspend():AU.ctx.resume().then(()=>sync(true))}
 export function vols(){if(!AU.ctx)return;AU.mus.gain.value=mg()}

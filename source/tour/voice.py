@@ -8,12 +8,13 @@ n = sys.argv[1]; want = sys.argv[2].split(','); by = {x['id']: x for x in L}
 X = [np.zeros(int(.1*SR), 'f4')]; X[0][int(.05*SR)] = .95; pos = .1; V = {}
 def put(k, w, m):
     global pos
-    V[k] = dict(f=n, o=round(pos, 4), d=round(len(w)/SR, 3), m=m); X.extend([w, np.zeros(int(.06*SR), 'f4')]); pos += len(w)/SR+int(.06*SR)/SR
+    V[ALIAS.get(k, k)] = dict(f=n, o=round(pos, 4), d=round(len(w)/SR, 3), m=m); X.extend([w, np.zeros(int(.06*SR), 'f4')]); pos += len(w)/SR+int(.06*SR)/SR
 def one(k):
     b = best(k)
     if not b: print('缺', k); return None
     if b[0] > .2 or b[1]: print('不像', k, by[k]['text'], J[k][b[2]])
     return proc(k, b[2], by[k]['who'], by[k]['tone'])
+ALIAS = {'me_6a': 'me_g1', 'me_6b': 'me_g2', 'news_5h': 'news_h3'}
 for k in want:
     if '=' in k:                         # all_q1=cheng_g1+jia_g1…：大家一起喊
         name, parts = k.split('='); W_ = [one(p) for p in parts.split('+')]; W_ = [w for w in W_ if w]

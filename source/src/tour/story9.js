@@ -39,7 +39,8 @@ export default {
     await line('kai_z1', d.K, { gap: .15 }); camTo({ z: 1, x: 0, y: 0 }, .3); G.kick = .8;
     for (const p of d.P) { p.look = [0, 0]; p.kv -= .9; } await line('all_q1', null, { gap: .5 });
     for (const p of d.P) { p.wake = 0; p.lidT = 0; p.wT = 0; } camTo({ z: 1.08, y: .03 }, 6);
-    await line('ao_k5', null, { gap: .4 }); await line('me_k7', null, { gap: .3 }); await line('ao_k6', null, { gap: .9 });
+    await line('ao_k5', null, { gap: .4 }); await line('me_k7', null, { gap: .3 }); await line('ao_k6', null, { gap: .7 });
+    await line('me_9c', null, { gap: .2 }); await line('ao_9a', null, { gap: .2 }); await line('me_9d', null, { gap: .9 });
     d.up = 0;
   },
 };

@@ -4,7 +4,7 @@ import bpy,bl,actors,numpy as np,export as ex,upper as up
 def cam(S,rows): # 視窗變高：半高 1+e/2、中心往上 e/2
     e=rows/780.; S.camera(); c=bpy.context.scene.camera.data; T=math.tan(c.angle/2)*(1+e/2); c.angle=2*math.atan(T); c.shift_y=(e/2)/(2+e); return e
 def build(name,dream=True):
-    S=importlib.import_module(name); S.build(); n=int(name[1]); getattr(up,f'u{n}',lambda:0)()
+    S=importlib.import_module(name); S.build(); n=int(name[1:]); getattr(up,f'u{n}',lambda:0)()
     if getattr(S,'dream',None): S.dream(); getattr(up,f'd{n}',lambda:0)()
     return S
 def lit(S,g): S.lights('D' if g[0]=='D' else g); up.light('D' if g[0]=='D' else g); 'sheep' in bpy.data.collections and setattr(bpy.data.collections['sheep'],'hide_render',g!='D1')

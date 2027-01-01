@@ -4,7 +4,7 @@ S='/home/claude/w80/g/source/src/'; F='/home/claude/dl/fonts/'; O='/home/claude/
 txt=''.join(open(f,encoding='utf8').read() for f in glob.glob(S+'*.js')+sorted(glob.glob(S+'tour/*.js'))+glob.glob(S+'*.html')+glob.glob(S+'*.css')+[S+'tx.json']); base=''.join(chr(c) for c in range(32,127))+'，。、！？：；「」『』（）《》〈〉・⋯—–～…　０１２３４５６７８９'
 al=''.join(sorted(set(c for c in txt if ord(c)>0x2000)|set(base)))
 js=open(S+'story.js',encoding='utf8').read(); st=open(S+'stage.js',encoding='utf8').read()+''.join(open(f,encoding='utf8').read() for f in sorted(glob.glob(S+'tour/*.js'))); big=''.join(sorted(set(c for c in js+st+open(S+'defs.js',encoding='utf8').read()+open(S+'screens.html',encoding='utf8').read() if ord(c)>0x2000)|set(base)))
-news=''.join(sorted(set('全場睡著指揮站晨起日報名莫眠登台兩千觀眾無一倖免打呼交響樂團夕爆紅安可聲不敢太大　')|set(base)))
+news=''.join(sorted(set('全場睡著指揮站晨起日報名莫眠登台兩千觀眾無一倖免打呼交響樂團夕爆紅安可聲不敢太大也還差指揮：「」　')|set(base)))
 snr=''.join(sorted(set(c for c in st if ord(c)>0x2000)|set(base)))
 hand=''.join(sorted(set(c for c in js+open(S+'index.html',encoding='utf8').read()+open(S+'screens.html',encoding='utf8').read()+open(S+'tx.json',encoding='utf8').read()+st if ord(c)>0x2000)|set(base)))
 L=[('Huninn','Huninn-Regular.ttf',al),('DelaGothicOne','DelaGothicOne-Regular.ttf',big),('RampartOne','RampartOne-Regular.ttf',snr),('YujiBoku','YujiBoku-Regular.ttf',''.join(sorted(set('准予失眠過年回家敬邀大家打呼Zz呼…嚕—')|set(base)))),('LXGWMarkerGothic','LXGWMarkerGothic-Regular.ttf',snr),('Iansui','Iansui-Regular.ttf',hand),('NSerif','NSerif900.ttf',news)]

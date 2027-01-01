@@ -1,7 +1,7 @@
 // 第九關 公司會議室：四個人照抄前一個人的打呼；老闆椅轉過來，全體坐直喊沒問題。
 import { T, over } from '../gl.js';
 import { sm, cl, mix } from '../rig.js';
-import { plate, im, emit, word } from '../fx.js';
+import { plate, im, emit, word, slot } from '../fx.js';
 import { sfx } from '../audio.js';
 const Q = new T.Vector3(), Q1 = new T.Vector3(), _m = new T.Matrix4(), _r = new T.Matrix4();
 const AXIS = [0, 2.55];
@@ -12,13 +12,13 @@ const SAY = [['沒', '問', '題', '！'], ['快', '好', '了', '！'], ['都',
 export function pages() { // 投影片頁碼、坐直時四個人各喊一個字
   for (let i = 0; i < 14; i++) word('pg' + i, '第 ' + (214 + i) + ' 頁', { font: 'Huninn', px: 54, c: '#ffffff', c2: '#cfe4ff', ol: '#16233f' });
   SAY.flat().forEach((c, i) => word('ok' + i, c, { font: 'DelaGothicOne', px: 84, c: '#fff6c8', c2: '#ffb21e', ol: '#3a1f08', rise: .02 }));
-  word('shine9', '●', { font: 'Huninn', px: 90, c: '#ffffff', ol: '#ffffff', ow: .02, sh: 'rgba(0,0,0,0)' });
+  slot('shine9', 128, 128, (x) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 62, 0, 7); x.fill(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(150,200,245,.55)'; x.beginPath(); x.moveTo(-20, 64); x.lineTo(40, -64); x.lineTo(64, -64); x.lineTo(4, 64); x.fill(); });
   word('sit', '坐好！', { font: 'DelaGothicOne', px: 86, c: '#ffffff', c2: '#9fd0ff', ol: '#10203c', grow: .08 });
   word('no9', '先別打！', { font: 'DelaGothicOne', px: 72, c: '#ffd9cc', c2: '#ff6a4a', ol: '#3a0d08' });
 }
 export default (basic) => ({
   set: 's9', song: 9, spr: pages, lanes: ['cheng', 'jia', 'gong', 'qian'], tx: [-.37, -.125, .125, .37], co: [0, .05], ly: -.08,
-  name: '公司會議室', mv: '巡迴 第九站', tune: '帕海貝爾〈卡農〉', amb: 'lib', ambG: .55, ap: 1.0,
+  name: '公司會議室', mv: '第九樂章', tune: '帕海貝爾〈卡農〉', amb: 'lib', ambG: .55, ap: 1.0,
   o: { safe: [-.462, .462, -.70, .86], amp0: .075, wid: .13, own: (k, C) => k === 'kai' ? [] : [C['body_' + k]], side: [1, -1, 1, -1, 1], bl: .45, rm: .5, fab: () => 1 },
   light: [.62, .95, .10], bpm: 72,
   dreamRamp: (b) => sm(30, 41, b) * (1 - .0 * b),
@@ -47,8 +47,13 @@ export default (basic) => ({
     // 眼鏡反光：看不出他其實閉著眼睛
     const front = sm(.72, .97, Math.cos(st.yw)), gl = st.film ? 0 : front; st.glare += (gl - st.glare) * (1 - Math.exp(-dt * 18));
     if (st.glare > .02) {
-      const c = plate(k.nose(Q), {}), top = plate(k.top(Q1), {}), h = Math.max(.02, top.y - c.y);
-      for (const s of [-1, 1]) { im({ k: 'shine9', x: c.x + s * h * .315, y: c.y + h * .20, s: h * .25, sx: 1.12, a: .93 * st.glare, c: [.90, .97, 1] }); im({ k: 'dot', x: c.x + s * h * .315, y: c.y + h * .20, s: h * .6, a: .30 * st.glare, c: [.7, .88, 1], add: 1 }); }
+// 直接用鏡片在頭上的座標，轉頭、升降都跟著走
+      const M = k.h.u.M.value, at = (x, y) => plate(Q.set(x, y, .945).applyMatrix4(M), {});
+      for (const q of [-1, 1]) {
+        const c = at(q * .395, -.06), cx = c.x, cy = c.y, e = at(q * .395 + .235, -.06), rx = Math.hypot(e.x - cx, e.y - cy), f = at(q * .395, .125), ry = Math.hypot(f.x - cx, f.y - cy);
+        im({ k: 'shine9', x: cx, y: cy, s: ry * .97, sx: rx / ry, a: .94 * st.glare, c: [.90, .97, 1] });
+        im({ k: 'dot', x: cx, y: cy, s: ry * 2.3, a: .32 * st.glare, c: [.7, .88, 1], add: 1 });
+      }
     }
     // 四個人：坐直、睜眼、同時點頭
     const sit = look >= 0 ? sm(.15, .55, u) * sm(3.75, 3.35, u) : 0;

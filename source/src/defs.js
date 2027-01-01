@@ -1,4 +1,5 @@
 import def9 from './tour/def9.js';
+import def17 from './tour/def17.js';
 // 五個樂章的規則與演出
 import {T,V,over} from './gl.js';
 import {initPatrol,patrol} from './patrol.js';
@@ -18,7 +19,7 @@ const own=pre=>(k,C)=>[C[pre+k]];
 const basic=(st,set)=>{st.S=set;st.P=st.lanes.map(k=>set.by[k]);st.path_=st.P.map((p,i)=>polyPath(set.m.paths[st.lanes[i]]));st.path=(i,u,o)=>st.path_[i](u,o);st.lump=()=>{};st.qs=st.P.map(p=>p.cl[0]);st.quilt=i=>st.qs[i]&&st.qs[i].dent?st.qs[i]:null;st.pick=byPath(st)};
 const ringCue=(g,n,x,y,s,c)=>{const r=n.t-g.t,a=sm(g.AP*.72,g.AP*.5,r)*(r>-.12?1:0);if(a<=0)return;const k=1+cl(r/.62,0,1.6)*1.5;im({k:'dash',x,y,s,r:g.t*1.4,a:a*.9,c});im({k:'ring',x,y,s:s*k,a:a*sm(1.1,.3,r)*.95+.05*a,c:Math.abs(r)<.07?[1,1,1]:c})};
 export const DEF={
- 9:def9(basic),
+ 9:def9(basic),17:def17(basic),
  // ---------------- 山屋 ----------------
  1:{set:'s1',song:1,spr:()=>gagArt(1),dreamRamp:b=>sm(23,32,b),lanes:['fan','zhen','xia'],tx:[-.30,0,.30],bx:[0,-.155,.155],ly:.06,name:'山屋通鋪',mv:'第一樂章',tune:'莫札特〈小夜曲〉',amb:'hut',ambG:1,o:{safe:[-.435,.435,-.74,.88],own:own('quilt_')},light:[1,.62,0],bpm:60,moonAt:[.034,.886,.058],moonBar:[.815,.8385],
   singer:(b,m)=>m>=83?2:m>=78?1:0,init:basic,
@@ -124,7 +125,7 @@ export const DEF={
     if(beat>=152)st.fw=.24
   }])},
  // ---------------- 音樂廳 ----------------
- 5:{set:'s5',song:5,spr:()=>gagArt(5),wsm:['ba','zhen','cai','xia','hu','baby','dog','yao','du','ma','fang','lai','yan'],lanes:['fan','meng','jie','ke'],tx:[-.385,-.135,.135,.385],co:[0,-.06],ly:-.20,moonAt:[0,1.215,.066],name:'音樂廳',mv:'終樂章',tune:'貝多芬〈快樂頌〉',amb:'hall',ambG:1,o:{safe:[-.462,.462,-.92,.86],amp0:.11,wid:.25,own:(k,C)=>k==='yan'?[]:[C['quilt_'+k]],side:[1,-1,1,-1],rm:.54},light:[.8,.9,0],bpm:66,g0:52,
+ 5:{set:'s5',song:5,spr:()=>gagArt(5),wsm:['ba','zhen','cai','xia','hu','baby','dog','yao','du','ma','fang','lai','yan'],lanes:['fan','meng','jie','ke'],tx:[-.385,-.135,.135,.385],co:[0,-.06],ly:-.20,moonAt:[0,1.215,.066],name:'音樂廳',mv:'第五樂章',tune:'貝多芬〈快樂頌〉',amb:'hall',ambG:1,o:{safe:[-.462,.462,-.92,.86],amp0:.11,wid:.25,own:(k,C)=>k==='yan'?[]:[C['quilt_'+k]],side:[1,-1,1,-1],rm:.54},light:[.8,.9,0],bpm:66,g0:52,
   singer:(b,m)=>b<36?0:m<=62?0:m<=64?1:m<=66?2:3,tr:[0,0,0,0],
   init(st,set){basic(st,set);st.S=set;const G=[['ba','zhen','cai'],['xia','hu','baby'],['dog','yao','du'],['ma','fang','lai']];st.grp=G.map(a=>a.map(k=>set.by[k]));st.all=set.P;st.act=0;st.rub=set.by.yao;const pk=st.pick;st.pick=(x,y,g)=>{if(g){if(!g.mini&&g.t>g.bm.T(311.5))return 0;const r=g.lanes[3].a.find(n=>n.ty==='rub'&&n.s!==1&&n.s!==2&&n.t-g.t<1.2);if(r){const[u,v]=unview(x,y),o=plate(st.rub.mouth(Q),{});if(Math.hypot(u-o.x,v-o.y)<.17)return 3}}return pk(x,y)};st.gx=0;st.trail=[]},
   tick(st,t,dt,bt,g){const lv=st.lv0||0;for(let i=0;i<4;i++){const P=st.P[i];for(const[j,p]of st.grp[i].entries())if(j<lv)p.inh=P.inh*.85}const y=st.S.by.yan;y.rT=Math.sin(bt*Math.PI/4)*.03;
@@ -138,7 +139,7 @@ export const DEF={
     for(const p of g.ptr.values())if(p.h.length){const h=p.h[p.h.length-1];const[u,v]=unview(h[1],h[2]);if(g.other.some(n=>n.ty==='ges'&&Math.abs(n.t-t)<2.5))this.trail.push([t,u,v])}},
   ev:g=>[[0,()=>{g.st.lv0=0}],[2.2,()=>g.ui.say('me_e4')],[34.6,()=>g.ui.say('me_e5')],[36,()=>{g.st.lv0=1}],[68,()=>{g.st.lv0=2}],[130.6,()=>g.ui.say('me_e6')],[132,()=>{g.st.lv0=3;g.ui.light([.5,1.25,0])}],[209,()=>g.ui.tip(g.D?'箭頭到圈，<em>兩邊一起揮</em>':'箭頭到圈，<em>順著方向揮</em>',1.65)],[209.6,()=>g.ui.say('me_e7')],[304,()=>{g.ui.cam({z:1.06,x:0,y:0},4)}],[311.45,()=>g.ui.tip('橘羊到圈再<em>按住</em>',1.1)]]},
  // ---------------- 安可一 圖書館 ----------------
- 6:{set:'s6',song:6,spr:()=>gagArt(6),lanes:['wen','bao','lun','tong'],tx:[-.37,-.125,.125,.37],co:[0,.02],ly:-.30,name:'圖書館',mv:'安可一',tune:'柴可夫斯基〈糖梅仙子之舞〉',amb:'lib',ambG:1,ap:1.0,o:{safe:[-.462,.462,-.80,.90],own:own('body_'),side:[1,-1,1,-1,1],bl:.30,rm:.54,fab:()=>1},light:[.52,.94,.26],bpm:62,
+ 6:{set:'s6',song:6,spr:()=>gagArt(6),lanes:['wen','bao','lun','tong'],tx:[-.37,-.125,.125,.37],co:[0,.02],ly:-.30,name:'圖書館',mv:'第六樂章',tune:'柴可夫斯基〈糖梅仙子之舞〉',amb:'lib',ambG:1,ap:1.0,o:{safe:[-.462,.462,-.80,.90],own:own('body_'),side:[1,-1,1,-1,1],bl:.30,rm:.54,fab:()=>1},light:[.52,.94,.26],bpm:62,
   hush:[[43.6,47.9],[51.6,55.9]],singer:(b,m)=>m<58?1:m<66?0:m<71?2:3,
   init(st,set){basic(st,set);st.S=set;st.J=set.by.jing;st.bust=set.C.bust_jing;st.jz=-.72;st.jv=0;st.up=0;st.pg=st.lanes.map(k=>{const c=set.C['page_'+k];return{c,pv:c&&c.pv,rz:(c&&c.rz||0)*Math.PI/180,t:-9,d:-1}});if(st.J){st.J.wake=0;st.J.mood=.5;st.J.wT=0}},
   tick(st,t,dt,bt,g){let h=0,on=0;if(g)for(const[a,b]of st.hush){const ta=g.bm.T(a),tb=g.bm.T(b);h=Math.max(h,sm(ta-.05,ta+.35,t)*sm(tb+.02,tb-.25,t));if(t>ta-.62&&t<tb-.15)on=1}
@@ -148,7 +149,7 @@ export const DEF={
   onFlick(g,n,D){const p=this.pg[n.l];p.t=g.t;p.d=D[0]||(D[1]<0?-1:1);if(g.bt>63.5&&g.bt<72.4)for(let i=0;i<4;i++)emit({k:'leaf',x:(Math.random()-.5)*.8,y:-.36+Math.random()*.1,vx:D[0]*(.3+Math.random()*.4),vy:.55+Math.random()*.5,g:.5,dr:.8,s:.024+Math.random()*.014,r:Math.random()*6,vr:(Math.random()-.5)*9,life:1.2+Math.random()*.6})},
   ev:g=>[[7.4,()=>g.ui.zz(1)],[23.6,()=>g.ui.zz(0)],[39.4,()=>g.ui.zz(3)],[43.0,()=>{g.ui.say('jing_q1','jing')}],[43.4,()=>g.ui.tip('等<em>泡泡碰到圈</em>再點',2.6)],[51.0,()=>g.ui.say('jing_q'+(2+(g.roll()*3|0)),'jing')],[60.6,()=>g.ui.zz(2)],[62.9,()=>g.ui.tip('翻書時，<em>順箭頭撥</em>',2.2)],[78,()=>g.ui.zz(0)],[92,()=>g.ui.zz(3)]]},
  // ---------------- 電影院 ----------------
- 7:{set:'s7',song:7,spr:()=>gagArt(7),lanes:['yu','mi','bian','lei'],tx:[-.37,-.125,.125,.37],co:[0,.05],ly:-.08,name:'電影院',mv:'安可二',tune:'羅西尼〈威廉・泰爾序曲〉',amb:'cine',ambG:.8,ap:1.0,o:{safe:[-.462,.462,-.70,.86],amp0:.085,wid:.13,own:own('body_'),side:[1,-1,1,-1],bl:.62,rm:.5,pn:[0,1,0,0],fab:()=>1},light:[.80,1,1],bpm:112,
+ 7:{set:'s7',song:7,spr:()=>gagArt(7),lanes:['yu','mi','bian','lei'],tx:[-.37,-.125,.125,.37],co:[0,.05],ly:-.08,name:'電影院',mv:'第七樂章',tune:'羅西尼〈威廉・泰爾序曲〉',amb:'cine',ambG:.8,ap:1.0,o:{safe:[-.462,.462,-.70,.86],amp0:.085,wid:.13,own:own('body_'),side:[1,-1,1,-1],bl:.62,rm:.5,pn:[0,1,0,0],fab:()=>1},light:[.80,1,1],bpm:112,
   singer:(b,m)=>m<53?0:m<65?1:m<72?2:3,
   init(st,set){basic(st,set);st.S=set;st.fm=[1,.75,0];st.fL=.75;st.fM=0;st.ln=0;st.bx=0;st.lb=-1;st.film=1},
   // 銀幕的光：暴風雨閃爍、爆炸、牧場的夕陽、騎兵隊一拍一閃
@@ -167,7 +168,7 @@ export const DEF={
   onMashEnd(g,n,r){if(r>=1){sfx('gold',.6);for(let i=0;i<22;i++)pop(this,1.5)}},
   ev:g=>[[37.4,()=>g.ui.tip('等大羊<em>爆開</em>再連點',1.3)],[88,()=>g.ui.zz(0)],[90.25,()=>g.ui.tip(g.hand?'同拍<em>按住其中一人</em>':'兩隻橘羊到圈，<em>一起按住</em>',1.25)],[103,()=>g.ui.say('dan_q1','dan')],[106,()=>g.ui.zz(1)],[139,()=>g.ui.say('dan_q2','dan')],[162.25,()=>g.ui.zz(3)],[181,()=>g.ui.zz(2)],[197.6,()=>g.ui.tip('等大羊<em>爆開</em>再連點',.9)]]},
  // ---------------- 診所 ----------------
- 8:{set:'s8',song:8,lanes:['hou','gan','guo','liu'],tx:[-.37,-.125,.125,.37],co:[0,.05],ly:-.08,name:'安眠診所',mv:'安可三',tune:'貝多芬〈命運〉',amb:'clinic',ambG:.8,ap:1.05,nc:[0,.60,.285],spr:()=>{nums();gagArt(8)},o:{safe:[-.462,.462,-.70,.86],amp0:.085,wid:.13,own:own('body_'),side:[1,-1,1,-1,1],bl:.28,rm:.5,pn:[0,1,0,0],fab:()=>1},light:[.42,.68,1],bpm:176,
+ 8:{set:'s8',song:8,lanes:['hou','gan','guo','liu'],tx:[-.37,-.125,.125,.37],co:[0,.05],ly:-.08,name:'安眠診所',mv:'第八樂章',tune:'貝多芬〈命運〉',amb:'clinic',ambG:.8,ap:1.05,nc:[0,.60,.285],spr:()=>{nums();gagArt(8)},o:{safe:[-.462,.462,-.70,.86],amp0:.085,wid:.13,own:own('body_'),side:[1,-1,1,-1,1],bl:.28,rm:.5,pn:[0,1,0,0],fab:()=>1},light:[.42,.68,1],bpm:176,
   singer:(b,m)=>m<54?1:m<65?0:m<72?2:3,
   init(st,set){basic(st,set);st.S=set;st.J=set.by.hao;st.jz=0;st.jv=0;st.fm=[1,1,0];st.fL=1;st.fM=0;st.dm=0;st.nl=0;st.nx=null;st.nt=-99;st.bn=[0,0,0,0];st.film=0;st.kn=st.lanes.map(k=>{const c=set.C['shin_'+k];return{c,pv:c&&c.pv,a:0,v:0}});if(st.J){st.J.wake=1;st.J.lidT=.9;st.J.mood=.35}},
   // 命運敲門的時候燈光壓下來

@@ -112,8 +112,10 @@ export function initLibrary({sv,preview,play,playEnd,save}) {
         const item=row(n,num(n)+'　'+DEF[n].name,DEF[n].tune,unlocked);
         item.append(button(unlocked?'▶ 放映':'待通關',()=>enter(()=>play({n,story:opts.firstChild.checked},'show')), !unlocked));
       }
-      const ok=cleared(8);
+      // 片尾留給第八十關，做好以前不放出來
+      const ok=STAGES.includes(80)&&cleared(80);
       const endTicket=row(0,'片尾彩蛋','最後一位失眠的人・新碟發行',ok);
+      if(!STAGES.includes(80)&&location.hash!=='#finale')endTicket.remove();
       if(location.hash==='#finale')panel.prepend(endTicket);
       endTicket.append(button(ok?'▶ 看結局':'待通關',ending,!ok,'sun'));
     }else if(k===1){

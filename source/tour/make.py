@@ -67,13 +67,49 @@ def melody(s):
     return dict(mel=mel, beats=s.BEATS, tempo=[list(x) for x in s.TEMPO], x={}, sec=[])
 
 
+def chords(s):
+    """沒有手寫和聲的關：把每小節各聲部的音加起來，對到最像的三和弦，最低音當低音。"""
+    f = next(p/(s.SCORE+'.json') for p in SCORES if (p/(s.SCORE+'.json')).exists())
+    d = json.loads(f.read_text()); r = d['resolution']
+    N = [(x['time']/r, (x['time']+x['duration'])/r, x['pitch']) for t in d['tracks'] if not t.get('is_drum') for x in t['notes']]
+    kinds = [((0,4,7), 1.), ((0,3,7), 1.), ((0,4,7,10), .93), ((0,3,6), .88), ((0,3,7,10), .9)]
+    out = []
+    for at, src, span, *_ in s.CUTS:
+        first = int(np.ceil(at/s.BAR-.001))*s.BAR
+        for g in range(first, int(at+span), s.BAR):
+            a = src+g-at; z = min(a+s.BAR, src+span)
+            w = np.zeros(12); low = None
+            for b, e, p in N:
+                o = min(e, z)-max(b, a)
+                if o > .05:
+                    w[p % 12] += o
+                    if b < a+.6 and (low is None or p < low):
+                        low = p
+            if w.sum() < .5:
+                continue
+            score = [(w[[(q+i) % 12 for i in k]].sum()*v/len(k)**.35+(.3 if low is not None and low % 12 == q else 0), q, k) for q in range(12) for k, v in kinds]
+            _, q, k = max(score, key=lambda x: x[0])
+            root = (low if low is not None else q)
+            if root % 12 not in [(q+i) % 12 for i in k]:
+                root = q
+            while root > 47: root -= 12
+            while root < 36: root += 12
+            c = sorted({50+((q+i-50) % 12) for i in k})[:4]
+            out.append([g, min(s.BAR, z-a), root, c])
+    b, d_, p, _ = s.END[0]
+    last = [x for x in out if x[0] < b][-1]
+    tonic = p % 12
+    out.append([b, d_, 36+((tonic-36) % 12), sorted({50+((tonic+i-50) % 12) for i in getattr(s, 'FINAL', (0, 4, 7))})])
+    return out
+
+
 def song(n):
     sys.path[:0] = [str(SRC/'music')]
     import breaths, pulse, snore_voices as sv
     s = load(n)
     m = melody(s)
     (ASSET/f'm{n}.json').write_text(json.dumps(m, separators=(',', ':')))
-    (SRC/f'music/breaths/h{n}.json').write_text(json.dumps(s.HARMONY, separators=(',', ':')))
+    (SRC/f'music/breaths/h{n}.json').write_text(json.dumps(getattr(s, 'HARMONY', None) or chords(s), separators=(',', ':')))
     _, T = breaths.song(n)
     # 每一人都備齊全曲每個音高
     need = {}

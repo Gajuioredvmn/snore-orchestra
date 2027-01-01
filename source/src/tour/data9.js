@@ -38,5 +38,6 @@ export default {
   breaks: { 12: 'type', 20: 'keys', 28: 'type', 36: 'stamp', 48: 'type', 56: 'keys', 64: 'stamp', 76: 'type', 84: 'keys', 92: 'type', 100: 'stamp', 112: 'keys', 120: 'type', 128: 'stamp', 136: 'keys' },
   pick: ['老闆的椅子一轉過來，先停手', '紫羊往右撥，幫簡報翻頁'],
   ticket: '<b>訪客證</b>莫眠<br>會議　09:00 開始<br>結束　<u>未定</u>',
+  heard: '✕ 郝開會　夠低，沒有哨音',
   tune: '帕海貝爾〈卡農〉',
 };
