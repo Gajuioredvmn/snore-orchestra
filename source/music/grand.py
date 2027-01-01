@@ -121,6 +121,11 @@ def build(n):
             y = norm(bp(sv.breath(name, d, .4), 300, 9000)); u = np.arange(len(y))/len(y)
             put(y*u**2.4*np.clip((1-u)/.03, 0, 1)*.143, t0, g, pan, .9)
 
+    f = SRC/f'tour/s{n}.py'                      # 輪唱：別的聲部晚一點進來，一起放在合唱裡
+    if f.exists() and 'ECHO' in f.read_text():
+        sp = importlib.util.spec_from_file_location(f'te{n}', f); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
+        for q, (b, l, p, who, g, pan) in enumerate(mod.ECHO): crowd(who, p, T(b), T(b+l)-T(b), g, (pan-.08, pan+.08), .15, .3, seed=q % 9, air=.10)
+
     H = [h for h in H if not quiet(h[0]) or any(abs(h[0]-q[0]) < .05 for q in mel)]
     for h in H: h[3] = sorted(p for p in h[3] if p is not None)
     prev = None; inner = None; lastbass = -9; lasthit = -9

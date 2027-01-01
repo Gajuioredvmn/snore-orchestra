@@ -73,13 +73,15 @@ export function grind(variant,pan=.28,level=1){
 }
 export async function loadBase(){const[a,b,c]=await Promise.all([get('sfx.mp3'),json('sfx.json'),json('inst.json')]);AU.S=a;AU.Sj=b;AU.I=c}
 // 遊戲中只留下倒數和操作本身的聲音，避免連擊鈴聲或漏拍提示蓋過鼾聲。
-const fxMix={grind:.26,paper:.21,kick:.18,torch:.22};
+const fxMix={grind:.26,paper:.21,kick:.18,torch:.22,gong:.30};
+export const loadFx=async k=>{if(!AU['fx_'+k])AU['fx_'+k]=await get(`fx_${k}.mp3`).catch(()=>null)}; // 只有某一關會用到的聲音
 export function sfx(k,g=1,rate=1,pan=0,when=0){
   if(!AU.S||!AU.ctx||AU.mute)return;
   if(MU.on&&!when){
     if(!fxMix[k])return;
     g*=fxMix[k]
   }
+  const one=AU['fx_'+k];if(one)return src(one,when||now(),0,one.duration,rate,g*AU.vol.mus**.5,AU.sfx,pan);
   const j=AU.Sj[k];if(!j)return;
   return src(AU.S,when||now(),j[0],j[1],rate,g*AU.vol.mus**.5,AU.sfx,pan)
 }
