@@ -42,6 +42,7 @@
 | [35](https://gajuioredvmn.github.io/snore-orchestra/#play-35) | 中元普渡 | 聖桑〈骷髏之舞〉 | 燈一閃，有人伸手：按住，長長打一口呼，當作沒看到 |
 | [36](https://gajuioredvmn.github.io/snore-orchestra/#play-36) | 布袋戲台 | 羅西尼〈威廉・泰爾〉序曲 | 左手武生、右手大花臉；順著箭頭一甩，戲偶翻筋斗 |
 | [37](https://gajuioredvmn.github.io/snore-orchestra/#play-37) | 辦桌喜宴 | 孟德爾頌〈婚禮進行曲〉 | 有人致詞就小聲、兩指鼓掌；上菜了一直點，全場叫好 |
+| [38](https://gajuioredvmn.github.io/snore-orchestra/#play-38) | 書法班 | 德布西〈亞麻色頭髮的少女〉 | 順著筆畫滑，十六畫寫出一個「靜」；臉快碰到墨，往上一撥 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
