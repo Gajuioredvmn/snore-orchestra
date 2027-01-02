@@ -23,6 +23,9 @@ for k in want:
         for i, (w, m) in enumerate(W_): a = int(off[i % 4]*SR); y[a:a+len(w)] += w*1.15
         put(name, np.tanh(y/.9)*.9, W_[0][1]); continue
     r = one(k)
+    if r and re.search(r'_\d+r\d', k):  # 無線電、電話裡的聲音：只留中間的頻率
+        from scipy.signal import butter, sosfilt
+        y = sosfilt(butter(4, [420, 2900], 'band', fs=SR, output='sos'), r[0]); y = np.tanh(y*3.2/max(1e-6, np.abs(y).max()))*.62; y += np.random.default_rng(1).normal(0, .006, len(y)); put(k, y.astype('f4'), r[1]); continue
     if r: put(k, np.tanh(r[0]*1.5/.9)*.9 if k.startswith('kai_') else r[0], r[1])
 y = np.concatenate(X); sf.write('/tmp/v.wav', y, SR); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/v.wav', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', AS+f'v_{n}.mp3'], check=True)
 D = json.load(open(AS+'vo.json')); D['L'] = {k: v for k, v in D['L'].items() if v['f'] != n}; D['L'].update(V); json.dump(D, open(AS+'vo.json', 'w'), separators=(',', ':')); print(n, len(V), '句', round(len(y)/SR, 1), '秒')
