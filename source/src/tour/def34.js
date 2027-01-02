@@ -22,7 +22,7 @@ export default (basic) => ({
   set: 's34', song: 34, spr: art, lanes: ['lxs', 'zbz', 'hdo', 'ajg'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '山上寺廟', mv: '第三十四樂章', tune: '〈兩隻老虎〉四部輪唱', amb: 'hut', ambG: .4, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'shr' ? [] : [C['body_' + k], C['up_' + k]].filter(Boolean), side: [-1, 1, -1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.86, .24, 0], bpm: 122,
+  light: [.86, .24, 0], bpm: 122, mercy: .78,
   dreams: { zbz: ['zbz_34z'], hdo: ['hdo_34z'], ajg: ['ajg_34z'] },
   dreamRamp: (b) => sm(176, 181, b) * sm(400, 390, b),
   singer: (b, m) => { const l = lead(b); return l >= 0 ? l : m < 62 ? 2 : m < 69 ? 1 : m < 75 ? 0 : 3; },
