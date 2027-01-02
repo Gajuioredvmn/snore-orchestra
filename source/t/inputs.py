@@ -63,22 +63,11 @@ RUN = """async stage=>{
    check(n.s===1&&!g.cM&&!g.cW&&!g.unruly&&g.cP===2,'resume and release');
  }
  function conduct(hard){
-   const g=game(hard,true),first=g.N.find(q=>q.ty==='tap'&&q.l===0);
-   seek(g,first);
-   for(const k of 'was')tap(k);
-   check(!g.taps,'W A S are only active during conducting');
-   tap('d');
-   check(first.s===1&&!g.cW,'D should tap the first lane outside conducting');
-   for(let index=0;index<4;index++){
-     const z=game(hard,true),target=z.other.filter(q=>q.ty==='ges')[index];
-     seek(z,target);
-     const pair=['wsad'[target.k],'Arrow'+['Up','Down','Left','Right'][target.k]];
-     const side=index%2;
-     tap(pair[side]);
-     check(!target.s&&target.c[side^z.now(target.t).s]&&!target.c[(1-side)^z.now(target.t).s],
-       'wrong hand for '+pair[side]);
-     tap(pair[1-side]);z.update(1/60);
-     check(target.s===1&&z.cP===1&&!z.cW,'both hands '+pair.join(' + '));
+   for(const duo of [false,true]){
+     const g=game(hard,duo);
+     check(!g.other.some(q=>q.ty==='ges'),'separate conducting circle');
+     const a=g.N.filter(q=>q.ty==='fl');check(a.length>=20,'flicks');
+     for(const q of a)check(!g.N.some(x=>x!==q&&x.l===q.l&&Math.abs(x.t-q.t)<.30),'same bed '+q.b);
    }
  }
  for(const hard of [false,true]){

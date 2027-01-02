@@ -17,5 +17,5 @@ class B:
         if dev: s.pg.add_init_script('window.__dev=1')
         s.pg.goto(f'http://127.0.0.1:{port}/{url}')
     def js(s,c,a=None): return s.pg.evaluate(c,a)
-    def shot(s,f): s.pg.screenshot(path=f)
+    def shot(s,f): s.pg.screenshot(path=f,timeout=170000)
     def end(s): s.b.close(); s.p.stop(); s.sv.shutdown(); s.sv.server_close()

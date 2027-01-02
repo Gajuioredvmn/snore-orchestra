@@ -23,7 +23,7 @@ CHECK = r"""async n=>{
       const old=prior(),saved=shape(old.N);
       // 碎音另外由 fine.py 檢查，這裡看主譜
       const g=newGame(n,hard,ui,duo,false,0,9);
-      check(testing.record(g).layout===10,'wrong replay layout');
+      check(testing.record(g).layout===11,'wrong replay layout');
       if(n===4)check(saved===shape(g.N),'unrelated chart changed');
       else check((!before[n]||count(old)===before[n][i])&&count(g)>=count(old),'old or new count');
       if(duo)check(g.own.every(o=>o.s===0),'unexpected side swap');

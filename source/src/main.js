@@ -128,7 +128,7 @@ export async function ready(n){const d=DEF[n];await Promise.all([A.loadBase(),A.
 function sheet(song,hard,duo,layout=latestLayout){
   const old=layout<sheets&&before?.[song],c=old||ch[song],score=AU.J['m'+song+'.json'],key=duo?(hard?'X':'D'):(hard?'H':'E');
   if(song===7&&layout>=7)return cinemaPart(c,score,key);
-  if(song!==4&&(layout>=sheets||old&&layout>=8))return relay(song,c,score,key);
+  if(song!==4&&(layout>=sheets||old&&layout>=8))return relay(song,c,score,key,layout);
   return {notes:c[key],score,own:c.o[key]}
 }
 export function newGame(n,hard,ui,duo,oldLayout=false,hand=G.sv.hand,layout=latestLayout){

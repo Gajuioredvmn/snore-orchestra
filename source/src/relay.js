@@ -1,8 +1,28 @@
 // 沿用原譜、原音庫和速度曲線。只在開局時排一次，練習和正式演出共用。
 // 同一拍可有兩指，補一個起音時不能多加第三個觸點。
 export const sheets=9;  // 重新採音後的譜。更早的收藏用 ch8.json 重播
-export const layout=10; // 10：淺眠加入碎音
-export function relay(song,chart,score,key){
+export const layout=11; // 10：淺眠加入碎音　11：音樂廳的指揮改成撥人
+// 指揮段。箭頭交給打呼的人接，不再另外擺一顆圈。偶數拍撥，奇數拍點。
+const SEAT={61:0,62:0,64:1,66:2,67:2,69:3},BEAT=[1,2,3,0];
+function conduct(notes,key){
+  const duo=key==='D'||key==='X',hard=key==='H',waves=notes.filter(a=>a[1]==='ges'),rest=notes.filter(a=>a[1]!=='ges');
+  if(!waves.length)return notes;
+  const free=(l,b,r)=>!rest.some(a=>a[2]===l&&a[0]+a[3]>b-r&&a[0]<b+r);
+  const seat=(m,b,r,from=[0,1,2,3])=>[...from].sort((x,y)=>Math.abs(x-SEAT[m])-Math.abs(y-SEAT[m])).find(l=>free(l,b,r))??from[0];
+  const put=(a,ty,l,k=0)=>{const q=a.slice();q[1]=ty;q[2]=l;q[6]=k;rest.push(q)};
+  let turn=0;
+  for(const a of waves){
+    const b=a[0],m=a[4],late=b>250,outer=late?[1,2]:[0,3],inner=late?[0,3]:[1,2];
+    if(b%2){put(a,'tap',duo?inner[+(m>64)]:seat(m,b,.9));continue}
+    const k=BEAT[turn++%4];
+    if(duo){for(const l of outer)put(a,'fl',l,k);continue}
+    const l=seat(m,b,1.1);put(a,'fl',l,k);
+    if(hard&&b%4===0){const o=seat(m,b,1.1,l<2?[3,2]:[0,1]);if(free(o,b,.9))put(a,'fl',o,k)}
+  }
+  if(duo)for(const a of rest)if(a[0]===225.5||a[0]===241.5)a[2]=2;
+  return rest.sort((a,b)=>a[0]-b[0]||a[2]-b[2])
+}
+export function relay(song,chart,score,key,version=layout){
   const duo=key==='D'||key==='X',hard=key==='H'||key==='X';
   const notes=chart[key].slice(),keys=new Set(notes.map(a=>a[0]));
   const melody=new Map(score.mel.map(q=>[q[0],q]));
@@ -124,5 +144,5 @@ export function relay(song,chart,score,key){
     if(i<0||d<=mel[i][1]||mel[i+1]?.[0]<b+d)continue;
     mel[i]=[b,d,m,mel[i][3]]
   }
-  return {notes,score:{...score,mel},own:duo?chart.o.D:undefined}
+  return {notes:song===5&&version>=11?conduct(notes.map(a=>a.slice()),key):notes,score:{...score,mel},own:duo?chart.o.D:undefined}
 }

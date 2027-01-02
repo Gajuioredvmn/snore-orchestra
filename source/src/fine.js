@@ -18,7 +18,7 @@ export function weave(g,j,hand=0){
     const s=n.l===9?9:side(n.l,n.t);
     if(n.ty==='sw')busy.push([n.t-.24,n.t+.24,9]);
     else if(n.ty==='ges'||n.ty==='co')busy.push([n.t-.30,n.t+.30,9]);
-    else if(n.ty==='fl')busy.push([n.t-.20,n.t+.20,hand?9:s]);
+    else if(n.ty==='fl'){const w=g.st.song===5?.34:.20;busy.push([n.t-w,n.t+w,hand?9:s])}
     else if(n.ty==='rub'||n.ty==='mash')busy.push([n.t-.16,n.e+.22,9]);
     else if(n.ty==='hold')busy.push([n.t-.02,n.e+.14,hand||s<0?9:s,n.l]);
   }

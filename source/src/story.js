@@ -144,7 +144,8 @@ async function intro4(){await Promise.all([A.loadBase(),insts(['ba','ma','jie','
   }
   tip()})}
 async function intro5(){await Promise.all([A.loadBase(),insts(DEF[5].lanes.concat(['mo','yan'])),A.loadVoice('5')]);await play(async s=>{
-  const st=await main(5,{li:[.6,.05,0]});later(5,'c6');A.amb('hall',1);camSet({z:1.5,y:-.45});camTo({z:1.0,y:0},7);await s.sleep(.6);await line('me_e1',null);G.lt=[.6,.85,0];sfx('curtain',.7);await line('me_e2',null);await s.sleep(.4);await line('me_e3',null)})}
+  const st=await main(5,{li:[.6,.05,0]});later(5,'c6');A.amb('hall',1);camSet({z:1.5,y:-.45});camTo({z:1.0,y:0},7);await s.sleep(.6);await line('me_e1',null);G.lt=[.6,.85,0];sfx('curtain',.7);await line('me_e2',null);await s.sleep(.4);await line('me_e3',null);
+  if(!sv.t5){await drill(5,[async(g,s)=>{tip('羊抱著箭頭落到他身上<br>按住他，<em>往那邊撥</em>');const q=[note(g,'fl',1,2.6,{m:66,k:3}),note(g,'fl',2,4.2,{m:67,k:2})];await until(s,()=>q.every(n=>n.s===1||n.s===2),9);const ok=q.some(n=>n.s===1);if(!ok)tip('再一次<br>手指放在他身上，<em>往箭頭那邊撥</em>');else sfx('gold',.5);await s.sleep(.9);return ok}]);sv.t5=1;save()}tip()})}
 // ================= 安可場：白天也打呼 =================
 const OP=[0,0,0,0,0,0,1,1,1]; // 做好的新場地
 async function mart(){await Promise.all([A.loadBase(),insts(['mo']),A.loadVoice('6')]);await play(async s=>{
@@ -457,7 +458,7 @@ function relayMenu(result=null){
   });
   $('#relay-result').textContent=(d?'雙人':'單人')+'・'+(h?'淺眠':'熟睡')+'・不計入成績';
   $('#relay .relay-keys').hidden=n!==4||section!==0||!!d||!!hand;
-  $('#practice-hint').textContent=hint+(d&&n===5?' 左右兩人要一起揮。':'');
+  $('#practice-hint').textContent=hint+(d&&n===5?' 左右兩人要一起撥。':'');
   const missed=result?.D?result.D.reduce((a,x)=>a+x.M,0):result?.cM;
   $('#practice-report').innerHTML=result?'最長連鼾 '+result.max+'　漏拍 '+missed+'<br>'+report(result.feedback):'';
   $('#relay-go').textContent=result?'再練一次':'開始練習';
@@ -506,7 +507,7 @@ export async function desk(pg){pg=pg??(sv.pg||0);if(!OP.some(Boolean))pg=0;sv.pg
 let pk=null;function ask(n){section=0;pk={n,h:sv.h?1:0};const P_=$('#pick');P_.querySelector('h3').textContent=DEF[n].name;P_.querySelector('.tu').textContent=DEF[n].tune;P_.querySelector('.ds').textContent=['','讓三張床接力唱出莫札特的小夜曲','粉紅羊過彎，照箭頭連著滑','看到「噓！」才避開那張床','青色小羊唱低音或和弦','跟著箭頭當指揮','紫羊到圈，順箭頭撥一下','騎兵快板・爆米花失竊案','號碼由左至右是 45 到 48'][n]??TOUR[n].pick[0];P_.querySelector('.ds').append(el('br'),el('small','',[
     '','羊到圈就點整顆頭，橘羊按到「放！」','從第一隻滑到最後一隻，換向再滑回來',
     '磨牙按住左右搓，或按住 K 交替按 ← →','點頭就能唱，同拍用兩指，長音按住',
-    '箭頭進圈就揮，橘羊按到「放！」','館員探頭時，等泡泡碰到圈再點',
+    '羊抱著箭頭就往那邊撥，橘羊按到「放！」','館員探頭時，等泡泡碰到圈再點',
     '橘羊一起按到「放！」，大羊爆開再連點','到拍點數字羊，也可點同號的人'
   ][n]??TOUR[n].pick[1]));$('#ckt').textContent=n===1?'要看劇情（從開場播起）':'要看劇情';$('#ck').checked=!sv.r[n+'e']&&!sv.r[n+'h']&&!sv.r[n+'de']&&!sv.r[n+'dh']||!!sv.sty;pk.d=sv.d?1:0;seg();show('#pick')}
 const seg=()=>{
@@ -516,7 +517,7 @@ const seg=()=>{
   if(pk.n===4||pk.n===7)$('#pick .ds small').textContent=pk.d||!sv.hand?
     (pk.n===4?'點頭就能唱，同拍用兩指，長音按住':'橘羊一起按到「放！」，大羊爆開再連點'):
     (pk.n===7?'同拍點一人，大羊爆開再連點':'同拍點一人，橘羊按到「放！」');
-  if(pk.n===5)$('#pick .ds small').textContent=pk.d?'左右一起揮，鍵盤用 WASD 和方向鍵':'箭頭進圈就揮，鍵盤用方向鍵';
+  if(pk.n===5)$('#pick .ds small').textContent=pk.d?'羊抱著箭頭，左右兩人一起往那邊撥':'羊抱著箭頭就往那邊撥，橘羊按到「放！」';
   document.querySelectorAll('.df button').forEach(b=>b.classList.toggle('on',+b.dataset.h===pk.h));document.querySelectorAll('.wh button').forEach(b=>b.classList.toggle('on',+b.dataset.w===pk.d));const s=document.querySelectorAll('.df span');s[0].innerHTML=pk.d?'一人管一半的床<br>大羊要一起點':'大家睡很沉<br>第一次玩選這個';s[1].innerHTML=pk.d?'固定左右<br>輪流接快音':'音很多<br>一碰就醒'};
 // ---- 圖鑑 ----
 for(const n in TOUR)for(const k in TOUR[n].people)CASTA.push([k,...TOUR[n].people[k].slice(0,2),+n]);
