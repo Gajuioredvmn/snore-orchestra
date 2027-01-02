@@ -39,6 +39,7 @@
 | [32](https://gajuioredvmn.github.io/snore-orchestra/#play-32) | 夜市 | 布拉姆斯〈匈牙利舞曲第五號〉 | 有人喊「來了」，整條街一筆滑過去 |
 | [33](https://gajuioredvmn.github.io/snore-orchestra/#play-33) | 香客大樓 | 威爾第〈鐵砧大合唱〉 | 鑼槌落下的那一拍，兩根手指一起按，把鑼聲蓋過去 |
 | [34](https://gajuioredvmn.github.io/snore-orchestra/#play-34) | 山上寺廟 | 〈兩隻老虎〉四部輪唱 | 輪唱：燈亮到誰就按誰，一句疊一句 |
+| [35](https://gajuioredvmn.github.io/snore-orchestra/#play-35) | 中元普渡 | 聖桑〈骷髏之舞〉 | 燈一閃，有人伸手：按住，長長打一口呼，當作沒看到 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
