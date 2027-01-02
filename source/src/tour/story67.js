@@ -8,7 +8,7 @@ export default {
       await drill(67, [async (g, s) => {
         d.film = null; tip('先只有神父一個<br>短的點，<em>長的按住</em>'); const q = [note(g, 'tap', 0, 2.6, { m: 81 }), note(g, 'hold', 0, 3.1, { d: 1.0, m: 81 }), note(g, 'tap', 0, 4.7, { m: 77 }), note(g, 'hold', 0, 5.3, { d: 1.1, m: 74 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('點、<em>按住</em>，點、<em>按住</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.here = [1, 0, 0, 0]; tip('門一開，<em>多一個人，多一道</em>'); const q = [0, 1, 0, 1, 0, 1].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: l ? 74 : 69 })); await s.sleep(1.2); d.come(1); sfx('door', .45); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; d.P[1].wake = 0; d.P[1].lidT = 0; if (!ok) tip('神父、范統，<em>輪流點</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.here = [1, 0, 0, 0]; tip('門一開，<em>多一個人，多一道</em>'); const q = [0, 1, 0, 1, 0, 1].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: l ? 74 : 69 })); await s.sleep(1.2); d.come(1); sfx('door', .45); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; d.P[1].wake = 0; d.P[1].lidT = 0; if (!ok) tip('神父、范統，<em>輪流點</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t67 = 1; save(); tip();
     }
     d.film = null; d.here = [1, 0, 0, 0]; d.jt = [-9, -9, -9, -9];

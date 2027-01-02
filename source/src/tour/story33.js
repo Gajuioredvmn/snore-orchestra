@@ -11,7 +11,7 @@ export default {
     for (const p of d.P) { p.wake = 0; p.lidT = 0; p.look = [0, 0]; } camTo({ z: 1, x: 0, y: 0 }, .9); d.film = { clock: 750 }; await s.sleep(.8);
     if (!sv.t33) {
       await drill(33, [async (g, s) => {
-        tip('鑼槌舉起來了<br>落下的那一拍，<em>兩根手指一起按</em>'); let ok = 0; for (let i = 0; i < 3; i++) { const T = 2.6, L_ = [[0, 3], [1, 2], [0, 1]][i]; d.film = { clock: 750, hitAt: d.tt + T }; const q = L_.map((l, j) => note(g, 'tap', l, T, { m: [[43, 67], [60, 48], [43, 60]][i][j], ch: 1 })); await until(s, () => q.every((n) => n.s), 6); if (q.every((n) => n.s === 1)) { ok++; sfx('gold', .4); } else tip('要<em>兩個一起</em>，才蓋得過去'); await s.sleep(.7); } return ok >= 2;
+        tip('鑼槌舉起來了<br>落下的那一拍，<em>兩根手指一起按</em>'); let ok = 0; for (let i = 0; i < 3; i++) { const T = 2.6, L_ = [[0, 3], [1, 2], [0, 1]][i]; d.film = { clock: 750, hitAt: d.tt + T }; const q = L_.map((l, j) => note(g, 'tap', l, T, { m: [[43, 67], [60, 48], [43, 60]][i][j], ch: 1 })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 6); if (q.every((n) => n.s === 1)) { ok++; sfx('gold', .4); } else tip('要<em>兩個一起</em>，才蓋得過去'); await s.sleep(.7); } return ok >= 2;
       }]); sv.t33 = 1; save(); tip();
     }
     d.film = null;

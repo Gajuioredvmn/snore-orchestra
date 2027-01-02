@@ -8,9 +8,9 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, 1.1); d.film = {}; for (const p of [b, a, c, e]) { p.lidT = .3; await s.sleep(.3); p.wake = 0; p.lidT = 0; p.look = [0, 0]; p.puff(.7); } G.lt = [.1, .95, 0]; await s.sleep(.4);
     if (!sv.t75) {
       await drill(75, [async (g, s) => {
-        d.film = null; tip('點一下，<em>腳就會動一下</em>'); const q = [0, 1, 2, 0, 1, 2].map((l, i) => note(g, 'tap', l, 2.6 + i * .6, { m: [77, 69, 72, 81, 70, 72][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>慢慢來</em>，跟著歌'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('點一下，<em>腳就會動一下</em>'); const q = [0, 1, 2, 0, 1, 2].map((l, i) => note(g, 'tap', l, 2.6 + i * .6, { m: [77, 69, 72, 81, 70, 72][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>慢慢來</em>，跟著歌'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        g.spoon = 1; tip('古力的湯匙<br><em>最右邊，一拍一下</em>'); const q = [[3], [3, 0], [3], [3, 2], [3], [3, 1]].flatMap((L, i) => L.map((l) => note(g, 'tap', l, 2.8 + i * .6, { m: l === 3 ? 60 : 72 + l * 3 }))); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 6; g.spoon = 0; if (!ok) tip('右手敲湯匙，<em>左手點旋律</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        g.spoon = 1; tip('古力的湯匙<br><em>最右邊，一拍一下</em>'); const q = [[3], [3, 0], [3], [3, 2], [3], [3, 1]].flatMap((L, i) => L.map((l) => note(g, 'tap', l, 2.8 + i * .6, { m: l === 3 ? 60 : 72 + l * 3 }))); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 6; g.spoon = 0; if (!ok) tip('右手敲湯匙，<em>左手點旋律</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t75 = 1; save(); tip();
     }
     d.film = null;

@@ -10,9 +10,9 @@ export default {
     d.film = { tail: 1 }; await s.sleep(1.0); await line('me_44b', null, { gap: .4 });
     if (!sv.t44) {
       await drill(44, [async (g, s) => {
-        d.film = {}; tip('尾巴蓋到臉<br><em>往外面撥開</em>'); const q = [note(g, 'fl', 1, 2.6, { k: 3, m: 62 }), note(g, 'fl', 2, 4.8, { k: 2, m: 69 })]; await until(s, () => q.every((n) => n.s), 10); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往箭頭那邊一甩</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
+        d.film = {}; tip('尾巴蓋到臉<br><em>往外面撥開</em>'); const q = [note(g, 'fl', 1, 2.6, { k: 3, m: 62 }), note(g, 'fl', 2, 4.8, { k: 2, m: 69 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往箭頭那邊一甩</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
       }, async (g, s) => {
-        tip('左邊<em>按住</em>，右邊回一句'); const q = [note(g, 'hold', 1, 2.6, { d: 1.7, m: 69 }), note(g, 'tap', 2, 3.3, { m: 74 }), note(g, 'tap', 3, 3.85, { m: 77 }), note(g, 'tap', 0, 5.0, { m: 62 })]; await until(s, () => q.every((n) => n.s) && g.T > 5.3, 10); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('左手不要放<br><em>右手去點</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('左邊<em>按住</em>，右邊回一句'); const q = [note(g, 'hold', 1, 2.6, { d: 1.7, m: 69 }), note(g, 'tap', 2, 3.3, { m: 74 }), note(g, 'tap', 3, 3.85, { m: 77 }), note(g, 'tap', 0, 5.0, { m: 62 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2) && g.T > 5.3, 10); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('左手不要放<br><em>右手去點</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t44 = 1; save(); tip();
     }
     d.film = null;

@@ -9,7 +9,7 @@ export default {
     if (!sv.t65) {
       b.wake = 0; b.lidT = 0;
       await drill(65, [async (g, s) => {
-        d.film = null; tip('達、達、達達達<br>石英的節奏，<em>跟著點</em>'); const q = [0, .8, 1.6, 2.0, 2.4].map((u) => note(g, 'tap', 0, 2.4 + u, { m: 55 })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>慢、慢、快快快</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('達、達、達達達<br>石英的節奏，<em>跟著點</em>'); const q = [0, .8, 1.6, 2.0, 2.4].map((u) => note(g, 'tap', 0, 2.4 + u, { m: 55 })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>慢、慢、快快快</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
         tip('旋律來了，<em>點旁邊那個</em><br>旋律一停，回到石英'); const q = [note(g, 'hold', 1, 2.6, { d: .8, m: 72 }), note(g, 'tap', 1, 3.9, { m: 74 }), note(g, 'tap', 1, 4.5, { m: 71 }), note(g, 'tap', 0, 5.1, { m: 55 }), note(g, 'tap', 0, 5.6, { m: 55 }), note(g, 'tap', 0, 6.1, { m: 55 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('先旁邊，<em>再回來</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t65 = 1; save(); tip();

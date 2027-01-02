@@ -8,9 +8,9 @@ export default {
     for (const [i, id] of ['heh', 'jhu', 'ais'].entries()) { const p = P(id); p.puff(.9); snore(['fan', 'lun', 'zhen'][i], [50, 67, 74][i], { g: .6 }); pop(p, id, 1.1); await s.sleep(.5); }
     if (!sv.t49) {
       await drill(49, [async (g, s) => {
-        d.film = { flag: 0 }; tip('重拍，兩手一起拍<br><em>外面兩個，裡面兩個</em>'); const q = []; [[0, 3], [1, 2], [0, 3]].forEach((a, i) => a.forEach((l) => q.push(note(g, 'tap', l, 2.6 + i * 1.3, { m: [55, 62, 67, 71][l] })))); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>兩根手指<em>同時</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = { flag: 0 }; tip('重拍，兩手一起拍<br><em>外面兩個，裡面兩個</em>'); const q = []; [[0, 3], [1, 2], [0, 3]].forEach((a, i) => a.forEach((l) => q.push(note(g, 'tap', l, 2.6 + i * 1.3, { m: [55, 62, 67, 71][l] })))); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>兩根手指<em>同時</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('看到往上的箭頭<br><em>往上撥，敬禮</em>'); const q = [note(g, 'fl', 1, 2.6, { k: 0, m: 67 }), note(g, 'fl', 2, 4.6, { k: 0, m: 71 })]; await until(s, () => q.every((n) => n.s), 9); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往上一撥</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        tip('看到往上的箭頭<br><em>往上撥，敬禮</em>'); const q = [note(g, 'fl', 1, 2.6, { k: 0, m: 67 }), note(g, 'fl', 2, 4.6, { k: 0, m: 71 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往上一撥</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t49 = 1; save(); tip();
     }
     d.film = null;

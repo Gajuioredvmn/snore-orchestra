@@ -10,7 +10,7 @@ export default {
       await drill(66, [async (g, s) => {
         d.film = null; tip('再、見、了<br>前兩下點，<em>最後一個按住</em>'); d.film = { bye: d.tt + 2.6 }; const q = [note(g, 'tap', 0, 2.6, { m: 67 }), note(g, 'tap', 0, 3.3, { m: 65 }), note(g, 'hold', 0, 4.0, { d: 1.6, m: 63 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 10); const ok = q.filter((n) => n.s === 1).length >= 2; d.film = null; if (!ok) tip('點、點、<em>按住</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.leave(0); sfx('door', .4); tip('范統走了，<em>他那一道就沒有音符</em><br>顧剩下的三個'); const q = [1, 3, 2, 1, 2, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: [70, 79, 75, 70, 74, 79][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; d.gone = [0, 0, 0, 0]; if (!ok) tip('看<em>還有人的床</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.leave(0); sfx('door', .4); tip('范統走了，<em>他那一道就沒有音符</em><br>顧剩下的三個'); const q = [1, 3, 2, 1, 2, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: [70, 79, 75, 70, 74, 79][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; d.gone = [0, 0, 0, 0]; if (!ok) tip('看<em>還有人的床</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t66 = 1; save(); tip();
     }
     d.film = null; d.gone = [0, 0, 0, 0]; d.wk = [0, 0, 0, 0]; d.dt = -9;

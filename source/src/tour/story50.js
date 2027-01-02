@@ -8,9 +8,9 @@ export default {
     for (let i = 0; i < 18; i++) { d.film = { clock: 840 + Math.round((i + 1) / 18 * 120), no: 40 }; await s.sleep(.05); } G.lt = [.72, .40, 0]; z.feel = q.feel = 0; for (const [i, id] of ['fdg', 'zjg', 'qjn', 'bqx'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.look = [0, 0]; await s.sleep(.25); p.puff(.9); snore(['hu', 'mi', 'zhen', 'bao'][i], [50, 74, 69, 45][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.45); } await line('me_50a', null, { gap: .4 });
     if (!sv.t50) {
       await drill(50, [async (g, s) => {
-        d.film = null; tip('槌子舉起來<br><em>兩根手指一起敲</em>，然後安靜'); const q = []; [0, 1].forEach((i) => [1, 2].forEach((l) => q.push(note(g, 'tap', l, 2.8 + i * 2.4, { m: [50, 57][l - 1] })))); let c = 0; await until(s, () => { for (const i of [0, 1]) if (c === i && g.T > q[i * 2].t) { c++; d.bang(d); } return q.every((n) => n.s); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('左手右手<em>同時</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
+        d.film = null; tip('槌子舉起來<br><em>兩根手指一起敲</em>，然後安靜'); const q = []; [0, 1].forEach((i) => [1, 2].forEach((l) => q.push(note(g, 'tap', l, 2.8 + i * 2.4, { m: [50, 57][l - 1] })))); let c = 0; await until(s, () => { for (const i of [0, 1]) if (c === i && g.T > q[i * 2].t) { c++; d.bang(d); } return q.every((n) => n.s === 1 || n.s === 2); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('左手右手<em>同時</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
       }, async (g, s) => {
-        tip('左邊一句，右邊一句<br><em>輪流點</em>'); const q = [0, 2, 0, 2, 0, 2].map((l, i) => note(g, 'tap', l, 2.6 + i * .52, { m: l ? 69 : 74 })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('左，右，左，右'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('左邊一句，右邊一句<br><em>輪流點</em>'); const q = [0, 2, 0, 2, 0, 2].map((l, i) => note(g, 'tap', l, 2.6 + i * .52, { m: l ? 69 : 74 })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('左，右，左，右'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t50 = 1; save(); tip();
     }
     d.film = null;

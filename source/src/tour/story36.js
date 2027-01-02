@@ -8,9 +8,9 @@ export default {
     d.film = { fight: 1 }; await s.sleep(1.0); await line('ao_36c', null, { gap: .5 }); await line('me_36b', null, { gap: .4 }); d.film = {}; await s.sleep(.4);
     if (!sv.t36) {
       await drill(36, [async (g, s) => {
-        tip('左邊按，<em>武生</em>打一下<br>右邊按，<em>大花臉</em>打一下'); const q = [0, 2, 1, 3, 0, 2].map((l, i) => note(g, 'tap', l, 2.4 + i * .62, { m: [59, 64, 62, 68, 59, 71][i] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>左、右、左、右'); else sfx('gold', .4); await s.sleep(.8); return ok;
+        tip('左邊按，<em>武生</em>打一下<br>右邊按，<em>大花臉</em>打一下'); const q = [0, 2, 1, 3, 0, 2].map((l, i) => note(g, 'tap', l, 2.4 + i * .62, { m: [59, 64, 62, 68, 59, 71][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>左、右、左、右'); else sfx('gold', .4); await s.sleep(.8); return ok;
       }, async (g, s) => {
-        tip('看到箭頭<br><em>往那邊甩</em>，他就翻筋斗'); const q = [note(g, 'fl', 1, 2.4, { k: 3, m: 64 }), note(g, 'fl', 2, 4.2, { k: 2, m: 71 })]; await until(s, () => q.every((n) => n.s), 9); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往箭頭那邊一甩</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        tip('看到箭頭<br><em>往那邊甩</em>，他就翻筋斗'); const q = [note(g, 'fl', 1, 2.4, { k: 3, m: 64 }), note(g, 'fl', 2, 4.2, { k: 2, m: 71 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往箭頭那邊一甩</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t36 = 1; save(); tip();
     }
     d.film = null;

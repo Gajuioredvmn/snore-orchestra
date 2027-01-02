@@ -9,7 +9,7 @@ export default {
     await line('me_34a', null, { gap: .4 }); await line('ao_34b', null, { gap: .5 }); for (const l of [0, 1, 2, 3]) { d.film = { lead: l }; d.P[l].puff(.8); snore(['tong', 'wen', 'hu', 'lun'][l], [65, 67, 69, 65][l] + (l === 0 || l === 3 ? 12 : 0), { g: .6 }); await s.sleep(.5); } d.film = { lead: -1 }; await line('ao_34c', null, { gap: .5 });
     if (!sv.t34) {
       await drill(34, [async (g, s) => {
-        tip('燈亮了，換他唱<br>左邊四下，<em>再換右邊四下</em>'); const q = [], T0 = 2.4, st_ = .56; for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) q.push(note(g, 'tap', r ? 2 : 0, T0 + (r * 4 + i) * st_, { m: [65, 67, 69, 65][i] + (r ? -12 : 12) })); s.sleep(T0 - 1.0).then(() => d.film = { lead: 0 }); s.sleep(T0 + 3.4 * st_).then(() => d.film = { lead: 2 }); await until(s, () => q.every((n) => n.s), 10); d.film = { lead: -1 }; const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('再一次<br>看<em>燈</em>亮在誰前面'); else sfx('gold', .5); await s.sleep(1.1); return ok;
+        tip('燈亮了，換他唱<br>左邊四下，<em>再換右邊四下</em>'); const q = [], T0 = 2.4, st_ = .56; for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) q.push(note(g, 'tap', r ? 2 : 0, T0 + (r * 4 + i) * st_, { m: [65, 67, 69, 65][i] + (r ? -12 : 12) })); s.sleep(T0 - 1.0).then(() => d.film = { lead: 0 }); s.sleep(T0 + 3.4 * st_).then(() => d.film = { lead: 2 }); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); d.film = { lead: -1 }; const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('再一次<br>看<em>燈</em>亮在誰前面'); else sfx('gold', .5); await s.sleep(1.1); return ok;
       }]); sv.t34 = 1; save(); tip();
     }
     d.film = null;

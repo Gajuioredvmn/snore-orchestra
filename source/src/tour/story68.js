@@ -8,9 +8,9 @@ export default {
     for (const p of [a, b, e]) { p.wake = 0; p.lidT = 0; p.puff(.8); await s.sleep(.25); } await line('ao_68a', null, { gap: .4 }); await line('me_68b', null, { gap: .5 }); await line('ao_68b', null, { gap: .5 }); G.lt = [.55, .55, 0];
     if (!sv.t68) {
       await drill(68, [async (g, s) => {
-        d.film = { no: 0 }; d.ring = d.tt; sfx('bell2', .4, 1.5); tip('三十七號，太小心<br><em>慢慢點</em>'); const q = [0, 1, 2, 1, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .62, { m: [67, 72, 77, 72, 80][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次，<em>不要急</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = { no: 0 }; d.ring = d.tt; sfx('bell2', .4, 1.5); tip('三十七號，太小心<br><em>慢慢點</em>'); const q = [0, 1, 2, 1, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .62, { m: [67, 72, 77, 72, 80][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次，<em>不要急</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.film = { no: 1 }; d.ring = d.tt; sfx('bell2', .4, 1.5); tip('鈴響，換三十八號<br>同一首，<em>變快了</em>'); const q = [0, 1, 2, 3, 2, 1, 0].map((l, i) => note(g, 'tap', l, 2.6 + i * .34, { m: [68, 72, 77, 82, 78, 75, 70][i] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('鈴一響，<em>速度就變</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.film = { no: 1 }; d.ring = d.tt; sfx('bell2', .4, 1.5); tip('鈴響，換三十八號<br>同一首，<em>變快了</em>'); const q = [0, 1, 2, 3, 2, 1, 0].map((l, i) => note(g, 'tap', l, 2.6 + i * .34, { m: [68, 72, 77, 82, 78, 75, 70][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('鈴一響，<em>速度就變</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t68 = 1; save(); tip();
     }
     d.film = null; d.ring = -9; d.ni = -1;

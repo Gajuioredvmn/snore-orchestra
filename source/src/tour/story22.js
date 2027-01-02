@@ -11,7 +11,7 @@ export default {
     await line('cpt_22a', null, { gap: .2 }); d.film = { bump: d.tt, shake: .5 }; await s.sleep(.5); d.film = { bump: d.tt, shake: .7, hold: [1, 0, 1] }; await s.sleep(.9); camTo({ z: 1.35, x: 0, y: -.14 }, 1.0); await line('me_22a', null, { gap: .3 }); await line('ao_22b', null, { gap: .4 }); d.film = { hold: [0, 0, 0] }; camTo({ z: 1, x: 0, y: 0 }, .8);
     if (!sv.t22) {
       await drill(22, [async (g, s) => {
-        d.film = null; tip('頭彈起來，再落下<br><em>兩個人一起按住</em>，把手牽好'); const q = [note(g, 'hold', 0, 3.2, { d: 1.2, m: 59 }), note(g, 'hold', 1, 3.2, { d: 1.2, m: 66 }), note(g, 'hold', 2, 6.0, { d: 1.2, m: 62 }), note(g, 'hold', 3, 6.0, { d: 1.2, m: 69 })]; await until(s, () => q.every((n) => n.s), 14); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>兩根手指，<em>一邊一個</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = null; tip('頭彈起來，再落下<br><em>兩個人一起按住</em>，把手牽好'); const q = [note(g, 'hold', 0, 3.2, { d: 1.2, m: 59 }), note(g, 'hold', 1, 3.2, { d: 1.2, m: 66 }), note(g, 'hold', 2, 6.0, { d: 1.2, m: 62 }), note(g, 'hold', 3, 6.0, { d: 1.2, m: 69 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 14); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>兩根手指，<em>一邊一個</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t22 = 1; save(); tip();
     }
     d.film = null;

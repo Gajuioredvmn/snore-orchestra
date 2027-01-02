@@ -9,7 +9,7 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, 1.1); G.lt = [1, .62, 0]; for (const p of [a, b, e, c]) { p.lidT = .3; await s.sleep(.3); p.wake = 0; p.lidT = 0; p.look = [0, 0]; p.puff(.7); } await s.sleep(.3);
     if (!sv.t78) {
       await drill(78, [async (g, s) => {
-        d.film = null; tip('整排一起呼吸<br><em>從這頭，滑到那頭</em>'); const q = [...slide(g, 2.8, 1, .42, [56, 60, 63, 68]), ...slide(g, 6.2, -1, .42, [55, 58, 63, 67])]; await until(s, () => q.every((n) => n.s), 13); const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('手指不要放開，<em>慢慢滑</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('整排一起呼吸<br><em>從這頭，滑到那頭</em>'); const q = [...slide(g, 2.8, 1, .42, [56, 60, 63, 68]), ...slide(g, 6.2, -1, .42, [55, 58, 63, 67])]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 13); const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('手指不要放開，<em>慢慢滑</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }]); sv.t78 = 1; save(); tip();
     }
     d.film = null;

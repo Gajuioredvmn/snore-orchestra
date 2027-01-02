@@ -8,9 +8,9 @@ export default {
     G.lt = [.60, .58, 0]; d.R.forEach(([p], i) => { if (i !== 2 && i !== 3) { p.wake = 0; p.lidT = 0; } }); for (const [i, id] of ['shd', 'wlx', 'mtx', 'ysh'].entries()) { const p = P(id); if (id === 'ysh') { d.film = { n: 0 }; await face(s, p, 1.5, .9, .8); await line('ysh_48e', p, { gap: .3 }); } p.wake = 0; p.lidT = 0; p.wT = 0; p.look = [0, 0]; await s.sleep(.25); p.puff(.9); snore(['bao', 'hu', 'mi', 'zhen'][i], [50, 55, 74, 67][i], { g: .6 }); pop(p, id, 1.1); await s.sleep(.45); } camTo({ z: 1, x: 0, y: 0 }, 1.1);
     if (!sv.t48) {
       await drill(48, [async (g, s) => {
-        d.film = null; tip('點一下<br><em>一隻羊跳過去</em>'); const q = [0, 1, 2, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .85, { m: [58, 62, 65, 70][i] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('不要急<br>等圈合起來'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('點一下<br><em>一隻羊跳過去</em>'); const q = [0, 1, 2, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .85, { m: [58, 62, 65, 70][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('不要急<br>等圈合起來'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('羊群一起跑<br>按住，<em>跟著滑</em>'); const q = k.slide(g, 2.8, 1, .20, [58, 62, 65, 70]); await until(s, () => q.every((n) => n.s), 7); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('手指不要離開<br><em>一路滑到右邊</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        tip('羊群一起跑<br>按住，<em>跟著滑</em>'); const q = k.slide(g, 2.8, 1, .20, [58, 62, 65, 70]); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 7); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('手指不要離開<br><em>一路滑到右邊</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t48 = 1; save(); tip();
     }
     d.film = null;

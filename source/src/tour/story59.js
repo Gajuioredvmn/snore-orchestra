@@ -8,9 +8,9 @@ export default {
     for (const [i, id] of ['bzg', 'wya', 'wlg'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.feel = 0; p.look = [0, 0]; await s.sleep(.25); p.puff(.9); snore(['gan', 'lun', 'bao'][i], [60, 76, 48][i], { g: .65 }); pop(p, id, 1.1); await s.sleep(.42); } b.lidT = .55; b.look = [0, -.7]; d.film = { up: 1 }; await line('ao_59b', null, { gap: .4 });
     if (!sv.t59) {
       await drill(59, [async (g, s) => {
-        d.film = null; d.mw = 1; tip('媽媽醒著翻茶，她不打呼<br>點<em>另外三個</em>'); const q = [0, 2, 3, 2, 0, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: [60, 64, 76, 67, 60, 79][i] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('跳過媽媽，<em>慢慢點</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; d.mw = 1; tip('媽媽醒著翻茶，她不打呼<br>點<em>另外三個</em>'); const q = [0, 2, 3, 2, 0, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: [60, 64, 76, 67, 60, 79][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('跳過媽媽，<em>慢慢點</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.mw = 1; tip('換班的時候翻茶<br><em>往右滑，再往左滑</em>'); const q = [...k.slide(g, 2.8, 1, .22, [60, 64, 67, 72]), ...k.slide(g, 4.1, -1, .22, [72, 67, 64, 60])]; let r = 0; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.turn(d); } if (r === 1 && g.T > 5.2) { r = 2; d.mw = 2; d.s0 = d.tt; } return q.every((n) => n.s); }, 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('滑到底，<em>馬上滑回來</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.mw = 1; tip('換班的時候翻茶<br><em>往右滑，再往左滑</em>'); const q = [...k.slide(g, 2.8, 1, .22, [60, 64, 67, 72]), ...k.slide(g, 4.1, -1, .22, [72, 67, 64, 60])]; let r = 0; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.turn(d); } if (r === 1 && g.T > 5.2) { r = 2; d.mw = 2; d.s0 = d.tt; } return q.every((n) => n.s === 1 || n.s === 2); }, 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('滑到底，<em>馬上滑回來</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t59 = 1; save(); tip();
     }
     d.film = null; d.mw = -1; d.aw = -2;

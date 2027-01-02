@@ -9,7 +9,7 @@ export default {
       await drill(37, [async (g, s) => {
         d.film = { dish: 0, fan: 0 }; tip('菜來了<br><em>一直點，越快越好</em>'); const q = note(g, 'mash', 9, 3.2, { len: 2.0, need: 7, m: 72 }); s.sleep(3.2).then(() => { d.sv = d.tt; }); await until(s, () => q.s === 1 || q.s === 2, 9); const ok = q.s === 1; d.film = { dish: 1, fan: -1.95 }; if (!ok) tip('再一次<br>兩根手指輪流點，比較快'); else sfx('gold', .5); await s.sleep(1.1); return ok;
       }, async (g, s) => {
-        d.film = { dish: 1, fan: -1.95, talk: 1 }; tip('講完一段了<br><em>兩根手指一起</em>，鼓掌'); let ok = 0; for (let i = 0; i < 2; i++) { const q = [[0, 3], [1, 2]][i].map((l, j) => note(g, 'tap', l, 2.6, { m: [55, 64][j] })); await until(s, () => q.every((n) => n.s), 6); if (q.every((n) => n.s === 1)) { ok++; d.cp = d.tt; sfx('clap1', .4, 1); } await s.sleep(.6); } if (!ok) tip('左邊一指，右邊一指，<em>同時按</em>'); return ok >= 1;
+        d.film = { dish: 1, fan: -1.95, talk: 1 }; tip('講完一段了<br><em>兩根手指一起</em>，鼓掌'); let ok = 0; for (let i = 0; i < 2; i++) { const q = [[0, 3], [1, 2]][i].map((l, j) => note(g, 'tap', l, 2.6, { m: [55, 64][j] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 6); if (q.every((n) => n.s === 1)) { ok++; d.cp = d.tt; sfx('clap1', .4, 1); } await s.sleep(.6); } if (!ok) tip('左邊一指，右邊一指，<em>同時按</em>'); return ok >= 1;
       }]); sv.t37 = 1; save(); tip();
     }
     d.film = null;

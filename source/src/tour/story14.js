@@ -12,7 +12,7 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, .8); await line('me_14d', null, { gap: .3 });
     if (!sv.t14) {
       await drill(14, [async (g, s) => {
-        tip('他走一步，打一聲<br><em>左右左右</em>輪流點'); d.film = { p: .5 }; const q = [0, 3, 0, 2, 0, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .75, { m: [60, 72, 57, 69, 53, 65][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>羊碰到圈，<em>就點那個人</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('他走一步，打一聲<br><em>左右左右</em>輪流點'); d.film = { p: .5 }; const q = [0, 3, 0, 2, 0, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .75, { m: [60, 72, 57, 69, 53, 65][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>羊碰到圈，<em>就點那個人</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t14 = 1; save(); tip();
     }
     d.film = null;

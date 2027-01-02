@@ -9,9 +9,9 @@ export default {
     for (const [i, id] of ['lyn', 'lgt', 'meg', 'tgo'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.feel = 0; p.look = [0, 0]; await s.sleep(.25); p.puff(.9); snore(['fan', 'bao', 'meng', 'zhen'][i], [51, 48, 68, 75][i], { g: .65 }); pop(p, id, 1.1); await s.sleep(.4); } await line('hka_57d', h, { gap: .4 });
     if (!sv.t57) {
       await drill(57, [async (g, s) => {
-        d.film = null; tip('導演喊「倒」<br>他們往右倒，手指<em>往右滑</em>'); const q = k.slide(g, 2.8, 1, .26, [56, 60, 63, 68]); let r = 0; await until(s, () => { if (!r && g.T > q[0].t - .05) { r = 1; d.fall(d, 1); } return q.every((n) => n.s); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指按著<br><em>一路滑過去</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('導演喊「倒」<br>他們往右倒，手指<em>往右滑</em>'); const q = k.slide(g, 2.8, 1, .26, [56, 60, 63, 68]); let r = 0; await until(s, () => { if (!r && g.T > q[0].t - .05) { r = 1; d.fall(d, 1); } return q.every((n) => n.s === 1 || n.s === 2); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指按著<br><em>一路滑過去</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('場記板合起來的時候<br>中間<em>兩指一起點</em>'); const q = []; [0, 1].forEach((i) => [1, 2].forEach((l) => q.push(note(g, 'tap', l, 2.6 + i * 1.8, { m: [60, 68][l - 1] })))); let c_ = 0; await until(s, () => { for (const i of [0, 1]) if (c_ === i && g.T > q[i * 2].t) { c_++; d.clap(d, i); } return q.every((n) => n.s); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('兩指<em>同時</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('場記板合起來的時候<br>中間<em>兩指一起點</em>'); const q = []; [0, 1].forEach((i) => [1, 2].forEach((l) => q.push(note(g, 'tap', l, 2.6 + i * 1.8, { m: [60, 68][l - 1] })))); let c_ = 0; await until(s, () => { for (const i of [0, 1]) if (c_ === i && g.T > q[i * 2].t) { c_++; d.clap(d, i); } return q.every((n) => n.s === 1 || n.s === 2); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('兩指<em>同時</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t57 = 1; save(); tip();
     }
     d.film = null; d.c0 = d.f0 = -9;

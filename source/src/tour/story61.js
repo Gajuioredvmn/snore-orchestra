@@ -10,7 +10,7 @@ export default {
       await drill(61, [async (g, s) => {
         d.film = null; tip('電話響了！<br>手指<em>一直點、一直點</em>'); const n = note(g, 'mash', 9, 3.0, { len: 2.4, need: 9, m: 79 }); let r = 0; await until(s, () => { if (!r && g.T > n.t - .6) { r = 1; d.ring(d); } return n.s && n.s !== 3; }, 10); const ok = n.s === 1; if (!ok) tip('再快一點！<br><em>哪裡都可以點</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
       }, async (g, s) => {
-        tip('平常照著旋律點<br>有時候會<em>慢半拍</em>'); const q = [[3, 0], [0, .35], [1, .7], [2, 1.05], [3, 1.75], [1, 2.1]].map(([l, r]) => note(g, 'tap', l, 2.6 + r, { m: [64, 72, 60, 79][l] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('不用急，<em>看圈圈</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('平常照著旋律點<br>有時候會<em>慢半拍</em>'); const q = [[3, 0], [0, .35], [1, .7], [2, 1.05], [3, 1.75], [1, 2.1]].map(([l, r]) => note(g, 'tap', l, 2.6 + r, { m: [64, 72, 60, 79][l] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('不用急，<em>看圈圈</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t61 = 1; save(); tip();
     }
     d.film = null; d.pw = 0;

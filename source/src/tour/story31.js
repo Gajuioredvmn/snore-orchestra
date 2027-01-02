@@ -9,7 +9,7 @@ export default {
     for (const [i, id] of ['sju', 'ke', 'sin', 'jan'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.look = [0, 0]; await s.sleep(.24); p.puff(.9); snore(['zhen', 'ke', 'lun', 'mi'][i], [66, 43, 64, 57][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.34); } d.film = { v: 1.5 }; await s.sleep(.6);
     if (!sv.t31) {
       await drill(31, [async (g, s) => {
-        d.film = null; tip('脫水的時候<br><em>一直點，不要停</em>'); d.film = { v: 1.5 }; const q = note(g, 'mash', 9, 3.0, { len: 2.4, need: 8, m: 64 }); s.sleep(2.9).then(() => { d.film = { spin: 1 }; }).catch(() => {}); await until(s, () => q.s, 9); d.film = { v: 1.5 }; await s.sleep(.3); const ok = q.s === 1; if (!ok) tip('再一次<br>點快一點、<em>一直點</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = null; tip('脫水的時候<br><em>一直點，不要停</em>'); d.film = { v: 1.5 }; const q = note(g, 'mash', 9, 3.0, { len: 2.4, need: 8, m: 64 }); s.sleep(2.9).then(() => { d.film = { spin: 1 }; }).catch(() => {}); await until(s, () => q.s === 1 || q.s === 2, 9); d.film = { v: 1.5 }; await s.sleep(.3); const ok = q.s === 1; if (!ok) tip('再一次<br>點快一點、<em>一直點</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t31 = 1; save(); tip();
     }
     d.film = null;

@@ -9,7 +9,7 @@ export default {
     for (const p of [a, b, c, e]) { p.wake = 0; p.lidT = 0; } await line('sin_62b', n, { gap: .5 });
     if (!sv.t62) {
       await drill(62, [async (g, s) => {
-        d.film = null; const t0 = g.T + 1.2; g.haz = [{ b0: 0, b1: 0, l: 2, t0: (g.t < -5 ? A.songT() : g.t) + 1.2, t1: (g.t < -5 ? A.songT() : g.t) + 6.2, c: 0 }]; tip('眼睛開一條縫的，是裝睡<br><em>不要點他</em>，點另外三個'); const q = [0, 1, 3, 1, 0, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .55, { m: [70, 74, 58, 77, 70, 65][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; g.haz = []; if (!ok) tip('跳過偷看的那個，<em>點真的睡著的</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; const t0 = g.T + 1.2; g.haz = [{ b0: 0, b1: 0, l: 2, t0: (g.t < -5 ? A.songT() : g.t) + 1.2, t1: (g.t < -5 ? A.songT() : g.t) + 6.2, c: 0 }]; tip('眼睛開一條縫的，是裝睡<br><em>不要點他</em>，點另外三個'); const q = [0, 1, 3, 1, 0, 3].map((l, i) => note(g, 'tap', l, 2.8 + i * .55, { m: [70, 74, 58, 77, 70, 65][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; g.haz = []; if (!ok) tip('跳過偷看的那個，<em>點真的睡著的</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
         g.haz = []; tip('他真的睡著了<br>長的音，<em>按住</em>'); const q = [note(g, 'hold', 2, 2.8, { d: 1.6, m: 77 }), note(g, 'hold', 1, 5.0, { d: 1.6, m: 74 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.every((n) => n.s === 1); if (!ok) tip('按到<em>線的尾巴</em>再放'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t62 = 1; save(); tip();

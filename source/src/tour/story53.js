@@ -12,7 +12,7 @@ export default {
       await drill(53, [async (g, s) => {
         tip('呼吸很長<br>手指<em>按住</em>，吐完再放'); const q = [note(g, 'hold', 0, 2.8, { d: 1.9, m: 50 }), note(g, 'hold', 3, 5.2, { d: 1.9, m: 66 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.every((n) => n.s === 1); if (!ok) tip('按著不要放<br>到<em>線的尾巴</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('下完一手，按鐘<br>手指<em>一路滑到右邊</em>'); const q = k.slide(g, 2.8, 1, .30, [62, 66, 69, 74]); let r = 0; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.ci = 0; d.cs = d.tt; } return q.every((n) => n.s); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指按著，<em>一路滑過去</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('下完一手，按鐘<br>手指<em>一路滑到右邊</em>'); const q = k.slide(g, 2.8, 1, .30, [62, 66, 69, 74]); let r = 0; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.ci = 0; d.cs = d.tt; } return q.every((n) => n.s === 1 || n.s === 2); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指按著，<em>一路滑過去</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t53 = 1; save(); tip();
     }
     d.film = null; d.ci = -1;

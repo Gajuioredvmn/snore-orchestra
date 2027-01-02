@@ -11,7 +11,7 @@ export default {
       await drill(63, [async (g, s) => {
         d.film = { mic: 1, deg: -2 }; tip('三個長音，報三個數字<br><em>按住，按到尾巴</em>，再換下一個'); const q = [note(g, 'hold', 0, 1.8, { d: 1.2, m: 60 }), note(g, 'hold', 1, 3.2, { d: 1.2, m: 67 }), note(g, 'hold', 2, 4.6, { d: 1.8, m: 72 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('按到<em>線的尾巴</em>再放'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.film = { deg: -2 }; tip('左右左右，<em>給爐子添柴</em>'); const q = [0, 1, 2, 3, 4, 5].map((i) => note(g, 'tap', i % 2 ? 2 : 1, 1.7 + i * .5, { m: i % 2 ? 60 : 67 })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('一左一右，<em>慢慢來</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.film = { deg: -2 }; tip('左右左右，<em>給爐子添柴</em>'); const q = [0, 1, 2, 3, 4, 5].map((i) => note(g, 'tap', i % 2 ? 2 : 1, 1.7 + i * .5, { m: i % 2 ? 60 : 67 })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('一左一右，<em>慢慢來</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t63 = 1; save(); tip();
     }
     d.film = null; A.amb('wind', .5);

@@ -8,7 +8,7 @@ export default {
     camTo({ z: 1.35, x: 0, y: .17 }, 1.4); await s.sleep(1.0); d.film = { hand: [1, d.tt], take: 0 }; await s.sleep(1.5); await line('me_35b', null, { gap: .5 }); camTo({ z: 1, x: 0, y: 0 }, 1.1); await s.sleep(.5); d.film = {}; b.puff(.5); await line('shr_35a', b, { gap: .5 });
     if (!sv.t35) {
       await drill(35, [async (g, s) => {
-        d.gone = {}; tip('燈一閃，<em>按住</em><br>他拿好了，再放開'); const n = note(g, 'hold', 1, 2.8, { len: 2.2, m: 60 }); s.sleep(2.2).then(() => d.film = { hand: [3, d.tt], take: 1 }); await until(s, () => n.s, 9); await s.sleep(.9); d.film = {}; d.gone = {}; if (n.s === 1) sfx('gold', .5); else tip('再一次<br>按住，<em>不要太早放</em>'); await s.sleep(.8); return n.s === 1;
+        d.gone = {}; tip('燈一閃，<em>按住</em><br>他拿好了，再放開'); const n = note(g, 'hold', 1, 2.8, { len: 2.2, m: 60 }); s.sleep(2.2).then(() => d.film = { hand: [3, d.tt], take: 1 }); await until(s, () => n.s === 1 || n.s === 2, 9); await s.sleep(.9); d.film = {}; d.gone = {}; if (n.s === 1) sfx('gold', .5); else tip('再一次<br>按住，<em>不要太早放</em>'); await s.sleep(.8); return n.s === 1;
       }]); sv.t35 = 1; save(); tip();
     }
     d.film = null; d.gone = {};

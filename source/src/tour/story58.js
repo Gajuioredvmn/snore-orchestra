@@ -11,7 +11,7 @@ export default {
       await drill(58, [async (g, s) => {
         d.film = null; tip('看到往上的箭頭<br>手指<em>往上撥</em>，抽一朵花'); const q = [0, 2, 1, 3].map((l, i) => note(g, 'fl', l, 2.8 + i * 1.0, { k: 0, m: [70, 58, 75, 63][i] })); await until(s, () => q.every((n) => n.s && n.s !== 3), 10); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('按下去，<em>往上一撥</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
       }, async (g, s) => {
-        tip('圓舞曲：強、弱、弱<br><em>一、二、三</em>'); const q = [0, 2, 3, 0, 1, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .42, { m: [63, 70, 75, 58, 70, 75][i] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('數<em>一二三，一二三</em>'); else { sfx('gold', .5); [0, 1, 2, 3].forEach((i) => d.grow(i)); } await s.sleep(1.1); return ok;
+        tip('圓舞曲：強、弱、弱<br><em>一、二、三</em>'); const q = [0, 2, 3, 0, 1, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .42, { m: [63, 70, 75, 58, 70, 75][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('數<em>一二三，一二三</em>'); else { sfx('gold', .5); [0, 1, 2, 3].forEach((i) => d.grow(i)); } await s.sleep(1.1); return ok;
       }]); sv.t58 = 1; save(); tip();
     }
     d.film = null; d.fl = [[], [], [], []]; d.hc = [0, 0, 0, 0];

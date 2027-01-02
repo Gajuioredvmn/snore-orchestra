@@ -8,7 +8,7 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, .9); for (const [i, id] of ['thu', 'lei', 'bian'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.look = [0, 0]; await s.sleep(.24); p.puff(.9); snore(['gan', 'zhen', 'bao'][i], [55, 64, 50][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.42); } await line('ao_28b', null, { gap: .5 }); d.film = { mx: .935, at: 3 }; await line('zjj_28f', w, { gap: .1 }); await line('me_28b', null, { gap: .1 }); d.film = { mx: .935, at: 3, pose: 3 }; await s.sleep(1.5); d.film = { mx: 0 }; await s.sleep(.8);
     if (!sv.t28) {
       await drill(28, [async (g, s) => {
-        d.film = { mx: -.905, at: 0 }; tip('店員在看<br><em>按住</em>，她走了再放'); const q = [note(g, 'hold', 0, 3.2, { d: 1.6, m: 58 }), note(g, 'hold', 2, 6.4, { d: 1.6, m: 65 })]; s.sleep(4.9).then(() => { if (d.film) d.film = { mx: .445, at: 2 }; }).catch(() => {}); await until(s, () => q.every((n) => n.s), 14); await s.sleep(.3); const ok = q.some((n) => n.s === 1); if (!ok) tip('再一次<br>按住，<em>尾巴走完再放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = { mx: -.905, at: 0 }; tip('店員在看<br><em>按住</em>，她走了再放'); const q = [note(g, 'hold', 0, 3.2, { d: 1.6, m: 58 }), note(g, 'hold', 2, 6.4, { d: 1.6, m: 65 })]; s.sleep(4.9).then(() => { if (d.film) d.film = { mx: .445, at: 2 }; }).catch(() => {}); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 14); await s.sleep(.3); const ok = q.some((n) => n.s === 1); if (!ok) tip('再一次<br>按住，<em>尾巴走完再放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t28 = 1; save(); tip();
     }
     d.film = null;

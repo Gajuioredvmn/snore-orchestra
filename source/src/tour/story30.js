@@ -8,7 +8,7 @@ export default {
     d.film = { title: '前奏' }; await s.sleep(.9); for (const [i, id] of ['mba', 'bxg', 'gyi', 'sin'].entries()) { const p = P(id); p.lidT = .3; await s.sleep(.25); p.wake = 0; p.lidT = 0; p.wT = 0; p.look = [0, 0]; await s.sleep(.12); p.puff(.9); snore(['bao', 'tong', 'zhen', 'lun'][i], [57, 50, 72, 64][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.34); } await s.sleep(.5); await line('me_30b', null, { gap: .3 }); await line('ao_30b', null, { gap: .6 }); d.film = {}; await s.sleep(.2);
     if (!sv.t30) {
       await drill(30, [async (g, s) => {
-        d.film = null; tip('最高的那一聲<br><em>兩邊一起按住</em>，撐到最後'); const q = [note(g, 'hold', 1, 3.2, { d: 1.6, m: 69 }), note(g, 'hold', 2, 3.2, { d: 1.6, m: 74 }), note(g, 'hold', 0, 6.6, { d: 2.0, m: 62 }), note(g, 'hold', 3, 6.6, { d: 2.0, m: 78 })]; await until(s, () => q.every((n) => n.s), 15); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>兩根手指，<em>都不要放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = null; tip('最高的那一聲<br><em>兩邊一起按住</em>，撐到最後'); const q = [note(g, 'hold', 1, 3.2, { d: 1.6, m: 69 }), note(g, 'hold', 2, 3.2, { d: 1.6, m: 74 }), note(g, 'hold', 0, 6.6, { d: 2.0, m: 62 }), note(g, 'hold', 3, 6.6, { d: 2.0, m: 78 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 15); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>兩根手指，<em>都不要放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t30 = 1; save(); tip();
     }
     d.film = null;

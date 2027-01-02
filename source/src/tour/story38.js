@@ -8,7 +8,7 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, 1.1); G.lt = [.46, .72, 0]; for (const [i, id] of ['xnz', 'sfa', 'yta', 'bij'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.feel = 0; p.look = [0, 0]; await s.sleep(.24); p.puff(.9); snore(['lun', 'hou', 'fan', 'yan'][i], [78, 66, 54, 51][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.44); } await line('ao_38b', null, { gap: .4 }); await line('me_38b', null, { gap: .5 });
     if (!sv.t38) {
       await drill(38, [async (g, s) => {
-        d.film = { ink: 0 }; tip('寫一橫<br><em>一筆滑過去</em>，不要離開'); const q = slide(g, 3.0, 1, .30, [61, 66, 70, 73]); s.sleep(3.0).then(async () => { for (let i = 0; i <= 12; i++) { d.film = { ink: Math.min(.999, i / 12 + .001) }; await s.sleep(.08); } }); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('再一次<br>手指貼著，<em>慢慢滑到底</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
+        d.film = { ink: 0 }; tip('寫一橫<br><em>一筆滑過去</em>，不要離開'); const q = slide(g, 3.0, 1, .30, [61, 66, 70, 73]); s.sleep(3.0).then(async () => { for (let i = 0; i <= 12; i++) { d.film = { ink: Math.min(.999, i / 12 + .001) }; await s.sleep(.08); } }); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('再一次<br>手指貼著，<em>慢慢滑到底</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
       }, async (g, s) => {
         d.film = { ink: .999 }; tip('他的臉快碰到墨了<br><em>往上一撥</em>'); const q = note(g, 'fl', 2, 3.0, { k: 0, m: 66 }); await until(s, () => q.s === 1 || q.s === 2, 9); const ok = q.s === 1; if (!ok) tip('按住他，<em>往上甩</em>'); else sfx('gold', .5); await s.sleep(1.1); return ok;
       }]); sv.t38 = 1; save(); tip();

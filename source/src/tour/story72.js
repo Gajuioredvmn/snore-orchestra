@@ -9,9 +9,9 @@ export default {
     for (const p of [c, b, z, a, f, e, h, y]) { p.lidT = .3; await s.sleep(.16); p.wake = 0; p.lidT = 0; p.feel = 0; p.look = [0, 0]; p.puff(.7); } G.lt = [.85, .25, 0]; await s.sleep(.6);
     if (!sv.t72) {
       await drill(72, [async (g, s) => {
-        d.film = null; tip('一路往下掉<br><em>從右邊滑到左邊</em>'); const q = k.slide(g, 2.8, -1, .22, [87, 84, 82, 79]); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('按著，<em>一路滑到左邊</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('一路往下掉<br><em>從右邊滑到左邊</em>'); const q = k.slide(g, 2.8, -1, .22, [87, 84, 82, 79]); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('按著，<em>一路滑到左邊</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('大砲：<em>兩邊一起</em>，再<em>中間一起</em>'); const q = [[0, 3], [1, 2], [0, 3], [1, 2]].flatMap((L, i) => L.map((l) => note(g, 'tap', l, 2.8 + i * .7, { m: 60 + l * 7 }))); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('<em>外面兩個，裡面兩個</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('大砲：<em>兩邊一起</em>，再<em>中間一起</em>'); const q = [[0, 3], [1, 2], [0, 3], [1, 2]].flatMap((L, i) => L.map((l) => note(g, 'tap', l, 2.8 + i * .7, { m: 60 + l * 7 }))); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('<em>外面兩個，裡面兩個</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t72 = 1; save(); tip();
     }
     d.film = null; d.cr = .06; d.bi = 0;

@@ -9,7 +9,7 @@ export default {
     d.film = { mx: 0, tilt: [1, 0, 0, 0] }; await s.sleep(.8); d.film = { mx: 0, tilt: [1, 0, -1, 0] }; await s.sleep(.7); { const o = where(w); camTo({ z: 1.3, x: 0, y: o.y * .6 }, .9); } await line('lin_26h', w, { gap: .3 }); camTo({ z: 1, x: 0, y: 0 }, .8); d.film = {}; await s.sleep(.4);
     if (!sv.t26) {
       await drill(26, [async (g, s) => {
-        d.film = null; tip('頭往哪邊倒，就往<em>反方向撥</em>'); const q = [note(g, 'fl', 0, 3.2, { k: 3, m: 60 }), note(g, 'fl', 3, 5.0, { k: 2, m: 55 }), note(g, 'fl', 1, 6.8, { k: 3, m: 67 }), note(g, 'fl', 2, 8.4, { k: 2, m: 71 })]; await until(s, () => q.every((n) => n.s), 16); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>碰到線，<em>往箭頭那邊撥</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = null; tip('頭往哪邊倒，就往<em>反方向撥</em>'); const q = [note(g, 'fl', 0, 3.2, { k: 3, m: 60 }), note(g, 'fl', 3, 5.0, { k: 2, m: 55 }), note(g, 'fl', 1, 6.8, { k: 3, m: 67 }), note(g, 'fl', 2, 8.4, { k: 2, m: 71 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 16); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>碰到線，<em>往箭頭那邊撥</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t26 = 1; save(); tip();
     }
     d.film = null;

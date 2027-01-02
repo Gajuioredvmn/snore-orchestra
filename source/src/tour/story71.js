@@ -10,7 +10,7 @@ export default {
       await drill(71, [async (g, s) => {
         d.film = null; tip('這裡連心跳都錄得到<br>長的，<em>按住，按滿</em>'); const q = [note(g, 'hold', 1, 2.6, { d: 1.5, m: 60 }), note(g, 'hold', 2, 5.0, { d: 1.5, m: 65 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.every((n) => n.s === 1); if (!ok) tip('按到<em>線的尾巴</em>再放'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('漏一個，<em>帶子就倒回去</em>，次數加一'); const q = [0, 1, 2, 3, 2, 0].map((l, i) => note(g, 'tap', l, 2.6 + i * .48, { m: [72, 60, 68, 80, 72, 75][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再錄一次，<em>不要急</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('漏一個，<em>帶子就倒回去</em>，次數加一'); const q = [0, 1, 2, 3, 2, 0].map((l, i) => note(g, 'tap', l, 2.6 + i * .48, { m: [72, 60, 68, 80, 72, 75][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再錄一次，<em>不要急</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t71 = 1; save(); tip();
     }
     d.film = null; d.tk = 1; d.rw = -9; d.cb = 0;

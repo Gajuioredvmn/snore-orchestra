@@ -11,7 +11,7 @@ export default {
     for (let i = 5; i >= 1; i--) { d.film = { still: 1, n: i, nt: d.tt }; line('ao_24n' + i, O, { gap: 0 }).catch(() => {}); await s.sleep(.92); } d.film = { still: 1 }; d.burst(d, d.tt, 1, 2, 1); await s.sleep(.5); d.burst(d, d.tt, 2, 1, 0); await s.sleep(1.3); await line('me_24c', M, { gap: .6 });
     if (!sv.t24) {
       await drill(24, [async (g, s) => {
-        d.film = null; tip('<em>按住</em>，它就升上去<br>唱完再放開'); const q = [note(g, 'hold', 0, 3.0, { d: 1.3, m: 69 }), note(g, 'hold', 3, 5.2, { d: 1.3, m: 57 }), note(g, 'hold', 1, 7.4, { d: 1.6, m: 74 }), note(g, 'hold', 2, 7.4, { d: 1.6, m: 62 })]; await until(s, () => q.every((n) => n.s), 16); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>手指<em>不要太早放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = null; tip('<em>按住</em>，它就升上去<br>唱完再放開'); const q = [note(g, 'hold', 0, 3.0, { d: 1.3, m: 69 }), note(g, 'hold', 3, 5.2, { d: 1.3, m: 57 }), note(g, 'hold', 1, 7.4, { d: 1.6, m: 74 }), note(g, 'hold', 2, 7.4, { d: 1.6, m: 62 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 16); await s.sleep(.3); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('再一次<br>手指<em>不要太早放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t24 = 1; save(); tip();
     }
     d.film = null;

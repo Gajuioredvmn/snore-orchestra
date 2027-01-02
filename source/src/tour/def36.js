@@ -15,7 +15,7 @@ export default (basic) => ({
   set: 's36', song: 36, spr: art, lanes: ['huq', 'daw', 'lod', 'ouc'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '布袋戲台', mv: '第三十六樂章', tune: '羅西尼〈威廉・泰爾〉序曲', amb: 'hut', ambG: .35, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'jie' || k === 'baby' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.72, .42, 0], bpm: 144,
+  light: [.72, .42, 0], bpm: 144, mercy: .78,
   dreams: { daw: ['daw_36z'], huq: ['huq_36z'], ouc: ['ouc_36z'] },
   dreamRamp: (b) => sm(206, 212, b) * sm(400, 390, b),
   singer: (b, m) => m < 64 ? 1 : m < 70 ? 2 : m < 76 ? 0 : 3,

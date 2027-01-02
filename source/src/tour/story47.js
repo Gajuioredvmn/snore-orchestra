@@ -9,9 +9,9 @@ export default {
     await line('me_47a', null, { gap: .3 }); await line('shk_47d', null, { gap: .5 });
     if (!sv.t47) {
       await drill(47, [async (g, s) => {
-        d.film = null; tip('光照到誰<br><em>就按誰</em>'); const q = [0, 2, 1, 3, 0].map((l, i) => note(g, 'tap', l, 2.6 + i * .8, { m: [57, 65, 62, 69, 57][i] })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>先看光，<em>再看圈</em>'); else sfx('gold', .4); await s.sleep(.8); return ok;
+        d.film = null; tip('光照到誰<br><em>就按誰</em>'); const q = [0, 2, 1, 3, 0].map((l, i) => note(g, 'tap', l, 2.6 + i * .8, { m: [57, 65, 62, 69, 57][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>先看光，<em>再看圈</em>'); else sfx('gold', .4); await s.sleep(.8); return ok;
       }, async (g, s) => {
-        d.film = { quiet: 1, dark: .86, at: XS(1) }; tip('他沒有聲音了<br><em>一直點，搖他</em>'); const n = note(g, 'mash', 9, 2.8, { len: 2.2, need: 7, m: 57 }); await until(s, () => n.s, 8); const ok = n.s === 1; d.film = null; if (!ok) tip('不要停，<em>快一點</em>，一直點'); else { d.okk = { t: d.tt, i: 1 }; P('mtn').puff(1.2); snore('hu', 50, { g: .9 }); sfx('gold', .5); } await s.sleep(1.1); return ok;
+        d.film = { quiet: 1, dark: .86, at: XS(1) }; tip('他沒有聲音了<br><em>一直點，搖他</em>'); const n = note(g, 'mash', 9, 2.8, { len: 2.2, need: 7, m: 57 }); await until(s, () => n.s === 1 || n.s === 2, 8); const ok = n.s === 1; d.film = null; if (!ok) tip('不要停，<em>快一點</em>，一直點'); else { d.okk = { t: d.tt, i: 1 }; P('mtn').puff(1.2); snore('hu', 50, { g: .9 }); sfx('gold', .5); } await s.sleep(1.1); return ok;
       }]); sv.t47 = 1; save(); tip();
     }
     d.film = null;

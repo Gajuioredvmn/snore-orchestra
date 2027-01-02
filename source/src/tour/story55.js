@@ -11,7 +11,7 @@ export default {
       await drill(55, [async (g, s) => {
         d.film = null; tip('小聲的後面，是很大一聲<br>中間<em>兩指按住</em>，響完再放'); const q = [1, 2].map((l) => note(g, 'hold', l, 3.0, { d: 2.0, m: [67, 76][l - 1] })); let r = 0; await until(s, () => { d.cm = g.T > q[0].t - .2 && g.T < q[0].e + .1 ? 1 : 0; if (!r && g.T > q[0].t + 1.35) { r = 1; d.bang(d); } return q.every((n) => n.s && n.s !== 3); }, 10); d.cm = 0; const ok = q.every((n) => n.s === 1); if (!ok) { tip('太早放，她會嚇醒<br><em>按住，等線走完</em>'); d.cry = d.tt; sfx('cry2', .4, 1.1); } else sfx('gold', .4); await s.sleep(1.1); return ok;
       }, async (g, s) => {
-        tip('平常就照旋律點<br>Do Do Mi Mi So So Mi'); const q = [[3, 72], [3, 72], [2, 76], [2, 76], [0, 79], [0, 79], [2, 76]].map(([l, p], i) => note(g, 'tap', l, 2.6 + i * .40, { m: p })); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('慢慢來，<em>一下一下</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('平常就照旋律點<br>Do Do Mi Mi So So Mi'); const q = [[3, 72], [3, 72], [2, 76], [2, 76], [0, 79], [0, 79], [2, 76]].map(([l, p], i) => note(g, 'tap', l, 2.6 + i * .40, { m: p })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 5; if (!ok) tip('慢慢來，<em>一下一下</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t55 = 1; save(); tip();
     }
     d.film = null; d.cm = 0;

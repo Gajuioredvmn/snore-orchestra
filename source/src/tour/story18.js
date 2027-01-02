@@ -10,7 +10,7 @@ export default {
     j.wake = 0; j.lidT = 0; j.puff(.8); snore('mi', 50, { g: .7 }); camTo({ z: 1, x: 0, y: 0 }, .9); await line('ann_18a', null, { gap: .1 }); sfx('torch', .2, .6); d.film = { lean: .95, rest: .6 }; await s.sleep(1.0); await line('ao_18b', null, { gap: .3 }); d.film = { lean: 0, rest: 0 }; await s.sleep(.6);
     if (!sv.t18) {
       await drill(18, [async (g, s) => {
-        d.film = null; tip('整排往一邊倒<br>從第一個<em>一筆滑到最後一個</em>'); const q = k.slide(g, 3.4, 1, .26, [66, 70, 73, 78]); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('再一次<br>手不要離開，<em>從左滑到右</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.film = null; tip('整排往一邊倒<br>從第一個<em>一筆滑到最後一個</em>'); const q = k.slide(g, 3.4, 1, .26, [66, 70, 73, 78]); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('再一次<br>手不要離開，<em>從左滑到右</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t18 = 1; save(); tip();
     }
     d.film = null;

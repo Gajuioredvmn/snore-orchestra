@@ -9,9 +9,9 @@ export default {
     d.film = null; await s.sleep(1.2);
     if (!sv.t46) {
       await drill(46, [async (g, s) => {
-        d.film = { x: 1.0 }; tip('她滑過去<br>按住，<em>跟著滑</em>'); const q = k.slide(g, 3.0, 1, .17, [58, 62, 65, 70]); await until(s, () => q.every((n) => n.s), 7); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('手指不要離開<br><em>從左邊滑到右邊</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = { x: 1.0 }; tip('她滑過去<br>按住，<em>跟著滑</em>'); const q = k.slide(g, 3.0, 1, .17, [58, 62, 65, 70]); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 7); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('手指不要離開<br><em>從左邊滑到右邊</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.film = { x: 0 }; tip('她跳起來：<em>往上撥</em><br>落地：<em>兩手一起拍</em>'); const q = [note(g, 'fl', 1, 3.0, { k: 0, m: 65 }), note(g, 'tap', 0, 4.2, { m: 58 }), note(g, 'tap', 3, 4.2, { m: 70 })]; let c = 0; await until(s, () => { if (!c && g.T > q[1].t) { c = 1; d.land = d.tt; d.clap(d); } return q.every((n) => n.s); }, 8); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('<em>往上一撥</em>，等一下<br>再一起拍'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        d.film = { x: 0 }; tip('她跳起來：<em>往上撥</em><br>落地：<em>兩手一起拍</em>'); const q = [note(g, 'fl', 1, 3.0, { k: 0, m: 65 }), note(g, 'tap', 0, 4.2, { m: 58 }), note(g, 'tap', 3, 4.2, { m: 70 })]; let c = 0; await until(s, () => { if (!c && g.T > q[1].t) { c = 1; d.land = d.tt; d.clap(d); } return q.every((n) => n.s === 1 || n.s === 2); }, 8); const ok = q.filter((n) => n.s === 1).length >= 2; if (!ok) tip('<em>往上一撥</em>，等一下<br>再一起拍'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t46 = 1; save(); tip();
     }
     d.film = null;

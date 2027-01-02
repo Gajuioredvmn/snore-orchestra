@@ -20,7 +20,7 @@ export default {
       await drill(11, [async (g, s) => {
         k.sub('me', k.TX.me_11c[1], 3.2); k.say('me_11c'); tip('老師站在誰旁邊，<em>誰就不要碰</em><br>其他人照常點'); d.film = null; const t = g.t < -5 ? A.songT() : g.t;
         g.haz = [{ b0: 0, b1: 0, l: 1, t0: t + 2.6, t1: t + 6.2, c: 0 }]; const q = [[0, 3.2], [2, 4.2], [3, 5.2]].map(([l, a], i) => note(g, 'tap', l, a, { m: [62, 67, 71][i] })), c0 = g.caught;
-        await until(s, () => q.every((n) => n.s), 11); await s.sleep(.5); const ok = q.filter((n) => n.s === 1).length >= 2 && g.caught === c0; if (!ok) tip('再一次<br>避開<em>「噓」</em>的那個人'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 11); await s.sleep(.5); const ok = q.filter((n) => n.s === 1).length >= 2 && g.caught === c0; if (!ok) tip('再一次<br>避開<em>「噓」</em>的那個人'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t11 = 1; save(); tip();
     }
     d.film = null;

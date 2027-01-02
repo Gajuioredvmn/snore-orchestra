@@ -8,9 +8,9 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, 1.1); await line('mian_76c', e, { gap: .4 }); for (const p of [b, a, c, e]) { p.lidT = .7; await s.sleep(.15); } await line('me_76c', null, { gap: .4 }); G.lt = [.35, .75, 0]; await s.sleep(.3);
     if (!sv.t76) {
       await drill(76, [async (g, s) => {
-        d.tap = [0, 0, 0, 0]; d.up = [1, 1, 1, 1]; d.lull = 1; tip('點他兩下<br><em>他就睡著了</em>'); const q = [1, 1, 0, 0, 2, 2, 3, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .85, { m: [64, 64, 68, 68, 73, 73, 56, 56][i] })); await until(s, () => q.every((n) => n.s), 12); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('再一次，<em>慢慢哄</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.tap = [0, 0, 0, 0]; d.up = [1, 1, 1, 1]; d.lull = 1; tip('點他兩下<br><em>他就睡著了</em>'); const q = [1, 1, 0, 0, 2, 2, 3, 3].map((l, i) => note(g, 'tap', l, 2.6 + i * .85, { m: [64, 64, 68, 68, 73, 73, 56, 56][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 12); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('再一次，<em>慢慢哄</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        d.lull = 0; for (const p of [a, b, c, e]) { p.wake = 0; p.lidT = 0; } tip('都睡著了，就會變快<br>最高的地方，<em>兩下都是兩指一起</em>'); const M = [64, 68, 73, 76], q = [3, 1, 0, 2].map((l, i) => note(g, 'tap', l, 2.8 + i * .32, { m: 56 + i * 5 })).concat([0, 3].map((l) => note(g, 'tap', l, 4.1, { m: M[l] })), [1, 2].map((l) => note(g, 'tap', l, 4.5, { m: M[l] }))); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('外面兩個，<em>再來裡面兩個</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.lull = 0; for (const p of [a, b, c, e]) { p.wake = 0; p.lidT = 0; } tip('都睡著了，就會變快<br>最高的地方，<em>兩下都是兩指一起</em>'); const M = [64, 68, 73, 76], q = [3, 1, 0, 2].map((l, i) => note(g, 'tap', l, 2.8 + i * .32, { m: 56 + i * 5 })).concat([0, 3].map((l) => note(g, 'tap', l, 4.1, { m: M[l] })), [1, 2].map((l) => note(g, 'tap', l, 4.5, { m: M[l] }))); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('外面兩個，<em>再來裡面兩個</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t76 = 1; save(); tip();
     }
     d.film = null; d.lull = 0;

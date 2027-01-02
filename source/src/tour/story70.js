@@ -8,7 +8,7 @@ export default {
     for (const p of [a, b, c, e]) { p.wake = 0; p.lidT = 0; p.feel = 0; } d.film = { live: 1, n: 120000 };
     if (!sv.t70) {
       await drill(70, [async (g, s) => {
-        tip('彈幕會飛過去<br><em>音符還是在同一個地方</em>'); d.film = { live: 1, n: 120000, dm: 1 }; const q = [0, 1, 2, 3, 2, 1].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: [71, 72, 70, 79, 72, 70][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('不要看字，<em>看音符</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        tip('彈幕會飛過去<br><em>音符還是在同一個地方</em>'); d.film = { live: 1, n: 120000, dm: 1 }; const q = [0, 1, 2, 3, 2, 1].map((l, i) => note(g, 'tap', l, 2.8 + i * .5, { m: [71, 72, 70, 79, 72, 70][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('不要看字，<em>看音符</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }]); sv.t70 = 1; save(); tip();
     }
     d.film = null; d.cnt = 800;

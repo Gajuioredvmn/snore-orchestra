@@ -11,7 +11,7 @@ export default {
       await drill(52, [async (g, s) => {
         d.film = null; tip('鈴響的時候<br>先<em>兩指一起</em>，再把衣服<em>往上撥</em>'); const q = [1, 2].map((l) => note(g, 'tap', l, 2.8, { m: [67, 76][l - 1] })); const f = [0, 1, 2, 3].map((l, i) => note(g, 'fl', l, 4.0 + i * .7, { k: 0, m: [60, 72, 67, 55][i] })); let r = 0; const w = [0, 0, 0, 0]; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.ring(d); } f.forEach((n, i) => { if (!w[i] && g.T > n.t) { w[i] = 1; d.wear(d, i, 1); } }); return [...q, ...f].every((n) => n.s && n.s !== 3); }, 11); const ok = [...q, ...f].filter((n) => n.s === 1).length >= 4; if (!ok) tip('看到往上的箭頭<br>手指<em>往上撥</em>'); else sfx('gold', .4); await s.sleep(.9); [0, 1, 2, 3].forEach((i) => d.wear(d, i, 0)); return ok;
       }, async (g, s) => {
-        tip('最後，從左邊<em>滑到右邊</em><br>四個人一起下去'); const q = k.slide(g, 2.8, 1, .26, [60, 64, 67, 72]); let r = 0; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.slide(d); } return q.every((n) => n.s); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指按著，<em>一路滑過去</em>'); else sfx('gold', .5); await s.sleep(1.2); return ok;
+        tip('最後，從左邊<em>滑到右邊</em><br>四個人一起下去'); const q = k.slide(g, 2.8, 1, .26, [60, 64, 67, 72]); let r = 0; await until(s, () => { if (!r && g.T > q[0].t) { r = 1; d.slide(d); } return q.every((n) => n.s === 1 || n.s === 2); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指按著，<em>一路滑過去</em>'); else sfx('gold', .5); await s.sleep(1.2); return ok;
       }]); sv.t52 = 1; save(); tip();
     }
     d.film = null;

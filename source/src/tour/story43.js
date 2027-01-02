@@ -9,9 +9,9 @@ export default {
     for (const [i, id] of ['niu', 'zhu', 'yab', 'mas'].entries()) { const p = P(id); p.puff(.9); snore(['hu', 'fan', 'guo', 'lun'][i], [43, 55, 67, 62][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.6); }
     if (!sv.t43) {
       await drill(43, [async (g, s) => {
-        d.film = { clock: 620 }; tip('公雞歪了<br><em>往上撥</em>，扶他站好'); const q = [note(g, 'fl', 1, 2.6, { k: 0, m: 67 }), note(g, 'fl', 2, 5.0, { k: 0, m: 71 })]; await until(s, () => q.every((n) => n.s), 10); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往上一撥</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
+        d.film = { clock: 620 }; tip('公雞歪了<br><em>往上撥</em>，扶他站好'); const q = [note(g, 'fl', 1, 2.6, { k: 0, m: 67 }), note(g, 'fl', 2, 5.0, { k: 0, m: 71 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.some((n) => n.s === 1); if (!ok) tip('按住，<em>往上一撥</em>'); else sfx('gold', .4); await s.sleep(1.0); return ok;
       }, async (g, s) => {
-        tip('牛：<em>長長的兩聲</em><br>豬：短短的四聲'); const q = [note(g, 'tap', 1, 2.6, { m: 71 }), note(g, 'tap', 1, 3.0, { m: 71 }), note(g, 'tap', 1, 3.4, { m: 74 }), note(g, 'tap', 1, 3.8, { m: 71 }), note(g, 'hold', 0, 4.4, { d: .8, m: 67 }), note(g, 'hold', 0, 5.6, { d: .8, m: 62 })]; await until(s, () => q.every((n) => n.s) && g.T > q[5].e + .15, 11); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>豬，豬，豬，豬，<em>牛——，牛——</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('牛：<em>長長的兩聲</em><br>豬：短短的四聲'); const q = [note(g, 'tap', 1, 2.6, { m: 71 }), note(g, 'tap', 1, 3.0, { m: 71 }), note(g, 'tap', 1, 3.4, { m: 74 }), note(g, 'tap', 1, 3.8, { m: 71 }), note(g, 'hold', 0, 4.4, { d: .8, m: 67 }), note(g, 'hold', 0, 5.6, { d: .8, m: 62 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2) && g.T > q[5].e + .15, 11); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('再一次<br>豬，豬，豬，豬，<em>牛——，牛——</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t43 = 1; save(); tip();
     }
     d.film = null;

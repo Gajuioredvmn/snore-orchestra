@@ -8,7 +8,7 @@ export default {
     d.go(d, d.tt, 1); d.film = null; await line('oak_32b', e, { gap: 0 }); await s.sleep(1.9); await line('me_32b', null, { gap: .5 });
     if (!sv.t32) {
       await drill(32, [async (g, s) => {
-        d.film = null; tip('「來了！」整條街在跑<br>從第一台<em>一筆滑到最後一台</em>'); const q = slide(g, 3.2, 1, .17, [55, 62, 67, 70]); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('再一次<br>手不要離開，<em>從左滑到右</em>'); else sfx('gold', .5); await s.sleep(1.2); return ok;
+        d.film = null; tip('「來了！」整條街在跑<br>從第一台<em>一筆滑到最後一台</em>'); const q = slide(g, 3.2, 1, .17, [55, 62, 67, 70]); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('再一次<br>手不要離開，<em>從左滑到右</em>'); else sfx('gold', .5); await s.sleep(1.2); return ok;
       }]); sv.t32 = 1; save(); tip();
     }
     d.film = null;

@@ -10,7 +10,7 @@ export default {
       await drill(74, [async (g, s) => {
         d.film = { hot: 1 }; tip('嘴巴扁起來的那個<br><em>按住，搖到不哭</em>'); const q = [note(g, 'hold', 1, 2.9, { d: 1.7, m: 69 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 9); const ok = q[0].s === 1; d.film = {}; if (!ok) tip('按到<em>線的尾巴</em>再放'); else sfx('gold', .4); await s.sleep(1.1); return ok;
       }, async (g, s) => {
-        d.film = {}; tip('短短的呼，<em>輕輕點</em>'); const q = [0, 2, 3, 1, 0, 2].map((l, i) => note(g, 'tap', l, 2.6 + i * .5, { m: [74, 79, 65, 69, 74, 77][i] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>一個一個</em>，不要急'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        d.film = {}; tip('短短的呼，<em>輕輕點</em>'); const q = [0, 2, 3, 1, 0, 2].map((l, i) => note(g, 'tap', l, 2.6 + i * .5, { m: [74, 79, 65, 69, 74, 77][i] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>一個一個</em>，不要急'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t74 = 1; save(); tip();
     }
     d.film = null; d.u = [0, 0, 0, 0]; d.cry = [-9, -9, -9, -9];

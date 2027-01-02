@@ -10,7 +10,7 @@ export default {
     { const o = where(O); camTo({ z: 1.4, x: o.x * .6, y: o.y * .6 }, 1.0); } O.look = [.3, -.5]; await s.sleep(.5); await line('ao_29a', O, { gap: .5 }); w.lidT = .8; await line('yga_29e', w, { gap: .6 }); camTo({ z: 1, x: 0, y: 0 }, .9); d.film = null; await s.sleep(.4);
     if (!sv.t29) {
       await drill(29, [async (g, s) => {
-        d.film = null; tip('慢慢的。<em>按住</em>，吸一口氣'); const q = [note(g, 'hold', 1, 3.2, { d: 2.0, m: 69 })]; await until(s, () => q.every((n) => n.s), 9); const ok = q.some((n) => n.s === 1); if (!ok) tip('再一次<br>按著，<em>不要急著放</em>'); await s.sleep(.6); return ok;
+        d.film = null; tip('慢慢的。<em>按住</em>，吸一口氣'); const q = [note(g, 'hold', 1, 3.2, { d: 2.0, m: 69 })]; await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.some((n) => n.s === 1); if (!ok) tip('再一次<br>按著，<em>不要急著放</em>'); await s.sleep(.6); return ok;
       }, async (g, s) => {
         tip('老師敲缽的時候<br><em>手放開，不要動</em>'); d.film = { still: 1, t0: d.tt }; d.bowl(d, d.tt, .5); await s.sleep(3.2); d.film = null; sfx('gold', .5); await s.sleep(.7); return true;
       }]); sv.t29 = 1; save(); tip();

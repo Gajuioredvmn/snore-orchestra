@@ -12,7 +12,7 @@ export default {
       await drill(51, [async (g, s) => {
         d.film = null; tip('鑽子響的時候<br>按住姚亞，<em>左右搓</em>'); const n = note(g, 'rub', 3, 2.6, { len: 2.4, d: 2.4, m: 63 }); await until(s, () => { d.rubNow = g.T > n.t - .2 && g.T < n.e; return n.s && n.s !== 3; }, 10); d.rubNow = 0; const ok = n.s === 1; if (!ok) tip('手指按著，<em>左右左右</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
-        tip('漱口<br><em>兩根手指一起點</em>'); const q = []; [0, 1].forEach((i) => [0, 3].forEach((l) => q.push(note(g, 'tap', l, 2.6 + i * 1.8, { m: l ? 63 : 75 })))); let c = 0; await until(s, () => { for (const i of [0, 1]) if (c === i && g.T > q[i * 2].t) { c++; d.spit(d); } return q.every((n) => n.s); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('最左邊和最右邊，<em>同時</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        tip('漱口<br><em>兩根手指一起點</em>'); const q = []; [0, 1].forEach((i) => [0, 3].forEach((l) => q.push(note(g, 'tap', l, 2.6 + i * 1.8, { m: l ? 63 : 75 })))); let c = 0; await until(s, () => { for (const i of [0, 1]) if (c === i && g.T > q[i * 2].t) { c++; d.spit(d); } return q.every((n) => n.s === 1 || n.s === 2); }, 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('最左邊和最右邊，<em>同時</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t51 = 1; save(); tip();
     }
     d.film = null; d.rubNow = 0;

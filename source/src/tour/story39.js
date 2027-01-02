@@ -8,9 +8,9 @@ export default {
     camTo({ z: 1, x: 0, y: 0 }, 1.1); G.lt = [.62, .56, 0]; for (const [i, id] of ['nai', 'ba', 'jie', 'ma'].entries()) { const p = P(id); p.wake = 0; p.lidT = 0; p.wT = 0; p.feel = 0; p.look = [0, 0]; await s.sleep(.22); p.puff(.9); snore(['zhen', 'ba', 'jie', 'ma'][i], [57, 45, 74, 66][i], { g: .7 }); pop(p, id, 1.1); await s.sleep(.42); } for (const i of [0, 1, 2, 3]) { d.film = { turn: i }; await s.sleep(.24); d.toss(d, i); sfx('tock', .2, 1.3); await s.sleep(.24); } d.film = {}; await line('me_39b', null, { gap: .5 });
     if (!sv.t39) {
       await drill(39, [async (g, s) => {
-        tip('東、南、西、北<br><em>從左到右，一個一個按</em>'); const q = [0, 1, 2, 3, 0, 1, 2, 3].map((l, i) => note(g, 'tap', l, 2.4 + i * .52, { m: [57, 60, 64, 69][l] })); await until(s, () => q.every((n) => n.s), 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('再一次<br>下面的字亮了，就換他'); else sfx('gold', .4); await s.sleep(.8); return ok;
+        tip('東、南、西、北<br><em>從左到右，一個一個按</em>'); const q = [0, 1, 2, 3, 0, 1, 2, 3].map((l, i) => note(g, 'tap', l, 2.4 + i * .52, { m: [57, 60, 64, 69][l] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 10); const ok = q.filter((n) => n.s === 1).length >= 6; if (!ok) tip('再一次<br>下面的字亮了，就換他'); else sfx('gold', .4); await s.sleep(.8); return ok;
       }, async (g, s) => {
-        tip('有人喊「碰」<br><em>兩根手指一起按</em>'); const q = [1, 3].map((l, j) => note(g, 'tap', l, 2.8, { m: [57, 64][j] })); await until(s, () => q.every((n) => n.s), 7); const ok = q.every((n) => n.s === 1); if (!ok) tip('左手一張，右手一張，<em>同時</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
+        tip('有人喊「碰」<br><em>兩根手指一起按</em>'); const q = [1, 3].map((l, j) => note(g, 'tap', l, 2.8, { m: [57, 64][j] })); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 7); const ok = q.every((n) => n.s === 1); if (!ok) tip('左手一張，右手一張，<em>同時</em>'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t39 = 1; save(); tip();
     }
     d.fly = []; d.film = null;

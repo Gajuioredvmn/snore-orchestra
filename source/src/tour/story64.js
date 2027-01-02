@@ -9,7 +9,7 @@ export default {
     for (const [p, w] of [[a, .7], [c, .5], [e, .5]]) { p.lidT = .3; await s.sleep(w * .5); p.wake = 0; p.lidT = 0; p.puff(.8); await s.sleep(w * .5); } G.lt = [.55, .55, 0]; await s.sleep(.6);
     if (!sv.t64) {
       await drill(64, [async (g, s) => {
-        d.film = null; tip('救護車的燈<br>按著，<em>一路滑到右邊</em>'); const q = k.slide(g, 2.8, 1, .22, [69, 72, 76, 81]); await until(s, () => q.every((n) => n.s), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指不要離開，<br><em>滑過去</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = null; tip('救護車的燈<br>按著，<em>一路滑到右邊</em>'); const q = k.slide(g, 2.8, 1, .22, [69, 72, 76, 81]); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 9); const ok = q.filter((n) => n.s === 1).length >= 3; if (!ok) tip('手指不要離開，<br><em>滑過去</em>'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }, async (g, s) => {
         tip('滿姨的長音<br><em>按住，像握著她的手</em>'); const q = [note(g, 'hold', 1, 2.8, { d: 1.6, m: 64 }), note(g, 'hold', 1, 5.4, { d: 1.6, m: 72 })]; await until(s, () => q.every((n) => n.s && n.s !== 3), 11); const ok = q.every((n) => n.s === 1); if (!ok) tip('按到<em>線的尾巴</em>再放'); else sfx('gold', .5); await s.sleep(.9); return ok;
       }]); sv.t64 = 1; save(); tip();

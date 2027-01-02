@@ -9,7 +9,7 @@ export default {
     for (const p of [a, c, e, b]) { p.lidT = .3; await s.sleep(.3); p.wake = 0; p.lidT = 0; p.look = [0, 0]; p.puff(.8); } y.wake = 0; y.lidT = 0; await s.sleep(.4);
     if (!sv.t73) {
       await drill(73, [async (g, s) => {
-        d.film = {}; tip('閃電一亮<br><em>兩個一起按</em>'); const T_ = g.T, q = [[0, 3], [1, 2], [0, 3]].flatMap((L, i) => L.map((l) => note(g, 'tap', l, 2.8 + i * 1.3, { m: 62 + l * 5 }))); let n = 0; await until(s, () => { if (n < 3 && g.T > q[n * 2].t - .02) { n++; d.zap(.45); } return q.every((n) => n.s); }, 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>亮的那一下</em>，兩隻手指一起'); else sfx('gold', .4); await s.sleep(.9); return ok;
+        d.film = {}; tip('閃電一亮<br><em>兩個一起按</em>'); const T_ = g.T, q = [[0, 3], [1, 2], [0, 3]].flatMap((L, i) => L.map((l) => note(g, 'tap', l, 2.8 + i * 1.3, { m: 62 + l * 5 }))); let n = 0; await until(s, () => { if (n < 3 && g.T > q[n * 2].t - .02) { n++; d.zap(.45); } return q.every((n) => n.s === 1 || n.s === 2); }, 10); const ok = q.filter((n) => n.s === 1).length >= 4; if (!ok) tip('<em>亮的那一下</em>，兩隻手指一起'); else sfx('gold', .4); await s.sleep(.9); return ok;
       }]); sv.t73 = 1; save(); tip();
     }
     d.film = null; d.fk = -1;

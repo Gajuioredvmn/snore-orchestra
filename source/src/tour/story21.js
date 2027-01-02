@@ -10,7 +10,7 @@ export default {
     d.honk(d, d.tt, 1); G.kick = .5; await s.sleep(.8); { const o = where(b); camTo({ z: 1.6, x: o.x * .9, y: o.y * .55 }, .5); } await line('ao_21b', null, { gap: .1 }); d.film = { v: .05, eye: 1.1, pat: 1 }; for (let i = 0; i < 30; i++) { d.frown[1] *= .9; await s.sleep(.05); } d.film = { v: .05, eye: .6 }; b.puff(.7); snore('lun', 67, { g: .6 }); await s.sleep(.8); camTo({ z: 1, x: 0, y: 0 }, .8);
     if (!sv.t21) {
       await drill(21, [async (g, s) => {
-        tip('喇叭一響，有人會醒<br><em>按住他</em>，摸到他睡回去'); d.film = { v: .05 }; const q = [note(g, 'hold', 0, 3.2, { d: 1.3, m: 72 }), note(g, 'hold', 2, 5.6, { d: 1.3, m: 69 })]; s.sleep(2.7).then(() => d.honk(d, d.tt, 0)).catch(() => {}); s.sleep(5.1).then(() => d.honk(d, d.tt, 2)).catch(() => {}); await until(s, () => q.every((n) => n.s), 13); await s.sleep(.3); const ok = q.some((n) => n.s === 1); if (!ok) tip('再一次<br>按住，<em>唱完再放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
+        tip('喇叭一響，有人會醒<br><em>按住他</em>，摸到他睡回去'); d.film = { v: .05 }; const q = [note(g, 'hold', 0, 3.2, { d: 1.3, m: 72 }), note(g, 'hold', 2, 5.6, { d: 1.3, m: 69 })]; s.sleep(2.7).then(() => d.honk(d, d.tt, 0)).catch(() => {}); s.sleep(5.1).then(() => d.honk(d, d.tt, 2)).catch(() => {}); await until(s, () => q.every((n) => n.s === 1 || n.s === 2), 13); await s.sleep(.3); const ok = q.some((n) => n.s === 1); if (!ok) tip('再一次<br>按住，<em>唱完再放</em>'); else sfx('gold', .5); await s.sleep(1.0); return ok;
       }]); sv.t21 = 1; save(); tip();
     }
     d.film = null; d.frown = [0, 0, 0, 0]; d.hi = 0;
