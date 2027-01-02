@@ -51,6 +51,7 @@
 | [44](https://gajuioredvmn.github.io/snore-orchestra/#play-44) | 貓咪旅館 | 〈貓的二重唱〉 | 左邊兩隻唱一句，右邊兩隻回一句；尾巴蓋到臉上，往外撥開。 |
 | [45](https://gajuioredvmn.github.io/snore-orchestra/#play-45) | 露營區 | 韋瓦第《四季・夏》暴風雨 | 風一直推的時候，兩根手指按住帳篷；竿子要倒，一直點；其他跟著雨點。 |
 | [46](https://gajuioredvmn.github.io/snore-orchestra/#play-46) | 清晨的冰宮 | 華德托菲爾〈溜冰圓舞曲〉 | 她滑過去就跟著滑；她跳起來往上撥，落地兩手一起拍；中間點蹦恰恰。 |
+| [47](https://gajuioredvmn.github.io/snore-orchestra/#play-47) | 礦坑 | 穆索斯基〈荒山之夜〉 | 燈關掉，頭燈照到誰就輪到誰；台車過去跟著滑；誰沒有聲音，一直點把他搖起來。 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
 
