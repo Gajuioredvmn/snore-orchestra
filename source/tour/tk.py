@@ -38,3 +38,22 @@ def fill(RAW, HAR, last, zones, bar=2, step=.5, mn=1., lo=58):
 def charts(MEL, TEMPO, LAST, SP, bar=2, dbl=(), ge=.42, gh=.20, hold=.62, we=.6, wh=.24, easy=None):
     ok = lambda x, w: not any(.02 < b-x[0] < w for b, *_ in SP)
     return [x for x in auto.chart(easy or MEL, TEMPO, 0, LAST, bar=bar, special=SP, double=(), gap=(ge, .2), hold=hold) if ok(x, we)], [x for x in auto.chart(MEL, TEMPO, 1, LAST, bar=bar, special=SP, double=tuple(dbl), gap=(ge, gh), hold=hold) if ok(x, wh)]
+def thin(C, TEMPO, BEATS, w, a, z, free=()):
+    """a 到 z 拍之間，同一道至少隔 w 秒（人少的時候，不要一根手指連太快）"""
+    T = [0.]
+    bpm = lambda b: next((v0+(v1-v0)*(b-a0)/(a1-a0) for (a0, v0), (a1, v1) in zip(TEMPO, TEMPO[1:]) if a0 <= b <= a1), TEMPO[-1][1])
+    for i in range(1, int(BEATS*24)+1): T.append(T[-1]+60/bpm((i-.5)/24)/24)
+    sec = lambda b: T[min(len(T)-1, int(round(b*24)))]; out, lt = [], {}
+    for x in C:
+        b, t, s = x; ks = {int(c) if c.isdigit() else 'abcd'.index(c) for c in t if c in '0123abcd'}
+        if a <= b < z and not any(0 <= b-c < n for c, n in free) and any(sec(b)-lt.get(k, -9) < w for k in ks): continue
+        out.append(x)
+        for k in ks: lt[k] = sec(b)+(t.count('-')*s*60/bpm(b) if '-' in t else 0)
+    return out
+def only(x, h):
+    """只用 h 裡的那幾道"""
+    b, t, s = x
+    if len(h) == 4 or t[0] in '<>{r': return x
+    t = ''.join(c if c in '-[].' else (str(h[int(c) % len(h)]) if c.isdigit() else 'abcd'[h['abcd'.index(c) % len(h)]]) for c in t)
+    if t[0] == '[' and len({int(c) if c.isdigit() else 'abcd'.find(c) for c in t[1:t.index(']')]}) < 2: t = t[1]+t[t.index(']')+1:]
+    return (b, t, s)

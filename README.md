@@ -33,6 +33,7 @@
 | [26](https://gajuioredvmn.github.io/snore-orchestra/#play-26) | 理髮店 | 羅西尼〈塞維亞理髮師〉序曲 | 頭歪了，往反方向撥回來，剪刀才剪得準 |
 | [27](https://gajuioredvmn.github.io/snore-orchestra/#play-27) | 視障按摩 | 蒙悌〈查爾達斯舞曲〉 | 師傅按下去就按住，唱到尾巴，痛的那一下放開 |
 | [28](https://gajuioredvmn.github.io/snore-orchestra/#play-28) | 家具賣場 | 柴可夫斯基〈睡美人圓舞曲〉 | 店員巡過來就按住，裝成在試躺，她走了再放 |
+| [29](https://gajuioredvmn.github.io/snore-orchestra/#play-29) | 社區瑜珈 | 薩提〈吉諾佩第〉 | 很慢很慢；老師說不要動，就真的不要按 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
