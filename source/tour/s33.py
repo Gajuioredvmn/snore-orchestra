@@ -27,7 +27,7 @@ DUET = dict(ph=16, co=[12,28,44,60,76,90,98,106,114,122,132,148,164,180,186,194,
 # 鑼落下的那一拍：兩個人一起按
 GONG = [12, 28, 44, 52, 60, 68] + [90+4*i for i in range(10)] + [140, 148, 156, 164] + [186+4*i for i in range(8)] + [218, 220, 222, 224]
 C2 = ('ad', 'bc', 'ab', 'cd', 'ac', 'bd')
-HIT = [(b, '['+C2[(i*5+i//4) % 6].upper().lower().translate(str.maketrans('abcd', '1234'))+']', .5, 1) for i, b in enumerate(GONG)]
+HIT = [(b, '['+C2[(i*5+i//4) % 6].upper().lower().translate(str.maketrans('abcd', '0123'))+']', .5, 1) for i, b in enumerate(GONG)]
 SP = HIT+[(LAST, "[ad]------", .5, 5)]
 E = auto.chart(MEL, TEMPO, 0, LAST, bar=4, off=0, special=SP, double=(), gap=(.40,.2), hold=.62)
 H = auto.chart(MEL, TEMPO, 1, LAST, bar=4, off=0, special=SP, double=(4,20,36,76,80,84,132,172,176,180), gap=(.40,.2), hold=.62)
