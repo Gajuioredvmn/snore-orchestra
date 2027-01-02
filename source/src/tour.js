@@ -27,8 +27,9 @@ import s33 from './tour/data33.js';
 import s34 from './tour/data34.js';
 import s35 from './tour/data35.js';
 import s36 from './tour/data36.js';
+import s37 from './tour/data37.js';
 import s41 from './tour/data41.js';
-export const TOUR = { 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15, 16: s16, 17: s17, 18: s18, 19: s19, 20: s20, 21: s21, 22: s22, 23: s23, 24: s24, 25: s25, 26: s26, 27: s27, 28: s28, 29: s29, 30: s30, 31: s31, 32: s32, 33: s33, 34: s34, 35: s35, 36: s36, 41: s41 };
+export const TOUR = { 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15, 16: s16, 17: s17, 18: s18, 19: s19, 20: s20, 21: s21, 22: s22, 23: s23, 24: s24, 25: s25, 26: s26, 27: s27, 28: s28, 29: s29, 30: s30, 31: s31, 32: s32, 33: s33, 34: s34, 35: s35, 36: s36, 37: s37, 41: s41 };
 export const LAST = Math.max(8, ...Object.keys(TOUR).map(Number));
 // 目前做好的關，中間還沒做的先跳過
 export const STAGES = [1, 2, 3, 4, 5, 6, 7, 8, ...Object.keys(TOUR).map(Number)].sort((a, b) => a - b);

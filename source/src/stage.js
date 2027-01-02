@@ -33,8 +33,9 @@ export class Set{
     const s=m.vs;L.sc.value.set(s.N||0,s.L||0,s.D||0,s.M||0);const hd=await Promise.all(m.heads.map(h=>headData(h.k)));
     for(const c of m.cloth){const C=c.m&&c.m.kind==='q'?add(new Quilt(d,c.n,c.q,c.m)):add(new Cloth(d,c.n,c.q,c.L||2.3,(o.fab&&o.fab(c.n))??0,(o.amp&&o.amp[c.n])??o.amp0??.12,o.wid||.3,o.lw||1,c.m&&c.m.sh&&m.sh[c.m.sh]));this.C[c.n]=C;C.m=c.m;C.pv=c.m&&c.m.pv;C.rz=c.m&&c.m.rz;C.mesh.renderOrder=1}
     m.heads.forEach((h,i)=>{const b={};for(const g of'NLDM')b[g]=d.a[`head_${h.id||h.k}_${g}`];const H=add(new Head(hd[i],b,h.M,h.sh&&m.sh[h.sh])),p=new Person(h.k,H,{cl:(o.own?o.own(h.k,this.C):[this.C['bag_'+h.k]]).filter(Boolean),side:(o.side&&o.side[i])||(i%2?-1:1),rm:o.rm});this.P.push(p);this.by[h.id||h.k]=p;if(p.bub){p.bub.u.VP.value=H.u.VP.value;over.add(p.bub.mesh)}p.pg=[0,1].map(()=>null)});
-    if(m.occ?.length){ // 擋住後面角色的隱形外形：合成一個網格；多一個數字的是橢圓球
+    if(m.occ?.length||m.om){ // 擋住後面角色的隱形外形：合成一個網格；多一個數字的是橢圓球
       const P=[];for(const[x0,x1,y0,y1,z0,z1,e]of m.occ){const g=(e?new T.SphereGeometry(.5,18,12):new T.BoxGeometry(1,1,1)).toNonIndexed(),a=g.attributes.position.array;for(let i=0;i<a.length;i+=3)P.push((x0+x1)/2+a[i]*(x1-x0),(y0+y1)/2+a[i+1]*(y1-y0),(z0+z1)/2+a[i+2]*(z1-z0));g.dispose()}
+      if(m.om)for(const i of m.om.f)P.push(m.om.v[i*3]/1000,m.om.v[i*3+1]/1000,m.om.v[i*3+2]/1000);
       const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));const o=new T.Mesh(g,OC||(OC=new T.MeshBasicMaterial({colorWrite:false})));o.renderOrder=-5;o.frustumCulled=false;scene.add(o)}
     await bg.load('a/'+this.name,m.pl,V.E);bg.cam();const pn=o.pn||[0,0,1,0];L.pn.value.set(...pn);L.spotC.value.w=0;bg.u.win.value=0;bg.u.tv.value=0;bg.u.strobe.value.set(0,0,0,0);bg.u.beam.value.set(0,0,0,0);bg.u.fl.value=0;V.safe=o.safe||[-.44,.44,-.72,.86];fit();return this}
   // 燈光：n 夜 l 燈 m 晨，dream 0..1
