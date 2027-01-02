@@ -19,7 +19,7 @@ export default (basic) => ({
   set: 's44', song: 44, spr: art, lanes: ['mzn', 'mni', 'mlu', 'mmi'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '貓咪旅館', mv: '第四十四樂章', tune: '〈貓的二重唱〉', amb: 'home', ambG: .35, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'mtx' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.62, .56, 0], bpm: 112,
+  light: [.62, .56, 0], bpm: 112, mercy: .78,
   dreamRamp: (b) => sm(150, 156, b) * sm(400, 390, b),
   singer: (b, m) => m < 65 ? 1 : m < 69 ? 0 : m < 73 ? 2 : 3,
   init(st, set) {

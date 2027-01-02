@@ -48,6 +48,7 @@
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 | [42](https://gajuioredvmn.github.io/snore-orchestra/#play-42) | 水族館 | 聖桑〈水族館〉 | 兩隻海獺慢慢漂開，兩根手指一起按住；泡泡往下掉的時候一顆一顆點。 |
 | [43](https://gajuioredvmn.github.io/snore-orchestra/#play-43) | 農場 | 〈王老先生有塊地〉 | 動物一種一種加進來，越疊越長；每唱完一句，公雞就歪掉，往上撥他站好。 |
+| [44](https://gajuioredvmn.github.io/snore-orchestra/#play-44) | 貓咪旅館 | 〈貓的二重唱〉 | 左邊兩隻唱一句，右邊兩隻回一句；尾巴蓋到臉上，往外撥開。 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
 
