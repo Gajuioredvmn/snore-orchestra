@@ -7,7 +7,7 @@ export default {
     mni: ['貓膩', '女低音', '杯子不是牠推的。牠只是剛好在旁邊。', 'meng'],
     mlu: ['老五', '女高音', '王老先生家第五隻。前面四隻住在牠背上。', 'bao'],
     mmi: ['咪路', '女高音', '主人說三天就回來。', 'mi'],
-    mtx: ['苗條', '搖鈴', '店長。名字是爸媽的心願。', 'yao'],
+    mtx: ['苗條', '搖鈴', '店長。名字是爸媽的心願。', 'gan'],
   },
   finish: 214, duets: ['zhen', 'meng', 'bao', 'mi', 0.4], bouts: [66, 7, 'zhen', 'meng', 'bao'],
   gold: 214, hush: 208.6, breath: 0.12, solos: [2, 4, 0], echo: 1e6, guests: [1e6, 1e6 + 1],

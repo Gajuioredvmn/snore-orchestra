@@ -22,7 +22,7 @@ export default (basic) => ({
   set: 's39', song: 39, spr: art, lanes: ['ba', 'ma', 'jie', 'nai'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '守歲麻將桌', mv: '第三十九樂章', tune: '莫札特〈土耳其進行曲〉', amb: 'home', ambG: .4, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'baby' || k === 'dog' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.62, .56, 0], bpm: 118,
+  light: [.62, .56, 0], bpm: 118, mercy: .78,
   dreams: { ma: ['ma_39z'], jie: ['jie_39z'], nai: ['nai_39z'] },
   dreamRamp: (b) => sm(152, 158, b) * sm(400, 390, b),
   singer: (b, m) => m < 64 ? 0 : m < 70 ? 1 : m < 77 ? 2 : 3,
