@@ -38,7 +38,8 @@ import s44 from './tour/data44.js';
 import s45 from './tour/data45.js';
 import s46 from './tour/data46.js';
 import s47 from './tour/data47.js';
-export const TOUR = { 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15, 16: s16, 17: s17, 18: s18, 19: s19, 20: s20, 21: s21, 22: s22, 23: s23, 24: s24, 25: s25, 26: s26, 27: s27, 28: s28, 29: s29, 30: s30, 31: s31, 32: s32, 33: s33, 34: s34, 35: s35, 36: s36, 37: s37, 38: s38, 39: s39, 40: s40, 42: s42, 43: s43, 44: s44, 45: s45, 46: s46, 47: s47, 41: s41 };
+import s48 from './tour/data48.js';
+export const TOUR = { 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15, 16: s16, 17: s17, 18: s18, 19: s19, 20: s20, 21: s21, 22: s22, 23: s23, 24: s24, 25: s25, 26: s26, 27: s27, 28: s28, 29: s29, 30: s30, 31: s31, 32: s32, 33: s33, 34: s34, 35: s35, 36: s36, 37: s37, 38: s38, 39: s39, 40: s40, 42: s42, 43: s43, 44: s44, 45: s45, 46: s46, 47: s47, 48: s48, 41: s41 };
 export const LAST = Math.max(8, ...Object.keys(TOUR).map(Number));
 // 目前做好的關，中間還沒做的先跳過
 export const STAGES = [1, 2, 3, 4, 5, 6, 7, 8, ...Object.keys(TOUR).map(Number)].sort((a, b) => a - b);

@@ -19,7 +19,7 @@ export default (basic) => ({
   set: 's48', song: 48, spr: art, lanes: ['ysh', 'wlx', 'mtx', 'shd'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '牧場', mv: '第四十八樂章', tune: '巴赫〈羊兒可以安詳地吃草〉', amb: 'hut', ambG: .5, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => BK.includes(k) ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1, 1, 1, 1, 1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.60, .58, 0], bpm: 72,
+  light: [.60, .58, 0], bpm: 72, mercy: .78,
   dreamRamp: (b) => sm(95, 99, b) * sm(300, 290, b),
   singer: (b, m) => m < 63 ? 3 : m < 68 ? 0 : m < 74 ? 1 : 2,
   init(st, set) {
