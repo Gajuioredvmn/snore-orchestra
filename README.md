@@ -47,6 +47,7 @@
 | [40](https://gajuioredvmn.github.io/snore-orchestra/#play-40) | 搶頭香 | 奧芬巴哈〈天堂與地獄〉 | 第五章大合奏：鑼、擂鼓、輪流、翻筋斗、滑步，全部一起上 |
 | [41](https://gajuioredvmn.github.io/snore-orchestra/#play-41) | 夜間動物園 | 柴可夫斯基〈天鵝湖〉 | 樹懶永遠慢半拍，天鵝來了一筆滑過去 |
 | [42](https://gajuioredvmn.github.io/snore-orchestra/#play-42) | 水族館 | 聖桑〈水族館〉 | 兩隻海獺慢慢漂開，兩根手指一起按住；泡泡往下掉的時候一顆一顆點。 |
+| [43](https://gajuioredvmn.github.io/snore-orchestra/#play-43) | 農場 | 〈王老先生有塊地〉 | 動物一種一種加進來，越疊越長；每唱完一句，公雞就歪掉，往上撥他站好。 |
 
 每一關的旋律取自公版樂譜，先照原曲採音，再排成音符。關卡檔在 `source/tour/`，做法寫在 `source/tour/make.py` 開頭。
 
