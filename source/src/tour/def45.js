@@ -16,7 +16,7 @@ export default (basic) => ({
   set: 's45', song: 45, spr: art, lanes: KO, tx: [-.385, -.14, .11, .36], co: [0, .05], ly: -.08,
   name: '露營區', mv: '第四十五樂章', tune: '韋瓦第《四季・夏》暴風雨', amb: 'river', ambG: .55, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => k === 'kab' ? [] : [C['body_' + k]], side: [-1, 1, -1, 1, 1], bl: .5, rm: .46, fab: () => 1 },
-  light: [1.0, .22, 0], bpm: 130,
+  light: [1.0, .22, 0], bpm: 130, mercy: .78,
   dreams: { kaa: ['kaa_45z'], kma: ['kma_45z'] },
   dreamRamp: (b) => sm(175, 181, b) * sm(400, 390, b),
   singer: (b, m) => m < 63 ? 0 : m < 69 ? 3 : m < 75 ? 2 : 1,
@@ -27,7 +27,7 @@ export default (basic) => ({
   bolt(st, g = 1) { st.fl = st.tt; st.fx = (Math.random() - .5) * 1.5; sfx('boom0', .30 * g, .5 + Math.random() * .15); },
   tick(st, t, dt, bt, g) {
     st.tt = t; const live = g && !g.dead, play = live && !g.mini, real = L.wN.value + L.wL.value + L.wM.value > .45, F = st.film || {}, [p2, c2] = st.K2;
-    p2.h.mesh.visible = real; if (c2) c2.mesh.visible = real; { const s = Math.sin(t * 1.5); p2.rT = s * .02; if (!p2.wake) p2.nd = .03 + s * .02; if (play && Math.random() < dt * .25) p2.puff(.5); }
+    p2.h.mesh.visible = true; if (c2) c2.mesh.visible = true; { const s = Math.sin(t * 1.5); p2.rT = s * .02; if (!p2.wake) p2.nd = .03 + s * .02; if (play && Math.random() < dt * .25) p2.puff(.5); }
     // 帳篷：風一陣一陣推；兩指按住就站直，沒按住就往下趴
     let on = 0, push = .25, near = 9; if (live) { const H = g.lanes.filter((l) => l.hold && l.hold.ty === 'hold').length; let n = null; for (const l of g.lanes) for (let j = Math.max(0, l.h - 1); j < l.a.length; j++) { const q = l.a[j]; if (q.t - t > 2.2) break; if (q.ty === 'hold' && (q.e ?? q.t) > t - .05) { if (!n || q.t < n.t) n = q; break; } } on = H > 1 ? 1 : 0; if (n) { if (Math.abs((st.nq || 0) - n.t) > .01) { st.nq = n.t; st.dir = -st.dir; } near = n.t - t; push = sm(1.9, .1, near); if (near < -.28 && !H && t - st.bad > 2) { st.bad = t; st.say = { t, k: 2 }; sfx('curtain', .35, .8); } } }
     if (on && !st.was) { st.say = { t, k: 1 }; sfx('snap', .2, .8); } st.was = on; if (push > .5 && !on && near < 1.2 && t - st.say.t > 2.2 && near > .5) { st.say = { t, k: 0 }; }
