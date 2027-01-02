@@ -65,6 +65,8 @@ import def72 from './tour/def72.js';
 import def73 from './tour/def73.js';
 import def74 from './tour/def74.js';
 import def75 from './tour/def75.js';
+import def76 from './tour/def76.js';
+import def77 from './tour/def77.js';
 // 五個樂章的規則與演出
 import {T,V,over} from './gl.js';
 import {initPatrol,patrol} from './patrol.js';
@@ -84,7 +86,7 @@ const own=pre=>(k,C)=>[C[pre+k]];
 const basic=(st,set)=>{st.S=set;st.P=st.lanes.map(k=>set.by[k]);st.path_=st.P.map((p,i)=>polyPath(set.m.paths[st.lanes[i]]));st.path=(i,u,o)=>st.path_[i](u,o);st.lump=()=>{};st.qs=st.P.map(p=>p.cl[0]);st.quilt=i=>st.qs[i]&&st.qs[i].dent?st.qs[i]:null;st.pick=byPath(st)};
 const ringCue=(g,n,x,y,s,c)=>{const r=n.t-g.t,a=sm(g.AP*.72,g.AP*.5,r)*(r>-.12?1:0);if(a<=0)return;const k=1+cl(r/.62,0,1.6)*1.5;im({k:'dash',x,y,s,r:g.t*1.4,a:a*.9,c});im({k:'ring',x,y,s:s*k,a:a*sm(1.1,.3,r)*.95+.05*a,c:Math.abs(r)<.07?[1,1,1]:c})};
 export const DEF={
- 9:def9(basic),10:def10(basic),11:def11(basic),12:def12(basic),13:def13(basic),14:def14(basic),15:def15(basic),16:def16(basic),17:def17(basic),18:def18(basic),19:def19(basic),20:def20(basic),21:def21(basic),22:def22(basic),23:def23(basic),24:def24(basic),25:def25(basic),26:def26(basic),27:def27(basic),28:def28(basic),29:def29(basic),30:def30(basic),31:def31(basic),32:def32(basic),33:def33(basic),34:def34(basic),35:def35(basic),36:def36(basic),37:def37(basic),38:def38(basic),39:def39(basic),40:def40(basic),41:def41(basic),42:def42(basic),43:def43(basic),44:def44(basic),45:def45(basic),46:def46(basic),47:def47(basic),48:def48(basic),49:def49(basic),50:def50(basic),51:def51(basic),52:def52(basic),53:def53(basic),54:def54(basic),55:def55(basic),56:def56(basic),57:def57(basic),58:def58(basic),59:def59(basic),60:def60(basic),61:def61(basic),62:def62(basic),63:def63(basic),64:def64(basic),65:def65(basic),66:def66(basic),67:def67(basic),68:def68(basic),69:def69(basic),70:def70(basic),71:def71(basic),72:def72(basic),73:def73(basic),74:def74(basic),75:def75(basic),
+ 9:def9(basic),10:def10(basic),11:def11(basic),12:def12(basic),13:def13(basic),14:def14(basic),15:def15(basic),16:def16(basic),17:def17(basic),18:def18(basic),19:def19(basic),20:def20(basic),21:def21(basic),22:def22(basic),23:def23(basic),24:def24(basic),25:def25(basic),26:def26(basic),27:def27(basic),28:def28(basic),29:def29(basic),30:def30(basic),31:def31(basic),32:def32(basic),33:def33(basic),34:def34(basic),35:def35(basic),36:def36(basic),37:def37(basic),38:def38(basic),39:def39(basic),40:def40(basic),41:def41(basic),42:def42(basic),43:def43(basic),44:def44(basic),45:def45(basic),46:def46(basic),47:def47(basic),48:def48(basic),49:def49(basic),50:def50(basic),51:def51(basic),52:def52(basic),53:def53(basic),54:def54(basic),55:def55(basic),56:def56(basic),57:def57(basic),58:def58(basic),59:def59(basic),60:def60(basic),61:def61(basic),62:def62(basic),63:def63(basic),64:def64(basic),65:def65(basic),66:def66(basic),67:def67(basic),68:def68(basic),69:def69(basic),70:def70(basic),71:def71(basic),72:def72(basic),73:def73(basic),74:def74(basic),75:def75(basic),76:def76(basic),77:def77(basic),
  // ---------------- 山屋 ----------------
  1:{set:'s1',song:1,spr:()=>gagArt(1),dreamRamp:b=>sm(23,32,b),lanes:['fan','zhen','xia'],tx:[-.30,0,.30],bx:[0,-.155,.155],ly:.06,name:'山屋通鋪',mv:'第一樂章',tune:'莫札特〈小夜曲〉',amb:'hut',ambG:1,o:{safe:[-.435,.435,-.74,.88],own:own('quilt_')},light:[1,.62,0],bpm:60,moonAt:[.034,.886,.058],moonBar:[.815,.8385],
   singer:(b,m)=>m>=83?2:m>=78?1:0,init:basic,

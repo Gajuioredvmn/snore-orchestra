@@ -24,7 +24,7 @@ export default (basic) => ({
   set: 's31', song: 31, spr: art, lanes: ['ke', 'sin', 'jan', 'sju'], tx: [-.385, -.13, .13, .385], co: [0, .05], ly: -.08,
   name: '自助洗衣店', mv: '第三十一樂章', tune: '林姆斯基－高沙可夫〈大黃蜂的飛行〉', amb: 'hut', ambG: .3, ap: 1.0,
   o: { safe: [-.462, .462, -.95, .88], amp0: .05, wid: .12, own: (k, C) => [C['body_' + k]], side: [-1, 1, -1, 1], bl: .5, rm: .52, fab: () => 1 },
-  light: [.55, .58, 0], bpm: 106,
+  light: [.55, .58, 0], bpm: 106, mercy: .78,
   dreams: { ke: ['ke_31z'], sin: ['sin_31z'], jan: ['jan_31z'] },
   dreamRamp: (b) => sm(164, 168, b) * sm(300, 290, b),
   singer: (b, m) => m < 66 ? 0 : m < 71 ? 2 : m < 77 ? 3 : 1,
